@@ -335,6 +335,20 @@ def extract_pdf(
                         progress(index, total)
                     continue
                 native_error = None
+                glyph_view = None
+                try:
+                    from .native_glyphs import canonical_native_page, glyph_artifacts
+                    canonical = canonical_native_page(page)
+                    if canonical is not page:
+                        artifacts = glyph_artifacts(page.chars)
+                        raw_native_text = (page.extract_text() or "").replace("\r\n", "\n").strip()
+                        glyph_view = {"overprinted_glyphs_removed": len(artifacts["overprinted"]),
+                                      "token_spaces_removed": len(artifacts["token_spaces"]),
+                                      "raw_native_text_sha256": hashlib.sha256(
+                                          raw_native_text.encode("utf-8")).hexdigest()}
+                        page = canonical
+                except Exception as error:
+                    issues.append({"page": index, "kind": "native_glyph_view_unavailable", "detail": str(error)[:180]})
                 try:
                     text = (page.extract_text() or "").replace("\r\n", "\n").strip()
                 except Exception as error:
@@ -358,7 +372,9 @@ def extract_pdf(
                         secondary_text = (secondary_pages[index - 1].extract_text() or "").strip()
                         if native and (len(secondary_text) >= 80 or
                                        (len(native) < 80 and secondary_text)):
-                            independent_coverage = independent_text_coverage(native, secondary_text)
+                            # Other parsers also report overprinted runs twice, so audit the raw native reading.
+                            independent_coverage = independent_text_coverage(
+                                raw_native_text if glyph_view else native, secondary_text)
                             parser_gap = ((independent_coverage["char_recall"] is not None and
                                            independent_coverage["char_recall"] < .995) or
                                           (independent_coverage["digit_recall"] is not None and
@@ -489,6 +505,7 @@ def extract_pdf(
                               **({"short_source_evidence": short_evidence} if short_evidence else {}),
                               **({"secondary_native_text": secondary_text} if parser_gap else {}),
                               **({"native_text": native} if ocr_result is not None or native_line_repairs or symbol_repairs else {}),
+                              **({"native_glyph_view": glyph_view} if glyph_view else {}),
                               **({"native_line_repairs": native_line_repairs} if native_line_repairs else {}),
                               **({"native_symbol_repairs": symbol_repairs} if symbol_repairs else {}),
                               **({"ocr": ocr_result} if ocr_result else {})})

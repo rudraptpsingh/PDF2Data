@@ -74,7 +74,8 @@ def read_pages(source: Path, first: int, last: int, output: Path, *, ocr: str = 
         for index in range(first, last + 1):
             with _release_page_after_use(pdf.pages[index - 1]) as page:
                 try:
-                    text = (page.extract_text() or "").replace("\r\n", "\n").strip()
+                    from .native_glyphs import canonical_native_page
+                    text = (canonical_native_page(page).extract_text() or "").replace("\r\n", "\n").strip()
                 except Exception:
                     text = ""
                 try:
