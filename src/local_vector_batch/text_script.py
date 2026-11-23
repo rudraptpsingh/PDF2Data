@@ -12,17 +12,48 @@ def native_font_script_evidence(glyphs, policy: dict) -> dict:
     Subset prefixes are ignored, while font-family matching stays exact.
     """
     families = policy.get('native_font_families_requiring_raster_proof', {})
-    observed = Counter()
+    prefixes = tuple(policy.get('legacy_devanagari_font_prefixes', ()))
+    observed, legacy = Counter(), Counter()
     for glyph in glyphs:
         if not str(glyph.get('text', '')).strip():
             continue
         font = re.sub(r'^[A-Z]{6}\+', '', str(glyph.get('fontname', '')))
-        if font.casefold() in families:
-            observed[font.casefold()] += 1
-    return {'required_scripts': sorted({families[font] for font in observed}),
+        name = font.casefold()
+        if name in families:
+            observed[name] += 1
+        elif prefixes and name.startswith(prefixes) and str(glyph.get('text', '')).isascii():
+            legacy[name] += 1
+    if sum(legacy.values()) >= policy.get('legacy_devanagari_min_glyphs', 20):
+        observed.update(legacy)
+    return {'required_scripts': sorted({families.get(font, 'devanagari') for font in observed}),
             'observed_font_glyph_counts': dict(sorted(observed.items())),
             'basis': 'observed_source_font_family_review_route_only',
             'decoded_text_modified': False}
+
+
+def legacy_devanagari_route(glyphs, policy: dict) -> dict:
+    """Hindi set in a legacy font is decoded by the PDF as Latin codes: such a page must be read from its image.
+
+    Only glyphs that decoded to ASCII count, so a legacy font with a correct Unicode map keeps its native text.
+    """
+    prefixes = tuple(policy.get('legacy_devanagari_font_prefixes', ()))
+    minimum = policy.get('legacy_devanagari_min_glyphs', 20)
+    observed = Counter()
+    for glyph in glyphs:
+        value = str(glyph.get('text', ''))
+        if value.strip() and value.isascii():
+            font = re.sub(r'^[A-Z]{6}\+', '', str(glyph.get('fontname', ''))).casefold()
+            if prefixes and font.startswith(prefixes):
+                observed[font] += 1
+    return {'route': sum(observed.values()) >= minimum, 'legacy_font_glyphs': dict(sorted(observed.items()))}
+
+
+def malformed_devanagari(text: str) -> dict:
+    """A word cannot begin with a vowel sign: words that do show a PDF whose Unicode map scrambled Hindi shaping."""
+    words = [word for word in text.split() if re.search('[\u0900-\u097f]', word)]
+    detached = sum(bool(re.match('[\u0900-\u0903\u093a-\u094f\u0951-\u0957\u0962\u0963]', word)) for word in words)
+    return {'route': detached >= 2 and detached >= .02 * len(words), 'detached_sign_words': detached,
+            'devanagari_words': len(words)}
 
 
 def classify_text_script(text: str) -> dict:

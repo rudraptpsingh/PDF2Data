@@ -379,10 +379,22 @@ def extract_pdf(
                     except Exception as error:
                         issues.append({"page": index, "kind": "text_layer_evidence_unavailable", "detail": str(error)[:180]})
                 layer_untrusted = bool(text_layer and text_layer["untrusted"])
+                # Hindi in a legacy font extracts as Latin codes that look like clean text: read such a page from its image.
+                legacy_route = None
+                if native:
+                    try:
+                        from .text_script import legacy_devanagari_route
+                        legacy_route = legacy_devanagari_route(page.chars, quality_policy)
+                    except Exception as error:
+                        issues.append({"page": index, "kind": "legacy_font_route_unavailable", "detail": str(error)[:180]})
+                legacy_font = bool(legacy_route and legacy_route["route"])
+                from .text_script import malformed_devanagari
+                malformed = malformed_devanagari(native)
+                scrambled_hindi = malformed["route"] and not legacy_font
                 # Short native text can be only a digitally printed footer while the
                 # substantive page is a scanned/form XObject that `page.images` does
                 # not expose. Render and OCR every visibly nonblank short page.
-                if native_quality["needs_ocr"] or parser_gap or layer_untrusted or (not blank and len(text) < 80):
+                if native_quality["needs_ocr"] or legacy_font or scrambled_hindi or parser_gap or layer_untrusted or (not blank and len(text) < 80):
                     ocr_eligible_pages += 1
                     try:
                         if recognizer.engine != "off":
@@ -395,6 +407,7 @@ def extract_pdf(
                         layer_replaced = layer_untrusted and ocr_can_replace_layer(ocr_result, native)
                         if ocr_result and ocr_result["text"].strip() and (
                             layer_replaced or not native or native_quality["needs_ocr"] or
+                            (legacy_font and any("\u0900" <= char <= "\u097f" for char in ocr_result["text"])) or
                             (parser_gap and ocr_result["mean_confidence"] >= .8 and
                              not text_quality(ocr_result["text"])["needs_ocr"]) or
                             (len(ocr_result["text"]) > len(native) and ocr_result["mean_confidence"] >= .75)
@@ -429,6 +442,19 @@ def extract_pdf(
                 selected_quality = (quality_for_reviewed_symbol(text, before_symbol, sha, index, page,
                                     secondary_pages[index - 1], symbol_repairs)
                                     if symbol_repairs else text_quality(text))
+                hindi_line_repairs = []
+                if scrambled_hindi and selected_method == "pdf_text" and ocr_result:
+                    # Native English and numbers are exact; only the scrambled Hindi lines take the OCR reading.
+                    from .ocr_script_routing import splice_devanagari_lines
+                    width, height = float(page.width), float(page.height)
+                    source_lines = [{"text": line["text"], "bbox": [line["x0"] / width, line["top"] / height,
+                                                                    line["x1"] / width, line["bottom"] / height]}
+                                    for line in page.extract_text_lines(return_chars=False)]
+                    text, hindi_line_repairs = splice_devanagari_lines(text, source_lines, ocr_result["lines"])
+                    if hindi_line_repairs:
+                        selected_quality = text_quality(text)
+                        issues.append({"page": index, "kind": "scrambled_hindi_lines_read_by_ocr",
+                                       "lines": len(hindi_line_repairs)})
                 short_evidence = (short_native_page_evidence(page, text, secondary_text)
                                   if selected_method == "pdf_text" and 0 < len(text) < 80 else None)
                 if parser_gap:
@@ -486,10 +512,18 @@ def extract_pdf(
                               "native_quality": native_quality, "selected_quality": selected_quality,
                               "independent_coverage": independent_coverage,
                               **({"text_layer": text_layer} if layer_untrusted else {}),
+                              **({"ocr_route_required": {"reason": "legacy_devanagari_font", **legacy_route}}
+                                 if legacy_font else
+                                 {"ocr_route_required": {"reason": "malformed_devanagari_text", **malformed}}
+                                 if scrambled_hindi else
+                                 {"ocr_route_required": {"reason": "unresolved_cid_glyphs",
+                                                         "cid_glyphs": native_quality["cid_glyphs"]}}
+                                 if native_quality["needs_ocr"] and native_quality["cid_glyphs"] else {}),
                               **({"short_source_evidence": short_evidence} if short_evidence else {}),
                               **({"secondary_native_text": secondary_text} if parser_gap else {}),
                               **({"native_text": native} if ocr_result is not None or native_line_repairs or symbol_repairs else {}),
                               **({"native_line_repairs": native_line_repairs} if native_line_repairs else {}),
+                              **({"hindi_line_repairs": hindi_line_repairs} if hindi_line_repairs else {}),
                               **({"native_symbol_repairs": symbol_repairs} if symbol_repairs else {}),
                               **({"ocr": ocr_result} if ocr_result else {})})
                 from .structure_candidates import page_candidates, table_candidates
