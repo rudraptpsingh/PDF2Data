@@ -226,7 +226,12 @@ def parser() -> argparse.ArgumentParser:
     export_l1.add_argument("--packages", required=True, type=Path)
     export_l1.add_argument("--output", required=True, type=Path)
     export_l1.add_argument("--portable", action="store_true", help="write no machine paths: package and source paths are relative to --packages")
+    export_l1.add_argument("--compact", action="store_true", help="keep only the layout fields table derivation reads; the full layout stays in the package")
     export_l1.add_argument("--json", action="store_true")
+    for name, text in (("pack-l1-packages", "gzip finished packages' layout files at rest"), ("unpack-l1-packages", "restore packed layout files to their exact bytes")):
+        store = sub.add_parser(name, help=text)
+        store.add_argument("--packages", required=True, type=Path)
+        store.add_argument("--json", action="store_true")
     export_l1.add_argument("--region-packets", type=Path, help="include verified mixed native/raster candidates without clearing quality flags")
     export_l1.add_argument("--document-model", action="store_true", help="include candidate document model and source-bound continuations")
     table_contexts=sub.add_parser('export-l1-table-contexts',help='export one processed document fragment and its matching table-context sidecar')
@@ -636,7 +641,13 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "export-l1-data":
             from .l1_export import export_processed
             result = export_processed(args.packages, args.output, args.region_packets, document_model=args.document_model,
-                                     portable=args.portable)
+                                     portable=args.portable, compact=args.compact)
+        elif args.command == "pack-l1-packages":
+            from .package_store import pack_packages
+            result = pack_packages(args.packages)
+        elif args.command == "unpack-l1-packages":
+            from .package_store import unpack_packages
+            result = unpack_packages(args.packages)
         elif args.command == 'export-l1-table-contexts':
             from .l1_export import export_table_contexts
             result = export_table_contexts(args.processed,args.source_id,args.output)

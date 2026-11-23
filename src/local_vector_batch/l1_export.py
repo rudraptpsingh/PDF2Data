@@ -4,6 +4,7 @@ import json,hashlib,os,re,tempfile
 from .legal_l1 import verify_document,rows
 from .export_projection import candidate_snapshot, page_states
 SCHEMA='pdf2data.processed.v1'
+COMPACT_LAYOUT='table_pages_text_bbox_equal_alignment'
 
 def _is_machine_path(value):
     return isinstance(value,str) and (value.startswith(('/','~')) or re.match(r'^[A-Za-z]:[\\/]',value) is not None)
@@ -32,7 +33,21 @@ def _make_portable(packet):
     _refuse_machine_paths(packet)
 
 
-def export_processed(packages:Path,output:Path,region_packets:Path|None=None,*,document_model=False,portable=False):
+def _compact_layout(doc):
+    """Keep one row per page; only table pages keep glyph text, boxes and exact alignment, which table derivation reads."""
+    table_pages={int(t['page']) for t in doc.get('tables') or []}
+    kept=[]
+    for row in doc['layout']:
+        item={k:row[k] for k in ('page','height','page_text_sha256') if k in row}
+        if row['page'] in table_pages:
+            item['alignment']=[{k:b[k] for k in ('kind','glyph_start','glyph_end','selected_start')}
+                               for b in row.get('alignment') or [] if b.get('kind')=='equal']
+            item['glyphs']=[{k:g[k] for k in ('text','bbox') if k in g} for g in row.get('glyphs') or []]
+        kept.append(item)
+    doc['layout']=kept
+
+
+def export_processed(packages:Path,output:Path,region_packets:Path|None=None,*,document_model=False,portable=False,compact=False):
     packages=packages.resolve();output=output.resolve()
     if output.exists() or output.is_relative_to(packages):raise ValueError('export requires a new file outside immutable source packages')
     folders=sorted(p for p in packages.iterdir() if (p/'l1-package.json').exists())
@@ -80,6 +95,11 @@ def export_processed(packages:Path,output:Path,region_packets:Path|None=None,*,d
             target.setdefault('mixed_source_region_candidates',[]).append({'verification':checked,'representation':json.loads((candidate/'representation.json').read_text()),'completeness':json.loads((candidate/'completeness.json').read_text()),'packet_path':str(candidate),'packet_manifest_sha256':hashlib.sha256((candidate/'source-regions-manifest.json').read_bytes()).hexdigest(),'publication_eligible':False})
     packet={'schema_version':SCHEMA,'offset_encoding':'unicode_codepoint','documents':docs,
         'scope':'all_processed_data_including_quality_flagged_candidates','publication_eligible':False}
+    if compact:
+        # Named on the packet: Map registers every document key as a native component.
+        packet['layout_scope']={'kept':COMPACT_LAYOUT,'full_layout':'layout.jsonl',
+            'full_layout_sha256':{d['source_id']:hashlib.sha256((p/'layout.jsonl').read_bytes()).hexdigest() for d,p in zip(docs,folders)}}
+        for doc in docs:_compact_layout(doc)
     if portable:_make_portable(packet)
     output.parent.mkdir(parents=True,exist_ok=True)
     fd,name=tempfile.mkstemp(prefix='.pdf2data-export-',dir=output.parent)
@@ -104,6 +124,7 @@ def export_table_contexts(processed:Path,source_id:str,output:Path):
     matches=[d for d in packet.get('documents',[]) if d.get('source_id')==source_id]
     if len(matches)!=1:raise ValueError('source ID must identify exactly one processed document')
     doc=matches[0]
+    if packet.get('layout_scope'):raise ValueError('table contexts need the full layout: export without --compact')
     if 'document_model' not in doc or not doc.get('package_sha256'):
         raise ValueError('package-bound processed document with document model required')
     output.parent.mkdir(parents=True,exist_ok=True)
