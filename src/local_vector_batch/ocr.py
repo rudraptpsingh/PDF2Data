@@ -51,7 +51,13 @@ def _rapidocr_lines(image, recognition_model: str = "en", *,
     options = {"return_word_box": True}
     if use_angle_classifier is not None:
         options['use_cls'] = use_angle_classifier
-    result = reader(image, **options)
+    # RapidOCR stores a per-call use_cls on the reader, which is cached across documents in this worker.
+    default_angle = getattr(reader, "use_cls", None)
+    try:
+        result = reader(image, **options)
+    finally:
+        if "use_cls" in options and default_angle is not None:
+            reader.update_params(use_cls=default_angle)
     lines = []
     polygons = result.boxes if result.boxes is not None else ()
     values = result.txts if result.txts is not None else ()
@@ -265,6 +271,15 @@ class LocalOCR:
                 "engine_package_version": _rapidocr_version() if self.engine == "rapidocr" else None,
                 "render_dpi_requested": self.render_dpi_requested, "cpu_threads": self.cpu_threads,
                 "angle_classifier_requested": self.use_angle_classifier}
+
+    def recognize_upright(self, page) -> dict | None:
+        """Read with the per-line angle classifier off; its receipt records that mode."""
+        requested = self.use_angle_classifier
+        self.use_angle_classifier = False
+        try:
+            return self.recognize(page)
+        finally:
+            self.use_angle_classifier = requested
 
     def recognize(self, page, page_number: int | None = None) -> dict | None:
         if self.engine == "off":

@@ -371,18 +371,30 @@ def extract_pdf(
                     blank = False
                 ocr_result = None
                 selected_method = "pdf_text"
+                text_layer = None
+                if native:
+                    try:
+                        from .scan_text_layer import hidden_text_layer_evidence
+                        text_layer = hidden_text_layer_evidence(page)
+                    except Exception as error:
+                        issues.append({"page": index, "kind": "text_layer_evidence_unavailable", "detail": str(error)[:180]})
+                layer_untrusted = bool(text_layer and text_layer["untrusted"])
                 # Short native text can be only a digitally printed footer while the
                 # substantive page is a scanned/form XObject that `page.images` does
                 # not expose. Render and OCR every visibly nonblank short page.
-                if native_quality["needs_ocr"] or parser_gap or (not blank and len(text) < 80):
+                if native_quality["needs_ocr"] or parser_gap or layer_untrusted or (not blank and len(text) < 80):
                     ocr_eligible_pages += 1
                     try:
                         if recognizer.engine != "off":
                             ocr_attempted_pages += 1
                         ocr_result = (recognizer.recognize(page, index) if recognizer.readings
                                       else recognizer.recognize(page))
+                        from .scan_text_layer import ocr_can_replace_layer, reading_closest_to_layer
+                        if layer_untrusted:
+                            ocr_result = reading_closest_to_layer(recognizer, page, ocr_result, native)
+                        layer_replaced = layer_untrusted and ocr_can_replace_layer(ocr_result, native)
                         if ocr_result and ocr_result["text"].strip() and (
-                            not native or native_quality["needs_ocr"] or
+                            layer_replaced or not native or native_quality["needs_ocr"] or
                             (parser_gap and ocr_result["mean_confidence"] >= .8 and
                              not text_quality(ocr_result["text"])["needs_ocr"]) or
                             (len(ocr_result["text"]) > len(native) and ocr_result["mean_confidence"] >= .75)
@@ -395,6 +407,11 @@ def extract_pdf(
                                 issues.append({"page": index, "kind": "low_confidence_ocr"})
                     except Exception as error:
                         issues.append({"page": index, "kind": "ocr_failed", "detail": str(error)[:180]})
+                if layer_untrusted:
+                    issues.append({"page": index, "kind": "hidden_text_layer_replaced_by_ocr"
+                                   if selected_method != "pdf_text" else "hidden_text_layer_unverified",
+                                   "detail": "Invisible text over a page-covering raster is an earlier OCR result, not native text",
+                                   **{key: text_layer[key] for key in ("invisible_share", "raster_page_fraction")}})
                 native_line_repairs = []
                 if native_consensus and selected_method == "pdf_text" and secondary_pages is not None:
                     try:
@@ -468,6 +485,7 @@ def extract_pdf(
                               "pdf_height": round(float(page.height), 2) if getattr(page, "height", None) else None,
                               "native_quality": native_quality, "selected_quality": selected_quality,
                               "independent_coverage": independent_coverage,
+                              **({"text_layer": text_layer} if layer_untrusted else {}),
                               **({"short_source_evidence": short_evidence} if short_evidence else {}),
                               **({"secondary_native_text": secondary_text} if parser_gap else {}),
                               **({"native_text": native} if ocr_result is not None or native_line_repairs or symbol_repairs else {}),
@@ -596,7 +614,7 @@ def extract_pdf(
                                           "text_extraction_failed", "native_extraction_recovered", "ocr_failed",
                                           "low_confidence_ocr", "table_extraction_failed", "missing_text",
                                           "native_complex_script_glyph_mapping_unverified", "native_raster_content_unverified",
-                                          "native_font_inventory_unavailable",
+                                          "native_font_inventory_unavailable", "hidden_text_layer_unverified",
                                           "nested_table_geometry_candidates"}):
                     pages[-1]["status"] = "review_required"
                 else:
