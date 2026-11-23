@@ -17,6 +17,10 @@ ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 HASH = re.compile(r"^[a-f0-9]{64}$")
 
 
+class DocumentDeadlineExceeded(BaseException):
+    """Not an Exception: extraction's per-page handlers must not absorb the one signal that bounds the document."""
+
+
 @contextmanager
 def _document_deadline(seconds: float):
     """Bound one PDF without abandoning the rest of a batch (POSIX workers)."""
@@ -25,7 +29,7 @@ def _document_deadline(seconds: float):
         return
     old = signal.getsignal(signal.SIGALRM)
     def expired(_signum, _frame):
-        raise TimeoutError(f"PDF extraction exceeded {seconds:g} seconds; retry with a higher timeout")
+        raise DocumentDeadlineExceeded(f"PDF extraction exceeded {seconds:g} seconds; retry with a higher timeout")
     signal.signal(signal.SIGALRM, expired)
     signal.setitimer(signal.ITIMER_REAL, seconds)
     try:
@@ -188,7 +192,7 @@ def extract_one(row: dict, output: Path, *, resume: bool, ocr: str,
                 "repaired_ocr": prior_report is not None and repair_ocr,
                 "refreshed": prior_report is not None and refresh,
                 "elapsed_ms": round((time.monotonic()-start)*1000)}
-    except TimeoutError as error:
+    except (DocumentDeadlineExceeded, TimeoutError) as error:
         return {**base, "status": "retry_required", "error": str(error)[:300],
                 "source_pdf_sha256": source_sha,
                 "elapsed_ms": round((time.monotonic()-start)*1000)}
