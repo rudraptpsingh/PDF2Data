@@ -383,6 +383,8 @@ def verify_document(output: Path) -> dict:
 
 def _verify_document_uncached(output: Path) -> dict:
     output=Path(output)
+    from .package_store import is_packed
+    if is_packed(output):raise ValueError('package is packed: run unpack-l1-packages first')
     receipt=json.loads((output/'l1-package.json').read_text())
     if receipt.get('schema_version')!=SCHEMA:raise ValueError('unknown L1 schema')
     if receipt.get('operation') is not None:

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add `export-l1-data --compact`: keep one layout row per page, with glyph text, boxes and exact alignment on table pages only, which is all table derivation reads. The full layout stays in the package. Table contexts need a full export and refuse a compact one.
+- Add `pack-l1-packages` and `unpack-l1-packages` to keep finished packages' layout files gzipped at rest and restore their exact bytes. Verification asks for an unpack first.
+
 ## 0.2.0rc25.post5
 
 - Recognize the two source-native issue dividers in the historical Orissa Gazette when their complete raster components match the original strokes and surround the printed issue line. Independent text and uncovered ink checks still apply.
