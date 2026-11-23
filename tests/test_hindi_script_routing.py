@@ -100,7 +100,7 @@ def test_eng_policy_reads_hindi_lines_with_the_devanagari_model(monkeypatch):
 
 def test_recognizer_identity_names_the_routing():
     with LocalOCR("rapidocr", "eng") as reader:
-        assert reader.identity()["script_routing"] == "devanagari-headline.v1"
+        assert reader.identity()["script_routing"] == "devanagari-headline.v2"
 
 
 def glyphs(font, text):
@@ -218,3 +218,29 @@ def test_a_bilingual_masthead_line_confirms_devanagari():
     assert reads_devanagari("भारत सरकार/ Government of India")
     assert not reads_devanagari("Government of India")
     assert not reads_devanagari("Ruled heading क")
+
+
+def test_weak_masthead_takes_a_confident_devanagari_reading_and_strong_lines_stay(monkeypatch):
+    lines = [line("php", (.1, .1, .2, .13), .56), line("Peak demand 247.29 GW", (.1, .2, .8, .23), .99)]
+    monkeypatch.setattr(ocr_module, "_rapidocr_lines", fake_reader([], {"en": lines, "devanagari": []}))
+    monkeypatch.setattr(ocr_module, "_rapidocr_crop_readings", lambda crops, model, **_: [("सत्यमेव जयते", .95)] * len(crops))
+    recognizer = LocalOCR("rapidocr", "eng")
+    image = Image.new("RGB", (400, 400), "white")
+    read, _, routing, _ = recognizer._read_by_script(None, image, 180, {})
+    assert [item["text"] for item in read] == ["सत्यमेव जयते", "Peak demand 247.29 GW"]
+    assert routing["weak_lines_replaced"] == 1
+
+
+def test_weak_line_keeps_its_reading_without_a_confident_devanagari_one():
+    from local_vector_batch.ocr_script_routing import replace_weak_lines
+    lines = [line("(2 Nov)", BOX, .6), line("abc", BOX, .6)]
+    kept, replaced = replace_weak_lines(lines, [0, 1], [("भारत सरकार", .7), ("Latin text", .99)])
+    assert replaced == 0 and [item["text"] for item in kept] == ["(2 Nov)", "abc"]
+
+
+def test_script_routing_keeps_the_evidence_based_line_orientation(monkeypatch):
+    receipt = {"page_orientation": "upright", "lines_reread_upright": 1, "lines_recovered": 0}
+    monkeypatch.setattr(ocr_module, "_rapidocr_lines_by_evidence", lambda *_, **__: ([line("Order", BOX)], 1, receipt))
+    recognizer = LocalOCR("rapidocr", "eng")
+    _, _, _, orientation = recognizer._read_by_script(None, Image.new("RGB", (400, 400), "white"), 180, {})
+    assert orientation == receipt

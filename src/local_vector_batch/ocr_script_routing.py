@@ -12,7 +12,7 @@ from collections import Counter
 
 import numpy as np
 
-ROUTING_VERSION = "devanagari-headline.v1"
+ROUTING_VERSION = "devanagari-headline.v2"
 MIN_RUN_HEIGHTS = .8           # a headline run is at least this many text heights long
 MIN_HEADLINE_INK = .25         # share of the line's inked width covered by such runs
 MAX_HEADLINE_THICKNESS = .3    # of the text height; a solid band is not a headline
@@ -21,6 +21,8 @@ MIN_DEVANAGARI_SHARE = .2   # of a reading's letters: "भारत सरका
 MIN_DEVANAGARI_LETTERS = 3
 MIN_SPLICE_CONFIDENCE = .75
 MAX_CONFIRM_LINES = 24         # headline lines read to confirm Devanagari before a second page pass
+WEAK_LATIN_CONFIDENCE = .8     # an English reading below this may be Hindi the headline test missed (small mastheads)
+MIN_WEAK_LINE_CONFIDENCE = .85 # the Devanagari reading must be at least this sure to replace such a line
 
 
 def _runs(row: np.ndarray) -> list[int]:
@@ -93,6 +95,22 @@ def devanagari_share(text: str) -> float:
 
 def reads_devanagari(text: str) -> bool:
     return devanagari_share(text) >= MIN_DEVANAGARI_SHARE and sum("\u0900" <= char <= "\u097f" for char in text) >= MIN_DEVANAGARI_LETTERS
+
+
+def weak_latin_lines(lines: list[dict]) -> list[int]:
+    """Lines the English model was unsure of and that hold no Devanagari yet."""
+    return [index for index, line in enumerate(lines) if line["confidence"] < WEAK_LATIN_CONFIDENCE
+            and line["text"].strip() and not any("\u0900" <= char <= "\u097f" for char in line["text"])]
+
+
+def replace_weak_lines(lines: list[dict], indexes: list[int], readings: list[tuple[str, float]]) -> tuple[list[dict], int]:
+    """Take the Devanagari reading of a weak line only when it is confident; every other line stays as read."""
+    kept, replaced = list(lines), 0
+    for index, (text, confidence) in zip(indexes, readings):
+        if reads_devanagari(text) and confidence >= MIN_WEAK_LINE_CONFIDENCE and confidence > lines[index]["confidence"]:
+            kept[index] = {**lines[index], "text": text, "confidence": confidence, "words": []}
+            replaced += 1
+    return kept, replaced
 
 
 def _overlap(first: list[float], second: list[float]) -> float:

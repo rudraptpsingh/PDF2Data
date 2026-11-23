@@ -18,6 +18,7 @@ import time
 import uuid
 
 from .ocr_script_routing import (MAX_CONFIRM_LINES, ROUTING_VERSION, devanagari_candidates, merge_script_readings,
+                                 replace_weak_lines, weak_latin_lines,
                                  reads_devanagari)
 
 
@@ -157,23 +158,35 @@ def _rapidocr_lines_by_evidence(image, recognition_model: str = "en", *, cpu_thr
     return selected, elapsed + second[1], receipt
 
 
-def _rapidocr_crop_texts(crops, recognition_model: str, *, cpu_threads: int = 2) -> list[str]:
-    """Recognition only, on line crops that are already located."""
+def _rapidocr_crop_readings(crops, recognition_model: str, *, cpu_threads: int = 2) -> list[tuple[str, float]]:
+    """Recognition only, on line crops that are already located: (text, lowest score) per crop."""
     import numpy as np
     reader = _rapidocr_reader(recognition_model) if cpu_threads == 2 else _rapidocr_reader(recognition_model, cpu_threads)
     # RapidOCR keeps per-call modes on the reader, which is cached across pages and documents.
     modes = {name: getattr(reader, name) for name in ("use_det", "use_cls", "use_rec")}
-    texts = []
+    readings = []
     try:
         for crop in crops:
             if not crop.width or not crop.height:
-                texts.append("")
+                readings.append(("", 0.0))
                 continue
             result = reader(np.asarray(crop.convert("RGB")), use_det=False, use_cls=False, use_rec=True)
-            texts.append(" ".join(str(value) for value in (result.txts or ())))
+            scores = getattr(result, "scores", None)
+            readings.append((" ".join(str(value) for value in (result.txts or ())),
+                             min((float(score) for score in scores), default=0.0) if scores is not None else 0.0))
     finally:
         reader.update_params(**modes)
-    return texts
+    return readings
+
+
+def _rapidocr_crop_texts(crops, recognition_model: str, *, cpu_threads: int = 2) -> list[str]:
+    return [text for text, _ in _rapidocr_crop_readings(crops, recognition_model, cpu_threads=cpu_threads)]
+
+
+def _line_crop(image, line: dict):
+    left, top, right, bottom = line["bbox"]
+    return image.crop((int(left * image.width), max(0, int(top * image.height) - 2),
+                       math.ceil(right * image.width), min(image.height, math.ceil(bottom * image.height) + 2)))
 
 
 def _rapidocr_version() -> str | None:
@@ -382,16 +395,27 @@ class LocalOCR:
         return reading[0], reading[1], reading[2] if len(reading) > 2 else None
 
     def _read_by_script(self, page, image, render_dpi: int, options: dict) -> tuple[list[dict], int, dict, dict | None]:
-        """English reading first; the Devanagari model runs only on a page that prints Devanagari."""
+        """Script routing, then a Devanagari reading of any line the English model was unsure of."""
+        lines, execution_ms, routing, orientation = self._route_by_headline(page, image, render_dpi, options)
+        weak = weak_latin_lines(lines)
+        if not weak:
+            return lines, execution_ms, routing, orientation
+        started = time.monotonic()
+        readings = _rapidocr_crop_readings([_line_crop(image, lines[i]) for i in weak], "devanagari",
+                                           cpu_threads=self.cpu_threads)
+        lines, replaced = replace_weak_lines(lines, weak, readings)
+        execution_ms += round((time.monotonic() - started) * 1000)
+        return lines, execution_ms, {**routing, "weak_lines_read": len(weak), "weak_lines_replaced": replaced}, orientation
+
+    def _route_by_headline(self, page, image, render_dpi: int, options: dict) -> tuple[list[dict], int, dict, dict | None]:
+        """English reading first; the Devanagari model reads the page only when it prints headline Devanagari."""
         lines, execution_ms, orientation = self._read_lines(image, "en", options)
         candidates = devanagari_candidates(image, lines)
         if not candidates:
             return lines, execution_ms, {"version": ROUTING_VERSION, "state": "latin_only", "headline_lines": 0}, orientation
         # A ruled heading can look like a headline: read those few lines before paying for a second page pass.
         widest = sorted(candidates, key=lambda i: lines[i]["bbox"][0] - lines[i]["bbox"][2])[:MAX_CONFIRM_LINES]
-        crops = [image.crop((int(lines[i]["bbox"][0] * image.width), max(0, int(lines[i]["bbox"][1] * image.height) - 2),
-                             math.ceil(lines[i]["bbox"][2] * image.width),
-                             min(image.height, math.ceil(lines[i]["bbox"][3] * image.height) + 2))) for i in widest]
+        crops = [_line_crop(image, lines[i]) for i in widest]
         started = time.monotonic()
         readings = _rapidocr_crop_texts(crops, "devanagari", cpu_threads=self.cpu_threads)
         execution_ms += round((time.monotonic() - started) * 1000)
