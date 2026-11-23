@@ -946,7 +946,7 @@ def main(argv: list[str] | None = None) -> int:
                       "skipped_input_records": result.get("input_audit", {}).get("records_without_passages")}
         print(json.dumps(result, ensure_ascii=False) if args.json else json.dumps(result, indent=2, ensure_ascii=False))
         if args.command=='source-page-reading'and args.reading_operation=='run'and not result.get('complete'):return 3
-        if args.command == 'page-check' and result['status'] != 'complete': return 3
+        if args.command == 'page-check' and result['status'] not in ('complete', 'planned'): return 3
         if args.command == "pdf-ocr-batch" and result["status"] != "complete":
             return 3
         if args.command=='fields'and args.field_operation in ('evaluate','check')and not result.get('passed'):return 3
