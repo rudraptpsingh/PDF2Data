@@ -62,6 +62,8 @@
     "devnagari-chanakyabolda": "devanagari",
     "krutidev010": "devanagari"
   },
+  "legacy_devanagari_font_prefixes": ["krutidev", "kruti dev", "devlys", "dv-tt", "dvb-tt", "dvw-tt", "devnagari-chanakya", "walkman-chanakya", "chanakya", "shusha"],
+  "legacy_devanagari_min_glyphs": 20,
   "require_exact_marked_word_tokens": true,
   "native_raster_region_min_page_fraction": 0.0,
   "table_geometry_containment_tolerance_points": 0.25

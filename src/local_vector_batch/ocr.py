@@ -17,6 +17,9 @@ import tempfile
 import time
 import uuid
 
+from .ocr_script_routing import (MAX_CONFIRM_LINES, ROUTING_VERSION, devanagari_candidates, merge_script_readings,
+                                 reads_devanagari)
+
 
 @lru_cache(maxsize=2)
 def _rapidocr_reader(recognition_model: str = "en", cpu_threads: int = 2):
@@ -154,6 +157,25 @@ def _rapidocr_lines_by_evidence(image, recognition_model: str = "en", *, cpu_thr
     return selected, elapsed + second[1], receipt
 
 
+def _rapidocr_crop_texts(crops, recognition_model: str, *, cpu_threads: int = 2) -> list[str]:
+    """Recognition only, on line crops that are already located."""
+    import numpy as np
+    reader = _rapidocr_reader(recognition_model) if cpu_threads == 2 else _rapidocr_reader(recognition_model, cpu_threads)
+    # RapidOCR keeps per-call modes on the reader, which is cached across pages and documents.
+    modes = {name: getattr(reader, name) for name in ("use_det", "use_cls", "use_rec")}
+    texts = []
+    try:
+        for crop in crops:
+            if not crop.width or not crop.height:
+                texts.append("")
+                continue
+            result = reader(np.asarray(crop.convert("RGB")), use_det=False, use_cls=False, use_rec=True)
+            texts.append(" ".join(str(value) for value in (result.txts or ())))
+    finally:
+        reader.update_params(**modes)
+    return texts
+
+
 def _rapidocr_version() -> str | None:
     try:
         return version("rapidocr")
@@ -173,6 +195,18 @@ def _rapidocr_model_sha256(recognition_model: str) -> str | None:
         return file_sha256(path)
     except (ImportError, OSError):
         return None
+
+
+def _model_label(models: str) -> str:
+    return "+".join(f"{model}_PP-OCRv5_rec_mobile" for model in models.split("+"))
+
+
+def _models_sha256(models: str) -> str | None:
+    """The model's own hash, or for a two-model page a hash binding both models in order."""
+    hashes = [_rapidocr_model_sha256(model) for model in models.split("+")]
+    if len(hashes) == 1 or not all(hashes):
+        return hashes[0] if len(hashes) == 1 else None
+    return hashlib.sha256("+".join(hashes).encode()).hexdigest()
 
 
 OCR_BASE_DPI = 180
@@ -290,6 +324,9 @@ class LocalOCR:
         self.language = language
         self.render_dpi_requested = render_dpi
         self.rapidocr_model = ("devanagari" if language in {"hin", "hi", "eng+hin", "hin+eng"} else "en")
+        # The English setting sends lines printed in Devanagari to the Devanagari model (ocr_script_routing).
+        # eng+hin already reads the whole page with that model, which also reads digits better on measured scans.
+        self.script_routing = self.engine == "rapidocr" and language in {"eng", "en"}
         # Vision uses BCP-47 language identifiers. Keep the historical English
         # default on system automatic detection; opt into bilingual recognition
         # only when requested. Other Tesseract packs are not assumed supported
@@ -331,7 +368,46 @@ class LocalOCR:
                 "recognition_model_sha256": (_rapidocr_model_sha256(self.rapidocr_model) if self.engine == "rapidocr" else None),
                 "engine_package_version": _rapidocr_version() if self.engine == "rapidocr" else None,
                 "render_dpi_requested": self.render_dpi_requested, "cpu_threads": self.cpu_threads,
-                "angle_classifier_requested": self.use_angle_classifier}
+                "angle_classifier_requested": self.use_angle_classifier,
+                **({"script_routing": ROUTING_VERSION} if self.script_routing else {})}
+
+    def _read_lines(self, image, model: str, options: dict) -> tuple[list[dict], int, dict | None]:
+        """One page reading; line orientation is chosen by evidence unless the caller fixed the angle classifier."""
+        if self.use_angle_classifier is None:
+            reading = _rapidocr_lines_by_evidence(image, model, cpu_threads=self.cpu_threads)
+        else:
+            reading = _rapidocr_lines(image, model, **options)
+        if reading is None:
+            raise RuntimeError("RapidOCR is not installed; install local-vector-batch[ocr]")
+        return reading[0], reading[1], reading[2] if len(reading) > 2 else None
+
+    def _read_by_script(self, page, image, render_dpi: int, options: dict) -> tuple[list[dict], int, dict, dict | None]:
+        """English reading first; the Devanagari model runs only on a page that prints Devanagari."""
+        lines, execution_ms, orientation = self._read_lines(image, "en", options)
+        candidates = devanagari_candidates(image, lines)
+        if not candidates:
+            return lines, execution_ms, {"version": ROUTING_VERSION, "state": "latin_only", "headline_lines": 0}, orientation
+        # A ruled heading can look like a headline: read those few lines before paying for a second page pass.
+        widest = sorted(candidates, key=lambda i: lines[i]["bbox"][0] - lines[i]["bbox"][2])[:MAX_CONFIRM_LINES]
+        crops = [image.crop((int(lines[i]["bbox"][0] * image.width), max(0, int(lines[i]["bbox"][1] * image.height) - 2),
+                             math.ceil(lines[i]["bbox"][2] * image.width),
+                             min(image.height, math.ceil(lines[i]["bbox"][3] * image.height) + 2))) for i in widest]
+        started = time.monotonic()
+        readings = _rapidocr_crop_texts(crops, "devanagari", cpu_threads=self.cpu_threads)
+        execution_ms += round((time.monotonic() - started) * 1000)
+        if not any(reads_devanagari(text) for text in readings):
+            return lines, execution_ms, {"version": ROUTING_VERSION, "state": "latin_only",
+                                         "headline_lines": len(candidates)}, orientation
+        hindi_image = image
+        if render_dpi < DEVANAGARI_MIN_DPI:
+            hindi_dpi = bounded_ocr_dpi(float(page.width), float(page.height), base_dpi=DEVANAGARI_MIN_DPI)
+            if hindi_dpi > render_dpi:
+                hindi_image = page.to_image(resolution=hindi_dpi, antialias=True).original
+        hindi_lines, hindi_ms, _ = self._read_lines(hindi_image, "devanagari", options)
+        merged, counts = merge_script_readings(lines, hindi_lines)
+        state = "routed" if counts["devanagari_lines"] else "latin_only"
+        return merged, execution_ms + hindi_ms, {"version": ROUTING_VERSION, "state": state,
+                                                 "headline_lines": len(candidates), **counts}, orientation
 
     def recognize_upright(self, page) -> dict | None:
         """Read with the per-line angle classifier off; its receipt records that mode."""
@@ -363,6 +439,7 @@ class LocalOCR:
         queue_wait_ms = 0
         fallback = None
         line_orientation = None
+        routing = None
         if self.engine == "vision":
             if self.binary is None:
                 self.binary = _vision_binary()
@@ -399,15 +476,10 @@ class LocalOCR:
             angle_options = ({'use_angle_classifier':self.use_angle_classifier}
                              if self.use_angle_classifier is not None else {})
             if self.cpu_threads!=2:angle_options['cpu_threads']=self.cpu_threads
-            if self.use_angle_classifier is None:
-                evidence = _rapidocr_lines_by_evidence(image, self.rapidocr_model, cpu_threads=self.cpu_threads)
-                alternative = evidence[:2] if evidence is not None else None
-                line_orientation = evidence[2] if evidence is not None else None
+            if self.script_routing:
+                lines, execution_ms, routing, line_orientation = self._read_by_script(page, image, render_dpi, angle_options)
             else:
-                alternative = _rapidocr_lines(image, self.rapidocr_model, **angle_options)
-            if alternative is None:
-                raise RuntimeError("RapidOCR is not installed; install local-vector-batch[ocr]")
-            lines, execution_ms = alternative
+                lines, execution_ms, line_orientation = self._read_lines(image, self.rapidocr_model, angle_options)
         else:
             started = time.monotonic()
             result = subprocess.run(["tesseract", str(image_path), "stdout", "-l", self.language, "tsv"],
@@ -439,6 +511,8 @@ class LocalOCR:
         from .layout_order import order_ocr_lines
         lines = order_ocr_lines(lines)   # reading order: rows by overlap, proven columns left then right
         selected_engine = "rapidocr" if fallback else self.engine
+        routed = bool(routing and routing["state"] == "routed")
+        page_model = ("en+devanagari" if routed else "en" if routing else self.rapidocr_model)
         return {"engine": selected_engine, "device_requested": self.device_requested,
                 "cpu_intra_op_threads":self.cpu_threads if selected_engine=='rapidocr'else None,
                 "angle_classifier_requested": self.use_angle_classifier,
@@ -446,18 +520,19 @@ class LocalOCR:
                                           "enabled" if self.use_angle_classifier else "disabled"),
                 "device_used": "cpu" if fallback else self.device_used,
                 "engine_package_version": _rapidocr_version() if selected_engine == "rapidocr" else None,
-                "recognition_model": (f"{self.rapidocr_model}_PP-OCRv5_rec_mobile" if self.engine == "rapidocr" else
+                "recognition_model": (_model_label(page_model) if self.engine == "rapidocr" else
                                       "en_PP-OCRv5_rec_mobile" if fallback else None),
-                "recognition_model_sha256": (_rapidocr_model_sha256("en" if fallback else self.rapidocr_model)
+                "recognition_model_sha256": (_models_sha256("en" if fallback else page_model)
                                                if selected_engine == "rapidocr" else None),
                 "render_dpi": render_dpi, "render_pixels": image.width * image.height,
                 "render_capped": render_dpi < self.render_dpi_requested,
                 "recognition_languages": (["en"] if fallback else list(self.recognition_languages)) if self.engine == "vision" else
-                (["hi", "en"] if self.rapidocr_model == "devanagari" else ["en"])
+                (["hi", "en"] if routed or (not routing and self.rapidocr_model == "devanagari") else ["en"])
                 if self.engine == "rapidocr" else [self.language],
                 "queue_wait_ms": queue_wait_ms, "execution_ms": execution_ms,
                 "text": "\n".join(line["text"] for line in lines), "lines": lines,
                 "mean_confidence": sum(line["confidence"] for line in lines)/len(lines) if lines else 0,
                 "bbox_coordinates": "normalized top-left",
                 **({"line_orientation": line_orientation} if line_orientation else {}),
+                **({"script_routing": routing} if routing else {}),
                 **({"fallback": fallback} if fallback else {})}
