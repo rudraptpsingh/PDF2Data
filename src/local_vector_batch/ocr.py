@@ -93,6 +93,67 @@ def _rapidocr_lines(image, recognition_model: str = "en", *,
     return lines, round((time.monotonic() - started) * 1000)
 
 
+LINE_REREAD_BELOW_CONFIDENCE = .9
+LINE_UPRIGHT_MIN_GAIN = .05
+PAGE_ROTATED_CONFIDENCE_GAP = .02
+RECOVERED_LINE_MIN_CONFIDENCE = .9
+
+
+def _weighted_confidence(lines: list[dict]) -> float:
+    weight = sum(len(line["text"]) for line in lines)
+    return sum(line["confidence"] * len(line["text"]) for line in lines) / weight if weight else 0.0
+
+
+def _box_overlap(first: list[float], second: list[float]) -> float:
+    width = max(0, min(first[2], second[2]) - max(first[0], second[0]))
+    height = max(0, min(first[3], second[3]) - max(first[1], second[1]))
+    shared = width * height
+    union = ((first[2] - first[0]) * (first[3] - first[1]) +
+             (second[2] - second[0]) * (second[3] - second[1]) - shared)
+    return shared / union if union > 0 else 0.0
+
+
+def select_line_orientation(classified: list[dict], upright: list[dict]) -> tuple[list[dict], dict]:
+    """Choose each line's orientation from the recognizer's confidence in both readings.
+
+    If the classifier reading is clearly stronger across the page, the page is
+    rotated and that reading stands. Otherwise a line is taken upright only when
+    its upright reading is clearly more confident, so a real upside-down stamp
+    stays flipped. Confident upright lines the flipped read lost are restored.
+    """
+    if _weighted_confidence(classified) > _weighted_confidence(upright) + PAGE_ROTATED_CONFIDENCE_GAP:
+        return classified, {"page_orientation": "rotated", "lines_reread_upright": 0, "lines_recovered": 0}
+    selected, replaced = [], 0
+    for line in classified:
+        match = max(upright, key=lambda row: _box_overlap(line["bbox"], row["bbox"]), default=None)
+        if (match is not None and _box_overlap(line["bbox"], match["bbox"]) >= .5 and
+                match["text"] != line["text"] and match["confidence"] >= line["confidence"] + LINE_UPRIGHT_MIN_GAIN):
+            selected.append(match)
+            replaced += 1
+        else:
+            selected.append(line)
+    recovered = [row for row in upright if row["confidence"] >= RECOVERED_LINE_MIN_CONFIDENCE and
+                 not any(_box_overlap(row["bbox"], line["bbox"]) > .1 for line in classified)]
+    return selected + recovered, {"page_orientation": "upright", "lines_reread_upright": replaced,
+                                  "lines_recovered": len(recovered)}
+
+
+def _rapidocr_lines_by_evidence(image, recognition_model: str = "en", *, cpu_threads: int = 2):
+    """Default read: a second, classifier-off read runs only when a line is weak."""
+    options = {} if cpu_threads == 2 else {"cpu_threads": cpu_threads}
+    first = _rapidocr_lines(image, recognition_model, **options)
+    if first is None:
+        return None
+    lines, elapsed = first
+    if not any(line["confidence"] < LINE_REREAD_BELOW_CONFIDENCE for line in lines):
+        return lines, elapsed, {"page_orientation": "not_reread", "lines_reread_upright": 0, "lines_recovered": 0}
+    second = _rapidocr_lines(image, recognition_model, use_angle_classifier=False, **options)
+    if second is None:
+        return None
+    selected, receipt = select_line_orientation(lines, second[0])
+    return selected, elapsed + second[1], receipt
+
+
 def _rapidocr_version() -> str | None:
     try:
         return version("rapidocr")
@@ -301,6 +362,7 @@ class LocalOCR:
         image.save(image_path)
         queue_wait_ms = 0
         fallback = None
+        line_orientation = None
         if self.engine == "vision":
             if self.binary is None:
                 self.binary = _vision_binary()
@@ -337,7 +399,12 @@ class LocalOCR:
             angle_options = ({'use_angle_classifier':self.use_angle_classifier}
                              if self.use_angle_classifier is not None else {})
             if self.cpu_threads!=2:angle_options['cpu_threads']=self.cpu_threads
-            alternative = _rapidocr_lines(image, self.rapidocr_model, **angle_options)
+            if self.use_angle_classifier is None:
+                evidence = _rapidocr_lines_by_evidence(image, self.rapidocr_model, cpu_threads=self.cpu_threads)
+                alternative = evidence[:2] if evidence is not None else None
+                line_orientation = evidence[2] if evidence is not None else None
+            else:
+                alternative = _rapidocr_lines(image, self.rapidocr_model, **angle_options)
             if alternative is None:
                 raise RuntimeError("RapidOCR is not installed; install local-vector-batch[ocr]")
             lines, execution_ms = alternative
@@ -392,4 +459,5 @@ class LocalOCR:
                 "text": "\n".join(line["text"] for line in lines), "lines": lines,
                 "mean_confidence": sum(line["confidence"] for line in lines)/len(lines) if lines else 0,
                 "bbox_coordinates": "normalized top-left",
+                **({"line_orientation": line_orientation} if line_orientation else {}),
                 **({"fallback": fallback} if fallback else {})}
