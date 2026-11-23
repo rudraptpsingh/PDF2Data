@@ -7,6 +7,8 @@ import json
 from collections import Counter
 from .table_headers import OPEN_TOP_CONTINUATION_ROW, numeric_continuation_cell, table_header_candidate
 
+UNRESOLVED_RAW_CANDIDATE='unresolved_raw_candidate_no_filtered_ruling_match'
+
 
 def is_ruling_object(obj: dict) -> bool:
     if obj.get('object_type')!='rect':return True
@@ -21,7 +23,53 @@ def is_ruling_object(obj: dict) -> bool:
     return dark and min(obj.get('width',0),obj.get('height',0))<=2
 
 
-def find_native_tables(page, *, white_fill_candidates=None):
+def _paint_is_visible(color):
+    if isinstance(color,(int,float)):return color<.95
+    if isinstance(color,(tuple,list)) and len(color) in (1,3):return min(color)<.95
+    if isinstance(color,(tuple,list)) and len(color)==4:return max(color)>.05
+    return False
+
+
+def _has_visible_column_divider(page, table):
+    """A multi-column grid needs painted ink on a column boundary, or shading that makes white rules visible."""
+    x0,top,x1,bottom=table.bbox
+    boxes=[cell for row in table.rows for cell in row.cells if cell is not None]
+    dividers=sorted({round(float(box[2]),1) for box in boxes if box[2]<x1-1.5})
+    heights=sorted(box[3]-box[1] for box in boxes)
+    needed=max(4,.5*heights[len(heights)//2])
+    for rect in page.rects:
+        if (rect.get('fill') and _paint_is_visible(rect.get('non_stroking_color')) and min(rect['width'],rect['height'])>2
+                and rect['x0']<x1 and rect['x1']>x0 and rect['top']<bottom and rect['bottom']>top):
+            return True
+    for x in dividers:
+        spans=[]
+        for obj in [*page.lines,*page.rects,*page.curves]:
+            if obj['x1']-obj['x0']>2 or abs((obj['x0']+obj['x1'])/2-x)>1.5:continue
+            color=obj.get('stroking_color') if obj.get('stroke') else obj.get('non_stroking_color')
+            if _paint_is_visible(color):
+                low,high=max(top,obj['top']),min(bottom,obj['bottom'])
+                if high>low:spans.append((low,high))
+        covered=end=0
+        for low,high in sorted(spans):
+            low=max(low,end);covered+=max(0,high-low);end=max(end,high)
+        if covered>=needed:return True
+    return False
+
+
+def _false_grid_reason(page, table):
+    """Why a candidate holds no table: no printed value, or columns no reader can see."""
+    # Only a raw candidate unsupported by filtered rulings can be set aside.
+    if not getattr(table,'_powerlex_detection',None)==UNRESOLVED_RAW_CANDIDATE:return None
+    cells=table.extract() or []
+    populated=[sum(bool(value and value.strip()) for value in row) for row in cells]
+    if not any(populated):return 'no_populated_cell'
+    # Values side by side may be a borderless table; keep that candidate for review.
+    if len(cells[0])>=2 and max(populated)<2 and not _has_visible_column_divider(page,table):
+        return 'no_visible_column_divider'
+    return None
+
+
+def find_native_tables(page, *, white_fill_candidates=None, rejected=None):
     filtered=page.filter(is_ruling_object) if hasattr(page,'filter') else page
     found=list(filtered.find_tables())
     if filtered is not page:
@@ -30,12 +78,20 @@ def find_native_tables(page, *, white_fill_candidates=None):
         for candidate in page.find_tables():
             x0,y0,x1,y1=candidate.bbox
             if not any(t.bbox[0]-.5<=x0 and t.bbox[1]-.5<=y0 and t.bbox[2]+.5>=x1 and t.bbox[3]+.5>=y1 for t in found):
-                candidate._powerlex_detection='unresolved_raw_candidate_no_filtered_ruling_match'
+                candidate._powerlex_detection=UNRESOLVED_RAW_CANDIDATE
                 if white_fill_candidates is not None:
                     proof=white_fill_single_column_proof(page,candidate)
                     if proof is not None:white_fill_candidates.append(proof)
                 found.append(candidate)
         found = [_recover_open_continuation_row(page, filtered, table) for table in found]
+        kept=[]
+        for table in found:
+            reason=_false_grid_reason(page,table)
+            if reason is None:kept.append(table)
+            elif rejected is not None:
+                rejected.append({'bbox':[round(float(v),2) for v in table.bbox],'cells':table.extract(),'reason':reason,
+                                 'detection_method':getattr(table,'_powerlex_detection','source_rulings_excluding_fill_only_text_shading')})
+        found=kept
     return found
 
 
@@ -50,7 +106,7 @@ def _row_columns(row):
 
 def _recover_open_continuation_row(page, filtered, table):
     """Keep the printed cells above a continuation grid's first horizontal rule."""
-    if (getattr(table, '_powerlex_detection', None) or getattr(page, 'page_number', 1) < 2
+    if (getattr(table, '_powerlex_detection', None) or not hasattr(page, 'height')
             or table.bbox[1] > page.height * .12):
         return table
     columns = _row_columns(table.rows[0])
@@ -73,18 +129,21 @@ def _recover_open_continuation_row(page, filtered, table):
     if max(tops) - min(tops) > 1.5:
         return table
     top = max(tops)
-    previous = page.pdf.pages[page.page_number - 2]
-    previous_tables = previous.filter(is_ruling_object).find_tables()
-    matching = []
-    for prior in previous_tables:
-        prior_columns = _row_columns(prior.rows[-1])
-        if (prior.bbox[3] >= previous.height * .88 and prior_columns
-                and len(prior_columns) == len(columns)
-                and all(abs(left - prior_left) <= 1.5 and abs(right - prior_right) <= 1.5
-                        for (left, right), (prior_left, prior_right) in zip(columns, prior_columns))):
-            matching.append(prior)
-    if len(matching) != 1:
-        return table
+    # With a preceding page, its table must continue into these columns. A page
+    # with none (a one-page extract) rests on the rulings and row checks below.
+    if getattr(page, 'page_number', 1) >= 2:
+        previous = page.pdf.pages[page.page_number - 2]
+        previous_tables = previous.filter(is_ruling_object).find_tables()
+        matching = []
+        for prior in previous_tables:
+            prior_columns = _row_columns(prior.rows[-1])
+            if (prior.bbox[3] >= previous.height * .88 and prior_columns
+                    and len(prior_columns) == len(columns)
+                    and all(abs(left - prior_left) <= 1.5 and abs(right - prior_right) <= 1.5
+                            for (left, right), (prior_left, prior_right) in zip(columns, prior_columns))):
+                matching.append(prior)
+        if len(matching) != 1:
+            return table
     added_cells = [(left, top, right, bottom) for left, right in columns]
     recovered = type(table)(table.page, added_cells + table.cells)
     row = recovered.extract()[0]
@@ -122,7 +181,7 @@ def white_fill_single_column_proof(page, found):
     This does not classify semantic tables. Multi-column or ambiguous candidates
     and any visible ruling/path evidence retain the ordinary table review gate.
     """
-    if getattr(found,'_powerlex_detection',None)!='unresolved_raw_candidate_no_filtered_ruling_match':return None
+    if getattr(found,'_powerlex_detection',None)!=UNRESOLVED_RAW_CANDIDATE:return None
     rows=getattr(found,'rows',[])
     if len(rows)<2 or any(len(row.cells)!=1 or row.cells[0] is None for row in rows):return None
     boxes=[list(row.cells[0])for row in rows]

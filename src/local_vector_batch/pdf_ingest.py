@@ -29,7 +29,7 @@ def extractor_identity(policy=None):
         native_visuals_implementation_sha256=NATIVE_VISUALS_IMPLEMENTATION_SHA256,
         table_structure_implementation_sha256=hashlib.sha256(json.dumps({
             name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-            for name in ('native_tables.py','table_headers.py','structure_candidates.py')
+            for name in ('native_tables.py','table_headers.py','structure_candidates.py','table_page_text.py')
         },sort_keys=True).encode()).hexdigest(),
         quality_policy_sha256=hashlib.sha256(json.dumps(policy,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest())
 
@@ -431,6 +431,19 @@ def extract_pdf(
                 if column_order_applied and selected_method == "pdf_text":
                     issues.append({"page": index, "kind": "native_column_order",
                                    "detail": "Two text columns read left column then right (central gutter, prose on both sides)"})
+                # Verified ruled tables get an additive cell-by-cell reading. `text` stays the exact source
+                # selection because gates, spans and hashes compare it with independent readers in order.
+                table_reading = table_text_order = None
+                rejected_tables: list[dict] = []
+                if tables and selected_method == "pdf_text":
+                    try:
+                        from .native_tables import find_native_tables
+                        from .table_page_text import table_reading_text
+                        table_reading, table_text_order = table_reading_text(
+                            page, find_native_tables(page, rejected=rejected_tables), text)
+                    except Exception as error:
+                        table_reading = table_text_order = None
+                        issues.append({"page": index, "kind": "table_page_text_unavailable", "detail": str(error)[:180]})
                 page_id = f"{document_id}:p{index}"
                 text_sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
                 from .text_script import (classify_text_script, native_script_verification,
@@ -471,6 +484,8 @@ def extract_pdf(
                               **({"short_source_evidence": short_evidence} if short_evidence else {}),
                               **({"secondary_native_text": secondary_text} if parser_gap else {}),
                               **({"native_text": native} if ocr_result is not None or native_line_repairs or symbol_repairs else {}),
+                              **({"table_reading_text": table_reading, "table_text_order": table_text_order} if table_text_order else {}),
+                              **({"rejected_table_candidates": rejected_tables} if rejected_tables else {}),
                               **({"native_line_repairs": native_line_repairs} if native_line_repairs else {}),
                               **({"native_symbol_repairs": symbol_repairs} if symbol_repairs else {}),
                               **({"ocr": ocr_result} if ocr_result else {})})
