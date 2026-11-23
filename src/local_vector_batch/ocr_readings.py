@@ -41,12 +41,34 @@ def reading_files(paths) -> list[Path]:
     return files
 
 
+def page_needs_reading(page, max_native_chars: int, *, check_hidden_layer: bool) -> bool:
+    """Whether extract_pdf would offer this page to OCR on its native text."""
+    from .native_glyphs import canonical_native_page
+    from .pdf_ingest import text_quality
+    try:
+        text = (canonical_native_page(page).extract_text() or "").replace("\r\n", "\n").strip()
+    except Exception:
+        text = ""
+    try:
+        blank = not text and not any(getattr(page, "objects", {"unknown": [1]}).values())
+    except Exception:
+        blank = False
+    hidden_layer = False
+    if check_hidden_layer and text and not blank:
+        try:
+            from .scan_text_layer import hidden_text_layer_evidence
+            hidden_layer = bool(hidden_text_layer_evidence(page)["untrusted"])  # a scan under an OCR layer
+        except Exception:
+            hidden_layer = False
+    return not (blank or (len(text) >= max_native_chars and not text_quality(text)["needs_ocr"] and not hidden_layer))
+
+
 def read_pages(source: Path, first: int, last: int, output: Path, *, ocr: str = "rapidocr", language: str = "eng",
                max_native_chars: int = 80, cpu_threads: int = 2, server_config: Path | None = None) -> dict:
     """With server_config, selected pages are read by that OCR server; a page it fails is read locally and recorded."""
     from pypdf import PdfReader
     from .ocr import LocalOCR
-    from .pdf_ingest import _open_pdf_with_page_recovery, _release_page_after_use, text_quality
+    from .pdf_ingest import _open_pdf_with_page_recovery, _release_page_after_use
 
     source, output = Path(source), Path(output)
     if type(first) is not int or type(last) is not int or not 1 <= first <= last:
@@ -79,23 +101,7 @@ def read_pages(source: Path, first: int, last: int, output: Path, *, ocr: str = 
                               sort_keys=True) + "\n")
         for index in range(first, last + 1):
             with _release_page_after_use(pdf.pages[index - 1]) as page:
-                try:
-                    from .native_glyphs import canonical_native_page
-                    text = (canonical_native_page(page).extract_text() or "").replace("\r\n", "\n").strip()
-                except Exception:
-                    text = ""
-                try:
-                    blank = not text and not any(getattr(page, "objects", {"unknown": [1]}).values())
-                except Exception:
-                    blank = False
-                hidden_layer = False
-                if server and text and not blank:
-                    try:
-                        from .scan_text_layer import hidden_text_layer_evidence
-                        hidden_layer = bool(hidden_text_layer_evidence(page)["untrusted"])  # a scan under an OCR layer
-                    except Exception:
-                        hidden_layer = False
-                if blank or (len(text) >= max_native_chars and not text_quality(text)["needs_ocr"] and not hidden_layer):
+                if not page_needs_reading(page, max_native_chars, check_hidden_layer=bool(server)):
                     skipped += 1
                     continue
                 result, server_error = None, None

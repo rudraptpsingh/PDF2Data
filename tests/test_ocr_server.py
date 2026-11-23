@@ -1,5 +1,6 @@
 import json
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
@@ -84,6 +85,15 @@ def test_blocks_keep_printed_comparisons_and_table_values():
 def test_unusable_replies_are_refused(raw):
     with pytest.raises(ServerReadError):
         parse_blocks(raw)
+
+
+def test_a_row_of_many_empty_cells_parses_at_once():
+    cells = "<td></td>" * 400
+    raw = f"<BLOCK>table[100, 100, 900, 400]<FORK><table><tr><td>Total</td>{cells}<td>₹2.49</td>{cells}</tr></table>"
+    started = time.monotonic()
+    lines = parse_blocks(raw)
+    assert time.monotonic() - started < 1
+    assert lines[0]["text"].startswith("Total") and lines[0]["text"].endswith("₹2.49")
 
 
 def test_server_reading_has_every_local_key_and_loads_for_the_local_run(tmp_path, local_reader):

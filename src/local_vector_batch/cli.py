@@ -302,6 +302,20 @@ def parser() -> argparse.ArgumentParser:
                            "a page it fails is read by --ocr and recorded")
     ocr_pages.add_argument("--output", required=True, type=Path)
     ocr_pages.add_argument("--json", action="store_true")
+    ocr_batch = sub.add_parser("pdf-ocr-batch", help="read many documents' hard pages through an OCR server in one process")
+    ocr_batch.add_argument("--jobs", required=True, type=Path, help='JSONL of {"input": pdf, "pages": [...], "document": name}')
+    ocr_batch.add_argument("--output", required=True, type=Path, help="folder of <document>/readings.jsonl for legal-l1 --ocr-readings")
+    ocr_batch.add_argument("--ocr-server", required=True, type=Path, help="JSON config of the OCR server")
+    ocr_batch.add_argument("--ocr", choices=["vision", "tesseract", "rapidocr"], default="rapidocr", help="reads a page the server fails")
+    ocr_batch.add_argument("--ocr-language", default="eng")
+    ocr_batch.add_argument("--max-native-chars", type=int, default=80)
+    ocr_batch.add_argument("--concurrency", type=int, default=12, help="requests kept in flight; above 12 measured more cut-off readings")
+    ocr_batch.add_argument("--render-workers", type=int, default=8, help="CPU processes rendering pages")
+    ocr_batch.add_argument("--render-ahead", type=int, default=16, help="rendered pages waiting beyond those in flight")
+    ocr_batch.add_argument("--retries", type=int, default=2, help="retries of a page after a transport or server error")
+    ocr_batch.add_argument("--fallback-workers", type=int, default=4, help="processes reading pages the server fails")
+    ocr_batch.add_argument("--progress", type=Path, help="append progress events to this JSONL")
+    ocr_batch.add_argument("--json", action="store_true")
     repair = sub.add_parser("pdf-repair", help="repair selected original physical pages without reprocessing the PDF")
     repair.add_argument("--input", required=True, type=Path, help="original source PDF")
     repair.add_argument("--package", required=True, type=Path, help="existing verified extraction package")
@@ -700,6 +714,13 @@ def main(argv: list[str] | None = None) -> int:
             result = read_pages(args.input, args.first, args.last, args.output, ocr=args.ocr,
                                 language=args.ocr_language, max_native_chars=args.max_native_chars,
                                 server_config=args.ocr_server)
+        elif args.command == "pdf-ocr-batch":
+            from .ocr_batch import run_batch
+            result = run_batch(args.jobs, args.output, args.ocr_server, ocr=args.ocr, language=args.ocr_language,
+                               max_native_chars=args.max_native_chars, concurrency=args.concurrency,
+                               render_workers=args.render_workers, render_ahead=args.render_ahead,
+                               retries=args.retries, fallback_workers=args.fallback_workers,
+                               progress=args.progress)
         elif args.command == "pdf-repair":
             from .pdf_repair import repair_pdf_pages
             result = repair_pdf_pages(args.input, args.package, set(args.pages), ocr=args.ocr,
@@ -909,6 +930,8 @@ def main(argv: list[str] | None = None) -> int:
                       "skipped_input_records": result.get("input_audit", {}).get("records_without_passages")}
         print(json.dumps(result, ensure_ascii=False) if args.json else json.dumps(result, indent=2, ensure_ascii=False))
         if args.command=='source-page-reading'and args.reading_operation=='run'and not result.get('complete'):return 3
+        if args.command == "pdf-ocr-batch" and result["status"] != "complete":
+            return 3
         if args.command=='fields'and args.field_operation in ('evaluate','check')and not result.get('passed'):return 3
         if args.command=='native-table-cell-revalidate'and result.get('status')!='validated':return 3
         if args.command=='native-table-region-reproof'and result.get('status')!='passed':return 3

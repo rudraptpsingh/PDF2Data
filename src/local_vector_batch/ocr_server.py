@@ -14,6 +14,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import html
+import http.client
 import io
 import json
 import math
@@ -35,6 +36,14 @@ _MARKUP = re.compile(r"</?(?:table|thead|tbody|tr|td|th|br|sup|sub|b|i|u|span|p|
 
 class ServerReadError(RuntimeError):
     """The server gave no usable reading of this page."""
+
+
+class ServerUnavailable(ServerReadError):
+    """The request failed in transport or with a server error, so the same page may read on a retry."""
+
+
+class ServerTruncated(ServerReadError):
+    """The reading hit the token limit. Measured on real pages, this depends on how many requests share the GPU."""
 
 
 def load_config(path) -> dict:
@@ -70,8 +79,16 @@ def _clean(text: str) -> list[str]:
     text = re.sub(r"</tr>", "\n", text, flags=re.I)
     text = re.sub(r"</t[dh]>", " | ", text, flags=re.I)
     text = html.unescape(_MARKUP.sub("", text))
-    rows = [re.sub(r"(?:\s*\|\s*)+$", "", row).strip() for row in text.split("\n")]
+    rows = [_without_trailing_cells(row).strip() for row in text.split("\n")]
     return [row for row in rows if row]
+
+
+def _without_trailing_cells(row: str) -> str:
+    """Linear on purpose: a regex here backtracks exponentially on a row of empty cells and freezes every thread."""
+    end = len(row)
+    while end and (row[end - 1] == "|" or row[end - 1].isspace()):
+        end -= 1
+    return row[:end]
 
 
 def parse_blocks(raw: str, confidence: float = 0.0) -> list[dict]:
@@ -122,28 +139,44 @@ def _request(config: dict, png: bytes) -> tuple[str, float | None]:
                         logprobs.append(float(token["logprob"]))
     except ServerReadError:
         raise
-    except (urllib.error.URLError, OSError, ValueError, KeyError, TypeError) as error:
+    except urllib.error.HTTPError as error:
+        kind = ServerUnavailable if error.code >= 500 or error.code == 429 else ServerReadError
+        raise kind(f"HTTPError: {error.code}") from error
+    except (urllib.error.URLError, OSError, http.client.HTTPException) as error:
+        raise ServerUnavailable(f"{type(error).__name__}: {str(error)[:120]}") from error
+    except (ValueError, KeyError, TypeError) as error:
         raise ServerReadError(f"{type(error).__name__}: {str(error)[:120]}") from error
     if finish == "length":
-        raise ServerReadError("reading was cut off at the token limit")
+        raise ServerTruncated("reading was cut off at the token limit")
     if not ended and finish != "stop":
-        raise ServerReadError("stream ended before the reading was complete")
+        raise ServerUnavailable("stream ended before the reading was complete")
     confidence = math.exp(sum(logprobs) / len(logprobs)) if logprobs else None
     return "".join(chunks), confidence
 
 
-def read_page(config: dict, page) -> dict:
-    """A page reading with every key a local reading has."""
+def render_page(config: dict, page) -> tuple[bytes, int]:
+    """The page image sent to the server, and its pixel count."""
     image = page.to_image(resolution=config["render_dpi"], antialias=True).original
     buffer = io.BytesIO()
     image.convert("RGB").save(buffer, format="PNG")
+    return buffer.getvalue(), image.width * image.height
+
+
+def read_page(config: dict, page) -> dict:
+    """A page reading with every key a local reading has."""
+    png, pixels = render_page(config, page)
+    return read_image(config, png, pixels)
+
+
+def read_image(config: dict, png: bytes, pixels: int) -> dict:
+    """The reading of an already rendered page."""
     started = time.monotonic()
-    raw, confidence = _request(config, buffer.getvalue())
+    raw, confidence = _request(config, png)
     lines = parse_blocks(raw, confidence if confidence is not None else 0.0)
     return {"engine": ENGINE, "device_requested": "server", "cpu_intra_op_threads": None,
             "angle_classifier_requested": None, "angle_classifier_mode": "not_applicable", "device_used": "server",
             "engine_package_version": None, "recognition_model": config["model"], "recognition_model_sha256": None,
-            "render_dpi": config["render_dpi"], "render_pixels": image.width * image.height, "render_capped": False,
+            "render_dpi": config["render_dpi"], "render_pixels": pixels, "render_capped": False,
             "recognition_languages": ["hi", "en"], "queue_wait_ms": 0,
             "execution_ms": round((time.monotonic() - started) * 1000),
             "text": "\n".join(line["text"] for line in lines), "lines": lines,
