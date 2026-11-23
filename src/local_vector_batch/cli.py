@@ -50,6 +50,8 @@ def parser() -> argparse.ArgumentParser:
     field_parser(sub.add_parser('fields',help='extract, catalog, query and evaluate configurable source-bound metadata rules'))
     from .semantic_fields import configure as semantic_parser
     semantic_parser(sub.add_parser('semantic-fields', help='prepare, run and validate source-bound role candidates through AskMill'))
+    from .page_check import configure as page_check_parser
+    page_check_parser(sub.add_parser('page-check', help='check flagged values against the full 300 dpi page through AskMill; never edits values'))
     controller=sub.add_parser('pdf-control',help='inventory, measure, repair and recheck documents through a durable local feedback loop')
     operations=controller.add_subparsers(dest='operation',required=True)
     for operation in ('init','run','status','feedback','tasks'):
@@ -545,6 +547,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == 'semantic-fields':
             from .semantic_fields import execute
             result = execute(args)
+        elif args.command == 'page-check':
+            from .page_check import execute
+            result = execute(args)
         elif args.command == 'fields':
             from .field_rules import execute
             result=execute(args)
@@ -941,6 +946,7 @@ def main(argv: list[str] | None = None) -> int:
                       "skipped_input_records": result.get("input_audit", {}).get("records_without_passages")}
         print(json.dumps(result, ensure_ascii=False) if args.json else json.dumps(result, indent=2, ensure_ascii=False))
         if args.command=='source-page-reading'and args.reading_operation=='run'and not result.get('complete'):return 3
+        if args.command == 'page-check' and result['status'] != 'complete': return 3
         if args.command == "pdf-ocr-batch" and result["status"] != "complete":
             return 3
         if args.command=='fields'and args.field_operation in ('evaluate','check')and not result.get('passed'):return 3
