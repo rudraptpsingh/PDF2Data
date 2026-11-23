@@ -225,6 +225,7 @@ def parser() -> argparse.ArgumentParser:
     export_l1 = sub.add_parser("export-l1-data", help="export ALL processed text/layout/tables and diagnostics, including flagged pages")
     export_l1.add_argument("--packages", required=True, type=Path)
     export_l1.add_argument("--output", required=True, type=Path)
+    export_l1.add_argument("--portable", action="store_true", help="write no machine paths: package and source paths are relative to --packages")
     export_l1.add_argument("--json", action="store_true")
     export_l1.add_argument("--region-packets", type=Path, help="include verified mixed native/raster candidates without clearing quality flags")
     export_l1.add_argument("--document-model", action="store_true", help="include candidate document model and source-bound continuations")
@@ -297,6 +298,8 @@ def parser() -> argparse.ArgumentParser:
     ocr_pages.add_argument("--ocr-language", default="eng")
     ocr_pages.add_argument("--max-native-chars", type=int, default=80,
                            help="skip pages whose native text has at least this many characters and reads cleanly")
+    ocr_pages.add_argument("--ocr-server", type=Path, help="JSON config of an external OCR server for these hard pages; "
+                           "a page it fails is read by --ocr and recorded")
     ocr_pages.add_argument("--output", required=True, type=Path)
     ocr_pages.add_argument("--json", action="store_true")
     repair = sub.add_parser("pdf-repair", help="repair selected original physical pages without reprocessing the PDF")
@@ -618,7 +621,8 @@ def main(argv: list[str] | None = None) -> int:
             result=write_observations(args.package,args.pages,args.output,calendar_policy=args.calendar_policy,rules_path=args.rules)
         elif args.command == "export-l1-data":
             from .l1_export import export_processed
-            result = export_processed(args.packages, args.output, args.region_packets, document_model=args.document_model)
+            result = export_processed(args.packages, args.output, args.region_packets, document_model=args.document_model,
+                                     portable=args.portable)
         elif args.command == 'export-l1-table-contexts':
             from .l1_export import export_table_contexts
             result = export_table_contexts(args.processed,args.source_id,args.output)
@@ -694,7 +698,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "pdf-ocr-pages":
             from .ocr_readings import read_pages
             result = read_pages(args.input, args.first, args.last, args.output, ocr=args.ocr,
-                                language=args.ocr_language, max_native_chars=args.max_native_chars)
+                                language=args.ocr_language, max_native_chars=args.max_native_chars,
+                                server_config=args.ocr_server)
         elif args.command == "pdf-repair":
             from .pdf_repair import repair_pdf_pages
             result = repair_pdf_pages(args.input, args.package, set(args.pages), ocr=args.ocr,
