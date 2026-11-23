@@ -1,11 +1,38 @@
 """Export every parsed page and representation; quality flags never filter data."""
 from pathlib import Path
-import json,hashlib,os,tempfile
+import json,hashlib,os,re,tempfile
 from .legal_l1 import verify_document,rows
 from .export_projection import candidate_snapshot, page_states
 SCHEMA='pdf2data.processed.v1'
 
-def export_processed(packages:Path,output:Path,region_packets:Path|None=None,*,document_model=False):
+def _is_machine_path(value):
+    return isinstance(value,str) and (value.startswith(('/','~')) or re.match(r'^[A-Za-z]:[\\/]',value) is not None)
+
+
+def _refuse_machine_paths(value,where='packet'):
+    """Only path-named keys are checked: page text may legitimately print anything."""
+    if isinstance(value,dict):
+        for key,item in value.items():
+            if key.endswith(('path','_dir','_root')) and _is_machine_path(item):
+                raise ValueError(f'portable export still holds a machine path at {where}.{key}')
+            _refuse_machine_paths(item,f'{where}.{key}')
+    elif isinstance(value,list):
+        for item in value:_refuse_machine_paths(item,where)
+
+
+def _make_portable(packet):
+    """Paths become relative to the packages folder; identity stays in the hashes, which do not change."""
+    for doc in packet['documents']:
+        name=doc['source_id'];doc['package_path']=name;doc['source_pdf_path']=f'{name}/original.pdf'
+        declared=(doc.get('source') or {}).get('declared')
+        if isinstance(declared,dict) and declared.get('path'):declared['path']=re.split(r'[\\/]',declared['path'])[-1]
+        for item in doc.get('mixed_source_region_candidates',[]):
+            item['packet_path']=Path(item['packet_path']).name
+    packet['paths_relative_to']='packages'
+    _refuse_machine_paths(packet)
+
+
+def export_processed(packages:Path,output:Path,region_packets:Path|None=None,*,document_model=False,portable=False):
     packages=packages.resolve();output=output.resolve()
     if output.exists() or output.is_relative_to(packages):raise ValueError('export requires a new file outside immutable source packages')
     folders=sorted(p for p in packages.iterdir() if (p/'l1-package.json').exists())
@@ -53,6 +80,7 @@ def export_processed(packages:Path,output:Path,region_packets:Path|None=None,*,d
             target.setdefault('mixed_source_region_candidates',[]).append({'verification':checked,'representation':json.loads((candidate/'representation.json').read_text()),'completeness':json.loads((candidate/'completeness.json').read_text()),'packet_path':str(candidate),'packet_manifest_sha256':hashlib.sha256((candidate/'source-regions-manifest.json').read_bytes()).hexdigest(),'publication_eligible':False})
     packet={'schema_version':SCHEMA,'offset_encoding':'unicode_codepoint','documents':docs,
         'scope':'all_processed_data_including_quality_flagged_candidates','publication_eligible':False}
+    if portable:_make_portable(packet)
     output.parent.mkdir(parents=True,exist_ok=True)
     fd,name=tempfile.mkstemp(prefix='.pdf2data-export-',dir=output.parent)
     try:

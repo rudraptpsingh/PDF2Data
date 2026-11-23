@@ -48,3 +48,23 @@ def test_package_bound_context_export_preserves_raw_sources(tmp_path):
     sidecar=tmp_path/'contexts/table-contexts.jsonl';sidecar.write_bytes(sidecar.read_bytes()+b' ')
     with pytest.raises(ValueError,match='differs'):
         verify_table_contexts(out,tmp_path/'contexts')
+
+
+def test_portable_export_holds_no_machine_path_and_is_the_same_on_any_host(tmp_path):
+    first=tmp_path/'host-a';second=tmp_path/'somewhere/else/host-b'
+    outputs=[]
+    for base in (first,second):
+        base.mkdir(parents=True);source=source_fixture(base);root=base/'packages';extract_document(source,root/'example')
+        out=base/'all.json';export_processed(root,out,document_model=True,portable=True);outputs.append(json.loads(out.read_text()))
+    raw=json.dumps(outputs[0]);assert str(tmp_path) not in raw
+    doc=outputs[0]['documents'][0]
+    assert doc['package_path']=='example' and doc['source_pdf_path']=='example/original.pdf'
+    assert doc['source']['declared']['path']=='source.pdf' and outputs[0]['paths_relative_to']=='packages'
+    assert doc['source_pdf_sha256']==outputs[1]['documents'][0]['source_pdf_sha256']
+
+
+def test_default_export_keeps_local_paths_for_existing_consumers(tmp_path):
+    source=source_fixture(tmp_path);root=tmp_path/'packages';extract_document(source,root/'example')
+    out=tmp_path/'all.json';export_processed(root,out);doc=json.loads(out.read_text())['documents'][0]
+    assert doc['package_path']==str((root/'example').resolve())
+
