@@ -19,6 +19,15 @@ def table_fixture():
     return {'id':'t','page':1,'bbox':[10,50,180,90],'cells':[['Format','Purpose'],['MD','Body']],
       'table_version_id':'tv','cell_spans':[]}
 
+
+def test_numbered_footer_crossing_margin_edge_keeps_its_physical_centre():
+    data=data_fixture([('Source body stays',100,False),('Order in Petition No. Page 1 of 2',925,False)])
+    page,layout=data['pages'][0],data['layout'][0]
+    assert footer_start(page,layout)==page['text'].index('Order in Petition')
+    assert [b['kind'] for b in build_blocks(data)['blocks']]==['paragraph','footer']
+    higher=data_fixture([('Source body stays',100,False),('Order in Petition No. Page 1 of 2',915,False)])
+    assert footer_start(higher['pages'][0],higher['layout'][0]) is None
+
 def test_inline_table_is_between_source_headings_without_flattened_duplicate():
     data=data_fixture([('Guide',10,True),('1. Outputs',30,True),('Format Purpose',50,False),('MD Body',75,False),('2. Review',110,True),('Done.',130,False)],table_fixture())
     blocks=build_blocks(data);data['document_blocks']=blocks;md,html=render_blocks(data)

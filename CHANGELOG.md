@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0rc25.post7
+
+- Recognize terminal numbered footer lines by their verified physical centre in the bottom margin. This preserves continuation candidates when a glyph box starts slightly above the margin threshold. The source page and grid cells stay unchanged, and quality and semantic holds remain.
+
 ## 0.2.0rc25.post6
 
 - Export table-context v2 with complete cell-to-page spans for interleaved multiline labels and repeated units. Each added span binds the literal cell, physical glyphs, unique complete source lines and selected page offsets. Incomplete or ambiguous witnesses retain their unresolved state.
