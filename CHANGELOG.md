@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Recognize terminal numbered footer lines by their verified physical centre in the bottom margin. This preserves continuation candidates when a glyph box starts slightly above the margin threshold. The source page and grid cells stay unchanged, and quality and semantic holds remain.
+
 ## 0.2.0rc25.post11
 
 - Pin RapidFuzz 3.14.6 for new native source proofs and bind the scorer implementation hash to their receipts. Refuse unsupported proof runtimes before scoring.

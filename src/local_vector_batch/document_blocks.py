@@ -56,7 +56,7 @@ def margin_block_evidence(text,layout):
       'bold_candidate':all(line['bold_candidate'] for line in lines)}
 
 def footer_start(page,layout):
-    """Only terminal page-numbered text wholly observed in the bottom margin."""
+    """Terminal numbered text whose physical line centre is in the bottom margin."""
     lines=[m for m in re.finditer(r'[^\n]+(?:\n|$)',page['text'])]
     if not lines or not re.search(r'\bPage\s+'+str(page['page'])+r'(?:\s+of\s+\d+)?\s*$',lines[-1].group(),re.I):return None
     height=layout.get('height')
@@ -64,7 +64,7 @@ def footer_start(page,layout):
     selected=[]
     for line in reversed(lines[-4:]):
         evidence=line_evidence(line.group(),layout);box=evidence['bbox']
-        if not box or box[1]<height*.93:break
+        if not box or (box[1]+box[3])/2<height*.93:break
         selected.append(line)
     return min((m.start() for m in selected),default=None)
 
