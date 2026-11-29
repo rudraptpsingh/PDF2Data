@@ -109,7 +109,7 @@ def verify_parent_unchanged(bound):
         raise ValueError('Immutable parent artifacts changed during proof')
 
 
-def evaluate_page(bound, physical_page, native, modules):
+def evaluate_page(bound, physical_page, native, modules, *, word_order_scorer):
     """Fresh source geometry and latest independent witness; selected text untouched."""
     started = time.perf_counter()
     page = bound['pages'][physical_page]
@@ -138,7 +138,7 @@ def evaluate_page(bound, physical_page, native, modules):
         page, source_pdf_sha256=bound['source_pdf_sha256'],
         package_pdf_sha256=bound['source_pdf_sha256'], independent_text=witness,
         source_geometry=geometry, table_count=table_count, policy=modules['policy'],
-        source_pdf_path=bound['path'] / 'original.pdf')
+        source_pdf_path=bound['path'] / 'original.pdf', word_order_scorer=word_order_scorer)
     quality['policy_sha256'] = digest(json.dumps(modules['policy'], sort_keys=True, ensure_ascii=False))
     quality['source_url'] = read(bound['path'] / 'extraction/evidence-package.json')['document'].get('source_url')
     quality['independent_text_sha256'] = digest(witness) if witness is not None else None
@@ -159,6 +159,8 @@ def _create_reproof(parent, runtime, pages, output, *, expected_manifest_sha256=
     if output.exists():
         raise ValueError('Use a new immutable proof output directory')
     modules = runtime_modules(runtime)
+    from local_vector_batch.quality_gate import require_proof_word_order
+    word_order_identity, scorer = require_proof_word_order()
     bound = bind_parent(parent, runtime, modules, expected_manifest_sha256)
     pages = sorted(set(pages))
     if not pages or any(n not in bound['pages'] for n in pages):
@@ -171,7 +173,7 @@ def _create_reproof(parent, runtime, pages, output, *, expected_manifest_sha256=
     with pdfplumber.open(bound['path'] / 'original.pdf') as source:
         for n in pages:
             native = source.pages[n - 1]
-            proofs.append(evaluate_page(bound, n, native, modules))
+            proofs.append(evaluate_page(bound, n, native, modules, word_order_scorer=scorer))
             native.close()
     verify_parent_unchanged(bound)
     output.mkdir(parents=True)
@@ -203,7 +205,7 @@ def _create_reproof(parent, runtime, pages, output, *, expected_manifest_sha256=
     receipt['quality_repair_configuration']={
         'operation':'targeted_native_reproof','parent_manifest_sha256':bound['manifest_sha256'],
         'proof_runtime_tree_sha256':modules['epoch']['tree_sha256'],
-        'proof_implementation_sha256':file_sha(__file__),'proof_profile':bound['profile']}
+        'proof_implementation_sha256':file_sha(__file__),'proof_profile':bound['profile'],'word_order_runtime':word_order_identity}
     save(output / 'reproof-version.json', receipt)
     return receipt
 
@@ -234,11 +236,15 @@ def _verify_reproof(output, runtime, *, fresh=True):
         raise ValueError('Current frozen proof profile differs')
     if any(file_sha(output / name) != sha for name, sha in receipt['artifacts_sha256'].items()):
         raise ValueError('Proof artifact changed')
+    from local_vector_batch.quality_gate import require_proof_word_order
+    word_order_identity, scorer = require_proof_word_order()
+    if receipt.get('quality_repair_configuration', {}).get('word_order_runtime') != word_order_identity:
+        raise ValueError('Proof word-order runtime identity differs')
     bound = bind_parent(receipt['parent_l1_package_path'], runtime, modules, receipt['parent_manifest_sha256'])
     expected_repair_configuration={
         'operation':'targeted_native_reproof','parent_manifest_sha256':bound['manifest_sha256'],
         'proof_runtime_tree_sha256':modules['epoch']['tree_sha256'],
-        'proof_implementation_sha256':file_sha(__file__),'proof_profile':bound['profile']}
+        'proof_implementation_sha256':file_sha(__file__),'proof_profile':bound['profile'],'word_order_runtime':word_order_identity}
     if receipt.get('quality_repair_configuration')!=expected_repair_configuration:
         raise ValueError('Independent quality proof configuration changed')
     bindings = read(output / 'parent-bindings.json')
@@ -261,7 +267,7 @@ def _verify_reproof(output, runtime, *, fresh=True):
         with pdfplumber.open(bound['path'] / 'original.pdf') as source:
             for proof in proofs:
                 native = source.pages[proof['page'] - 1]
-                actual = evaluate_page(bound, proof['page'], native, modules)
+                actual = evaluate_page(bound, proof['page'], native, modules, word_order_scorer=scorer)
                 native.close()
                 if {k: v for k, v in actual.items() if k != 'elapsed_seconds'} != {k: v for k, v in proof.items() if k != 'elapsed_seconds'}:
                     raise ValueError('Stored proof differs from fresh original-source reproof')

@@ -8,6 +8,8 @@ from .jsonl import jsonl_physical_lines
 
 from collections import Counter
 import hashlib
+from importlib import import_module
+from importlib.metadata import PackageNotFoundError, version
 from importlib.resources import files
 from io import BytesIO
 import json
@@ -454,13 +456,39 @@ def ocr_source_raster_evidence(page: dict, source_page, source_pdf_sha256: str,
                       "source_ink_and_reading_order_accounted_for"}
 
 
+PROOF_RAPIDFUZZ_VERSION = "3.14.6"
+
+
+def require_proof_word_order():
+    """Return the pinned scorer and its identity, without a proof-mode fallback."""
+    try:
+        from rapidfuzz.distance import Levenshtein
+        installed = version("RapidFuzz")
+    except (ImportError, PackageNotFoundError) as error:
+        raise ValueError(f"Unsupported proof word-order runtime: install RapidFuzz {PROOF_RAPIDFUZZ_VERSION}") from error
+    if installed != PROOF_RAPIDFUZZ_VERSION:
+        raise ValueError(f"Unsupported proof word-order runtime: expected RapidFuzz {PROOF_RAPIDFUZZ_VERSION}, found {installed}")
+    scorer = Levenshtein.normalized_similarity
+    implementation = import_module(scorer.__module__)
+    implementation_file = getattr(implementation, "__file__", None)
+    if implementation_file is None:
+        raise ValueError("Unsupported proof word-order runtime: scorer is not file-backed")
+    try:
+        implementation_sha256 = hashlib.sha256(Path(implementation_file).read_bytes()).hexdigest()
+    except OSError as error:
+        raise ValueError("Unsupported proof word-order runtime: scorer bytes cannot be read") from error
+    return {"algorithm": "rapidfuzz.levenshtein.normalized_similarity",
+            "version": installed, "implementation": scorer.__module__,
+            "implementation_sha256": implementation_sha256}, scorer
+
+
 def assess_page(page: dict, *, source_pdf_sha256: str | None,
                 package_pdf_sha256: str, independent_text: str | None = None,
                 independent_metadata: dict | None = None,
                 source_geometry: dict | None = None, layout_proof: dict | None = None,
                 table_count: int = 0, policy: dict | None = None,
                 source_pdf_path: Path | None = None,
-                native_font_evidence: dict | None = None) -> dict:
+                native_font_evidence: dict | None = None, word_order_scorer=None) -> dict:
     """Assess one physical page; every required component must pass separately."""
     policy = policy or load_policy()
     source_ok = (source_pdf_sha256 == package_pdf_sha256 and
@@ -593,12 +621,15 @@ def assess_page(page: dict, *, source_pdf_sha256: str | None,
         overlap = sum((Counter(aw) & Counter(bw)).values())
         recall = overlap / len(aw) if aw else 0.0
         precision = overlap / len(bw) if bw else 0.0
-        try:
-            from rapidfuzz.distance import Levenshtein
-            order = Levenshtein.normalized_similarity(aw, bw)
-        except ImportError:
-            from difflib import SequenceMatcher
-            order = SequenceMatcher(None, aw, bw, autojunk=False).ratio()
+        if word_order_scorer is not None:
+            order = word_order_scorer(aw, bw)
+        else:
+            try:
+                from rapidfuzz.distance import Levenshtein
+                order = Levenshtein.normalized_similarity(aw, bw)
+            except ImportError:
+                from difflib import SequenceMatcher
+                order = SequenceMatcher(None, aw, bw, autojunk=False).ratio()
         marked_a=[word for word in aw if any(unicodedata.category(c).startswith('M')for c in word)]
         marked_b=[word for word in bw if any(unicodedata.category(c).startswith('M')for c in word)]
         marked_exact=marked_a==marked_b
@@ -704,7 +735,7 @@ def assess_package(package: Path, source_pdf: Path, *, pages: list[int] | None =
                    visual_layout_python: Path | None = None,
                    policy_path: Path | None = None,
                    derive_independent_native: bool = True,
-                   derive_ocr_source_raster: bool = False) -> dict:
+                   derive_ocr_source_raster: bool = False, word_order_scorer=None) -> dict:
     """Verify one package/source once, then emit a bounded page-level receipt.
 
     The legacy ``derive_ocr_source_raster`` flag derives original-source raster
@@ -876,7 +907,7 @@ def assess_package(package: Path, source_pdf: Path, *, pages: list[int] | None =
                  layout_proof=layout_proof_by_page.get(page["page"]),
                  table_count=table_counts[page["page"]], policy=policy,
                  source_pdf_path=source_pdf,
-                 native_font_evidence=native_font_by_page.get(page['page']))
+                 native_font_evidence=native_font_by_page.get(page['page']), word_order_scorer=word_order_scorer)
         result["policy_sha256"] = policy_sha256
         result["source_url"] = doc.get("source_url")
         result["independent_text_sha256"] = (hashlib.sha256(independent_by_page[page["page"]].encode()).hexdigest()
