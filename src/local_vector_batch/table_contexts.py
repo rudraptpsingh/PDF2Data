@@ -7,9 +7,10 @@ from hashlib import sha256
 import json
 import re
 
-from .table_headers import formula_header_symbols, table_header_candidate
+from .table_headers import formula_header_symbols, secondary_unit_header_rows, table_header_candidate
+from .cell_page_evidence import cell_page_spans
 
-SCHEMA = 'pdf2data.table-context.v1'
+SCHEMA = 'pdf2data.table-context.v2'
 UNIT = re.compile(r'\b(?:INR|Rs\.?|rupees|lakh|lakhs|crore|crores|MW|MWh|kW|kWh|paise|percent)\b|₹|%|रुपये|लाख|करोड़', re.I)
 PERIOD = re.compile(r'\b(?:FY|financial year|as[ -]of|week(?:ly| ending)?|month|dated|w\.e\.f\.)\b|\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{4}[-–]\d{2,4}\b|वित्तीय|दिनांक|माह', re.I)
 NOTE = re.compile(r'^\s*(?:note\b|footnote\b|[*†‡]|टिप्पणी)', re.I)
@@ -32,7 +33,7 @@ def source_lines(layout,page):
     return result
 
 
-def text_evidence(raw, page_text):
+def text_evidence(raw, page_text, *, bbox=None, layout=None, source_page=None):
     """Cell-local text survives even when selected page text is ambiguous."""
     if raw is None:
         return dict(raw_text=None, raw_text_sha256=None, cell_text_span=None,
@@ -45,6 +46,11 @@ def text_evidence(raw, page_text):
                 'ambiguous_multiple_occurrences' if positions else 'not_in_selected_text', spans=[])
     if len(positions)==1:
         page['spans'] = [{**exact, 'char_start':positions[0]}]
+    elif layout is not None and source_page is not None:
+        spans = cell_page_spans(text, bbox, layout, source_page)
+        if spans:
+            page = dict(status='exact_cell_geometry', spans=spans,
+                        basis='complete_cell_text_via_unique_physical_lines')
     return dict(raw_text=raw, raw_text_sha256=sha256(text.encode('utf-8')).hexdigest(),
                 cell_text_span=exact, selected_page_evidence=page)
 
@@ -69,7 +75,8 @@ def iter_table_contexts(data):
                               row_span=cell.get('row_span',1), column_span=cell.get('column_span',1),
                               bbox=cell.get('bbox'), role_candidate=cell.get('role_candidate','unresolved'),
                               source_pointer=f'/tables/{ordinal}/cell_spans/{index}',
-                              **text_evidence(cell.get('text'),page['text'])))
+                              **text_evidence(cell.get('text'),page['text'], bbox=cell.get('bbox'),
+                                              layout=layouts.get(table['page']), source_page=page)))
         if not physical:
             # A reader can supply only a grid. Preserve every slot, but never
             # pretend it has cell-local source geometry.
@@ -84,8 +91,11 @@ def iter_table_contexts(data):
         if continuation:
             origin = tables[continuation['header_context']['table_id']]
         header_row = table_header_candidate(origin)
+        unit_rows = secondary_unit_header_rows(origin)
         symbols = formula_header_symbols(table) if physical and origin is table else {}
         for cell in cells:
+            if origin is table and cell['row'] in unit_rows:
+                cell['role_candidate'] = 'header'
             if cell['row']==1 and cell['column'] in symbols and cell['column_span']==1:
                 cell['role_candidate'] = 'header'
         headers = [c for c in cells if c['role_candidate']=='header' or header_row==0 and c['row']==0] if origin is table else header_cache.get(origin['id'], [])
@@ -136,6 +146,7 @@ def iter_table_contexts(data):
                    source_artifact='data.json',
                    source_table_pointer=f'/tables/{ordinal}',header_source_table_id=origin['id'],
                    continuation_candidate_id=continuation['id'] if continuation else None,
+                   secondary_unit_header_rows=unit_rows,
                    continuation={k:continuation.get(k) for k in ('continues_table_id','origin_table_id','group_id','case','signals','header_similarity','first_data_row','row_split')} if continuation else None,
                    cells=cells,context_candidates=candidates,quality_warnings=warnings,
                    blank_cell_policy='never_inherit_or_fill',semantic_review_required=True,

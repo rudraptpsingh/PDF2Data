@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0rc25.post6
+
+- Export table-context v2 with complete cell-to-page spans for interleaved multiline labels and repeated units. Each added span binds the literal cell, physical glyphs, unique complete source lines and selected page offsets. Incomplete or ambiguous witnesses retain their unresolved state.
+- Preserve v1 artifacts and all source-quality, row/column review and publication holds. Consumers must explicitly support v2.
+
 ## 0.2.0rc25.post5
 
 - Recognize the two source-native issue dividers in the historical Orissa Gazette when their complete raster components match the original strokes and surround the printed issue line. Independent text and uncovered ink checks still apply.
