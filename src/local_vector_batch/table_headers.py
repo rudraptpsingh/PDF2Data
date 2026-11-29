@@ -53,3 +53,20 @@ def formula_header_symbols(table):
     if not any(m[2] for m in matches):
         return {}
     return {column: (match[1], bool(match[2])) for column, match in enumerate(matches, 1)}
+
+
+def secondary_unit_header_rows(table):
+    """Propose text-only unit rows under physically merged column headings."""
+    if table_header_candidate(table) != 0 or not any(
+            c.get('row') == 0 and c.get('column_span', 1) > 1 for c in table.get('cell_spans', [])):
+        return []
+    unit = re.compile(r'\b(?:Rs\.?|INR|lakh|crore|MW|MWh|kW|kWh)\b|[%₹]', re.I)
+    result = []
+    for index, row in enumerate(table.get('cells', [])[1:3], 1):
+        values = [str(value).strip() for value in row if value is not None and str(value).strip()]
+        if not values or any(numeric_continuation_cell(value) for value in values):
+            break
+        if sum(bool(unit.search(value)) for value in values) < 2:
+            break
+        result.append(index)
+    return result
