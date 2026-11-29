@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0rc25.post10
+
+- Verify native region proofs in canonical JSON so stored colour arrays match fresh reader tuples.
+
 ## 0.2.0rc25.post6
 
 - Export table-context v2 with complete cell-to-page spans for interleaved multiline labels and repeated units. Each added span binds the literal cell, physical glyphs, unique complete source lines and selected page offsets. Incomplete or ambiguous witnesses retain their unresolved state.
