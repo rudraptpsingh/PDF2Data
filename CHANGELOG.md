@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Explain leftover rendered ink only from the page's own objects (`source_paint.py`, policy `source_paint_policy.json`): thin dark stroked rules and rectangle edges, thin filled bars, grey or coloured (never near-black) shading, and reviewed publisher logos matched by perceptual hash (registry via `logo_registry` or `PDF2DATA_LOGO_REGISTRY`). Curves are never rules; a near-black box (a possible redaction) stays unresolved. The main quality policy is unchanged; pages using an explanation record the paint policy and registry SHA-256. `source_paint=False` is the kill switch.
+- Prove native ruled tables' rows and columns from the page itself (`native_table_grid.py`): every cell bounded by drawn line or rectangle edges, every native word inside exactly one cell, each cell's text equal to its words. The layout check accepts the proof as `native_tables_bounded_by_drawn_rules_and_native_words`.
 - Recognize terminal numbered footer lines by their verified physical centre in the bottom margin. This preserves continuation candidates when a glyph box starts slightly above the margin threshold. The source page and grid cells stay unchanged, and quality and semantic holds remain.
 
 ## 0.2.0rc25.post11

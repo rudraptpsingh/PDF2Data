@@ -218,6 +218,14 @@ def test_gazette_dividers_require_exact_native_and_raster_witnesses(tmp_path):
             page = pdf.pages[0]
             text = page.extract_text()
             verdict = native_source_raster_evidence(_record(text), page, sha, text)
-        assert not verdict['ready'], variation
-        assert verdict['unaccounted_ink_pixels'] > 0, variation
-        assert verdict['decorative_regions'] == [], variation
+        # Without the gazette witnesses no region is ever called a gazette divider. Thin rules the page
+        # draws are still explained as drawn rules (source_paint.py); other ink keeps the page held.
+        kinds = [r['classification'] for r in verdict['decorative_regions']]
+        assert 'native_gazette_issue_divider' not in kinds, variation
+        assert set(kinds) <= {'drawn_rule'}, variation
+        if variation == 'adjacent ink':
+            assert not verdict['ready'], variation
+            assert verdict['unaccounted_ink_pixels'] > 0, variation
+        else:
+            assert verdict['ready'] and verdict['unaccounted_ink_pixels'] == 0, variation
+            assert kinds == ['drawn_rule', 'drawn_rule'], variation

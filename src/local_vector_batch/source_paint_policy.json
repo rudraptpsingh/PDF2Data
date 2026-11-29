@@ -1,0 +1,13 @@
+{
+  "schema": "pdf2data.source-paint-policy.v1",
+  "enabled": true,
+  "rule_max_width_pt": 2.0,
+  "dark_max_luminance": 0.78,
+  "dilate_px": 2,
+  "inside_share_min": 0.98,
+  "rule_half_width_max_px": 3,
+  "solid_fill_min": 0.9,
+  "logo_hash_distance": 8,
+  "logo_max_page_fraction": 0.2,
+  "fill_min_luminance": 0.15
+}
