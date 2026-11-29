@@ -181,3 +181,14 @@ def test_machine_decision_requires_complete_source_bound_proof(tmp_path):
     with pytest.raises(ValueError, match="incomplete machine quality proof"):
         apply_machine_quality_decisions([page], "a"*64, path,
                                         source_url="https://example.org/source.pdf")
+
+
+def test_proof_word_order_does_not_use_sequence_matcher_for_reordered_source_tokens():
+    from difflib import SequenceMatcher
+    from local_vector_batch.quality_gate import require_proof_word_order
+    identity, scorer = require_proof_word_order()
+    selected = ["limit", "cap", "charge", "approved"]
+    independent = ["limit", "charge", "cap", "approved"]
+    assert identity["version"] == "3.14.6"
+    assert scorer(selected, independent) == 0.5
+    assert SequenceMatcher(None, selected, independent, autojunk=False).ratio() == 0.75

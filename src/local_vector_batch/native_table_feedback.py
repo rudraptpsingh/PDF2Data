@@ -36,7 +36,7 @@ def require_coherent_proof_modules(*modules):
         raise ValueError('Mixed cached proof runtime modules are prohibited')
 
 
-def capture_source(package, parser_root, page):
+def capture_source(package, parser_root, page, *, word_order=None):
     """Fresh current-tool proof in process, with explicit original epoch binding.
 
     The origin is data provenance, never imported as executable proof code.
@@ -56,9 +56,11 @@ def capture_source(package, parser_root, page):
     selected=session.page_row(package/'extraction/pages.jsonl',page)if session else next(row for row in read_rows(package/'extraction/pages.jsonl')if row['page']==page)
     preview=l1_review.preview_tables(source,page,source_sha,selected_page_text=selected['text'])
     tables=json.loads((package/'extraction/tables.json').read_text())
-    quality=quality_gate.assess_package(package/'extraction',source,pages=[page],derive_ocr_source_raster=True)
+    identity,scorer=word_order if word_order is not None else (None,None)
+    quality=quality_gate.assess_package(package/'extraction',source,pages=[page],derive_ocr_source_raster=True,word_order_scorer=scorer)
     result={'source_pdf_sha256':source_sha,'page':page,'page_text_sha256':selected['text_sha256'],
             'tables':preview,'raw_tables':[t for t in tables if t['page']==page],'fresh_quality':quality}
+    if identity is not None:result['word_order_runtime']=identity
     from .native_source_table_inventory import build_inventory_view
     view=build_inventory_view(result,parser_root)
     if view is not None:result['source_table_inventory_view']=view

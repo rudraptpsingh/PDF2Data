@@ -41,3 +41,18 @@ supplied geometry. Native table region proofs reject this unverified mapping.
 Unlisted legacy font families remain outside this observed-family rule. Earlier
 frozen proof epochs retain their original behavior and receipts; they do not
 inherit the new guard retroactively.
+
+
+## Word-order runtime for targeted reproof
+
+Install the `pdf,proof` extras for new targeted native reproofs. The
+sidecar records the normalised Levenshtein algorithm, RapidFuzz
+version and scorer implementation hash in its quality-repair configuration.
+Creation and verification require RapidFuzz 3.14.6. A missing package
+or changed runtime identity refuses reproof before scoring any pages.
+Ordinary extraction retains its existing optional-reader behaviour.
+
+Replay a historical sidecar using its captured runtime and dependency
+environment. Re-running a proof under this version produces a new
+sidecar bound to the same original extraction. A source or proof
+digest mismatch remains a refusal.

@@ -21,7 +21,7 @@ def setup(tmp_path,monkeypatch,surrogate=True):
         'fresh_quality':{'policy_sha256':policy_hash,'results':[copy.deepcopy(q)]}}
     report={'source_pdf_sha256':pdfsha,'page':1,'page_text_sha256':page['text_sha256'],'status':'held','tables':[{'cells':[{'selected':text,'independent':text+'different'}]}],'page_quality_cleared':False}
     monkeypatch.setattr(api,'runtime_modules',lambda r:modules);monkeypatch.setattr(api,'verify_parent_unchanged',lambda b:None);monkeypatch.setattr(engine,'_bound',lambda *args:bound)
-    monkeypatch.setattr(cells,'capture_source',lambda *args:copy.deepcopy(snapshot));monkeypatch.setattr(cells,'validate_feedback',lambda *args:copy.deepcopy(report))
+    monkeypatch.setattr(cells,'capture_source',lambda *args,**kwargs:copy.deepcopy(snapshot));monkeypatch.setattr(cells,'validate_feedback',lambda *args:copy.deepcopy(report))
     return engine,api,bound,modules,origin,runtime,snapshot,report,cells,regions
 
 
@@ -97,6 +97,34 @@ def test_existing_success_still_requires_full_fresh_source_proof(tmp_path,monkey
         engine.verify_region_reproof(sidecar,runtime,fresh=True)
 
 
+
+def test_region_reproof_requires_pinned_scorer_before_writing_and_rejects_drift(tmp_path,monkeypatch):
+    import builtins
+    engine,api,bound,modules,origin,runtime,*_=setup(tmp_path,monkeypatch,surrogate=False)
+    real_import=builtins.__import__
+    def missing(name,*args,**kwargs):
+        if name=='rapidfuzz.distance':raise ImportError('simulated missing optional scorer')
+        return real_import(name,*args,**kwargs)
+    sidecar=tmp_path/'sidecar'
+    with monkeypatch.context() as change:
+        change.setattr(builtins,'__import__',missing)
+        with pytest.raises(ValueError,match='Unsupported proof word-order runtime'):
+            engine.create_region_reproof(bound['path'],runtime,origin,[1],sidecar)
+        assert not sidecar.exists()
+    receipt=engine.create_region_reproof(bound['path'],runtime,origin,[1],sidecar)
+    pin=receipt['quality_repair_configuration']['word_order_runtime']
+    assert pin['algorithm']=='rapidfuzz.levenshtein.normalized_similarity' and pin['version']=='3.14.6'
+    with monkeypatch.context() as change:
+        change.setattr(builtins,'__import__',missing)
+        with pytest.raises(ValueError,match='Unsupported proof word-order runtime'):
+            engine.verify_region_reproof(sidecar,runtime,fresh=True)
+    assert len(pin['implementation_sha256'])==64
+    pin['implementation_sha256']='0'*64
+    api.save(sidecar/'reproof-version.json',receipt)
+    with pytest.raises(ValueError,match='Proof word-order runtime identity differs'):
+        engine.verify_region_reproof(sidecar,runtime,fresh=True)
+
+
 @pytest.mark.parametrize('later_failure',['memory','interrupt','source_changed'])
 def test_completed_failed_witness_is_durable_but_unsealed_after_later_abort(tmp_path,monkeypatch,later_failure):
     engine,api,bound,modules,origin,runtime,*_=setup(tmp_path,monkeypatch)
@@ -125,7 +153,7 @@ def test_completed_failed_witness_is_durable_but_unsealed_after_later_abort(tmp_
 def test_failed_capture_warning_is_sealed_and_does_not_approve(tmp_path,monkeypatch):
     import logging
     engine,api,bound,modules,origin,runtime,_,_,cells,_=setup(tmp_path,monkeypatch)
-    def capture(*args):
+    def capture(*args,**kwargs):
         logging.getLogger('pypdf._cmap').warning('future font warning with source scope')
         raise RuntimeError('reader failure after warning')
     monkeypatch.setattr(cells,'capture_source',capture)

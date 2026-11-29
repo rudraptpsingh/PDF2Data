@@ -31,27 +31,29 @@ def _bound(parent,origin,runtime,modules,expected=None):
     return bound
 
 
-def _configuration(bound,runtime,modules,origin):
+def _configuration(bound,runtime,modules,origin,word_order_identity):
     api=_api()
     return {'operation':OPERATION,'parent_manifest_sha256':bound['manifest_sha256'],
             'proof_runtime_tree_sha256':modules['epoch']['tree_sha256'],'proof_implementation_sha256':api.file_sha(__file__),
             'proof_profile':bound['profile'],'source_runtime':str(Path(origin).resolve()),
-            'source_extraction_profile':bound['source_origin_profile']}
+            'source_extraction_profile':bound['source_origin_profile'],'word_order_runtime':word_order_identity}
 
 
-def _evaluate(bound,origin,n,*,candidate_snapshot=None):
+def _evaluate(bound,origin,n,*,word_order,candidate_snapshot=None):
     from local_vector_batch.native_table_feedback import capture_source,validate_feedback
     from local_vector_batch.native_table_regions import derive_regions,_quality_from_regions
     from .native_source_warnings import stage as warning_stage
     api=_api();page=bound['pages'][n];started=time.perf_counter();warning_stage('source_capture')
-    snapshot=copy.deepcopy(candidate_snapshot)if candidate_snapshot is not None else capture_source(bound['path'],origin,n)
+    if candidate_snapshot is not None and candidate_snapshot.get('word_order_runtime')!=word_order[0]:
+        candidate_snapshot=None
+    snapshot=copy.deepcopy(candidate_snapshot)if candidate_snapshot is not None else capture_source(bound['path'],origin,n,word_order=word_order)
     observation='untrusted_builder_candidate'if candidate_snapshot is not None else'fresh_original_capture'
     if any(snapshot.get(k)!=v for k,v in {'source_pdf_sha256':bound['source_pdf_sha256'],'page':n,'page_text_sha256':page['text_sha256']}.items()):raise ValueError('Region snapshot source/page/text binding changed')
     policy=__import__('local_vector_batch.quality_gate',fromlist=['load_policy']).load_policy()
     policy_hash=api.digest(json.dumps(policy,sort_keys=True,ensure_ascii=False))
     if snapshot.get('fresh_quality',{}).get('policy_sha256')!=policy_hash:
         if candidate_snapshot is None:raise ValueError('Fresh source policy identity differs')
-        snapshot=capture_source(bound['path'],origin,n)
+        snapshot=capture_source(bound['path'],origin,n,word_order=word_order)
         observation='fresh_original_capture'
     from .native_region_diagnostics import HeldRegionEvidence
     cells=None;stage='validate_cells'
@@ -79,6 +81,8 @@ def _stable(proof):
 def create_region_reproof(parent,runtime,source_runtime,pages,output,*,expected_manifest_sha256=None,candidate_snapshots=None):
     api=_api();runtime=Path(runtime).resolve();output=Path(output).resolve();started=time.perf_counter()
     if output.exists():raise ValueError('New immutable region sidecar output required')
+    from .quality_gate import require_proof_word_order
+    word_order=require_proof_word_order()
     modules=api.runtime_modules(runtime);bound=_bound(parent,source_runtime,runtime,modules,expected_manifest_sha256)
     pages=sorted(set(pages));old={q['page']:q for q in bound['quality']['results']}
     if not pages or any(type(n)is not int or n not in bound['pages']or old[n]['outcome']=='auto_accepted'for n in pages):raise ValueError('Existing held physical target pages required')
@@ -97,7 +101,7 @@ def create_region_reproof(parent,runtime,source_runtime,pages,output,*,expected_
                 path=Path(candidate).resolve();candidate_inputs[str(n)]={'path':str(path),'sha256':api.file_sha(path),'authority':'builder_candidate_only_final_fresh_source_decoder_required'};candidate=api.read(path)
                 from .native_region_diagnostics import CONTRACT,load_binding
                 if candidate.get('contract_version')==CONTRACT:candidate=load_binding(path,bound,source_runtime,runtime,modules,n)['snapshot']
-            evaluated=_evaluate(bound,source_runtime,n,candidate_snapshot=candidate);evaluated['status']='source_proved';proofs.append(evaluated)
+            evaluated=_evaluate(bound,source_runtime,n,word_order=word_order,candidate_snapshot=candidate);evaluated['status']='source_proved';proofs.append(evaluated)
         except ValueError as error:
             from .native_region_diagnostics import HeldRegionEvidence
             proofs.append({'page':n,'page_text_sha256':bound['pages'][n]['text_sha256'],'source_pdf_sha256':bound['source_pdf_sha256'],
@@ -147,7 +151,7 @@ def create_region_reproof(parent,runtime,source_runtime,pages,output,*,expected_
     merged['counts']={state:sum(q['outcome']==state for q in merged['results'])for state in('auto_accepted','repair_required','source_blocked')}
     api.save(output/'quality.json',merged);api.save(output/'page-proofs.json',proofs)
     api.save(output/'parent-bindings.json',{'parent_l1_package_path':str(bound['path']),'artifacts_sha256':bound['artifact_hashes'],'source_extraction_configuration':bound['source']['configuration']})
-    config=_configuration(bound,runtime,modules,source_runtime)
+    config=_configuration(bound,runtime,modules,source_runtime,word_order[0])
     receipt={'contract_version':api.CONTRACT,'strategy':STRATEGY,'operation':OPERATION,'parent_l1_package_path':str(bound['path']),
              'parent_manifest_sha256':bound['manifest_sha256'],'source_pdf_sha256':bound['source_pdf_sha256'],
              'source_extraction_configuration':bound['source']['configuration'],'source_runtime':str(Path(source_runtime).resolve()),
@@ -172,8 +176,11 @@ def verify_region_reproof(output,runtime,*,fresh=True):
     if set(receipt.get('artifacts_sha256',{}))!={'quality.json','page-proofs.json','parent-bindings.json'}or any(api.file_sha(output/name)!=value for name,value in receipt['artifacts_sha256'].items()):raise ValueError('Region sidecar artifact changed')
     modules=api.runtime_modules(runtime)
     if receipt.get('proof_implementation_sha256')!=api.file_sha(__file__)or receipt.get('proof_runtime_path')!=str(runtime)or receipt.get('proof_runtime_tree_sha256')!=modules['epoch']['tree_sha256']:raise ValueError('Region proof code/runtime changed')
+    from .quality_gate import require_proof_word_order
+    word_order=require_proof_word_order()
+    if receipt.get('quality_repair_configuration',{}).get('word_order_runtime')!=word_order[0]:raise ValueError('Proof word-order runtime identity differs')
     bound=_bound(receipt['parent_l1_package_path'],receipt['source_runtime'],runtime,modules,receipt['parent_manifest_sha256'])
-    if receipt.get('quality_repair_configuration')!=_configuration(bound,runtime,modules,receipt['source_runtime'])or receipt.get('proof_profile')!=bound['profile']or receipt.get('source_pdf_sha256')!=bound['source_pdf_sha256']or receipt.get('source_extraction_configuration')!=bound['source']['configuration']:raise ValueError('Region sidecar source/profile binding changed')
+    if receipt.get('quality_repair_configuration')!=_configuration(bound,runtime,modules,receipt['source_runtime'],word_order[0])or receipt.get('proof_profile')!=bound['profile']or receipt.get('source_pdf_sha256')!=bound['source_pdf_sha256']or receipt.get('source_extraction_configuration')!=bound['source']['configuration']:raise ValueError('Region sidecar source/profile binding changed')
     bindings=api.read(output/'parent-bindings.json')
     if bindings!={'parent_l1_package_path':str(bound['path']),'artifacts_sha256':bound['artifact_hashes'],'source_extraction_configuration':bound['source']['configuration']}:raise ValueError('Region parent artifact graph changed')
     proofs=api.read(output/'page-proofs.json');targets=receipt['target_pages'];old={q['page']:q for q in bound['quality']['results']}
@@ -193,7 +200,7 @@ def verify_region_reproof(output,runtime,*,fresh=True):
     if receipt.get('technical_hold_pages',[])!=technical:raise ValueError('Technical hold scope changed')
     if fresh:
         for proof in passed:
-            actual=_evaluate(bound,receipt['source_runtime'],proof['page']);actual['status']='source_proved'
+            actual=_evaluate(bound,receipt['source_runtime'],proof['page'],word_order=word_order);actual['status']='source_proved'
             if _stable(actual)!=_stable(proof):raise ValueError('Stored region sidecar differs from fresh original-source proof')
     selected={p['page']:p['quality']for p in proofs};expected={**bound['quality'],'results':[selected.get(q['page'],q)for q in bound['quality']['results']]}
     expected['counts']={state:sum(q['outcome']==state for q in expected['results'])for state in('auto_accepted','repair_required','source_blocked')}

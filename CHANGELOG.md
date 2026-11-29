@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0rc25.post11
+
+- Pin RapidFuzz 3.14.6 for new native source proofs and bind the scorer implementation hash to their receipts. Refuse unsupported proof runtimes before scoring.
+
 ## 0.2.0rc25.post10
 
 - Verify native region proofs in canonical JSON so stored colour arrays match fresh reader tuples.
