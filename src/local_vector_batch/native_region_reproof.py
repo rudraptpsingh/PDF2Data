@@ -72,7 +72,8 @@ def _evaluate(bound,origin,n,*,candidate_snapshot=None):
 
 
 def _stable(proof):
-    return {k:v for k,v in proof.items()if k not in('elapsed_seconds','warning_provenance')}
+    # PDF reader tuples are persisted as JSON arrays in the sidecar.
+    return _api().canonical({k:v for k,v in proof.items()if k not in('elapsed_seconds','warning_provenance')})
 
 
 def create_region_reproof(parent,runtime,source_runtime,pages,output,*,expected_manifest_sha256=None,candidate_snapshots=None):

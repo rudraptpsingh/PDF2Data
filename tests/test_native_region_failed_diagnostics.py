@@ -82,6 +82,7 @@ def test_technical_failure_after_capture_retains_snapshot_and_terminal_absence_o
 def test_existing_success_still_requires_full_fresh_source_proof(tmp_path,monkeypatch):
     engine,api,bound,modules,origin,runtime,snapshot,report,cells,regions=setup(tmp_path,monkeypatch,surrogate=False)
     report['status']='validated';monkeypatch.setattr(cells,'validate_feedback',lambda *args:copy.deepcopy(report))
+    snapshot['tables'][0]['candidate_source_diagnostic']={'colour':(0.2,0.4,0.6)}
     good=copy.deepcopy(bound['quality']['results'][0]);good.update(outcome='auto_accepted',page_complete=True,failed_components=[],missing_evidence=[])
     good['components']={k:{'state':'pass'}for k in api.COMPONENTS}
     monkeypatch.setattr(regions,'derive_regions',lambda *args:{'source_bound':'synthetic unit control'})
@@ -91,6 +92,9 @@ def test_existing_success_still_requires_full_fresh_source_proof(tmp_path,monkey
     result=engine.verify_region_reproof(sidecar,runtime,fresh=True)
     assert result['fresh_source_decoder_pages']==[1]and result['actual_fresh_registered_decoder_calls']==1
     assert result['target_pages'][0]['embedding_candidate_allowed']is True
+    snapshot['tables'][0]['candidate_source_diagnostic']['colour']=(0.2,0.4,0.7)
+    with pytest.raises(ValueError,match='differs from fresh original-source proof'):
+        engine.verify_region_reproof(sidecar,runtime,fresh=True)
 
 
 @pytest.mark.parametrize('later_failure',['memory','interrupt','source_changed'])
