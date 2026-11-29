@@ -141,7 +141,8 @@ def _component(state: str, reason: str | None = None, **evidence) -> dict:
 
 def native_source_raster_evidence(page: dict, source_page, source_pdf_sha256: str,
                                   independent_text: str | None, *, dpi: int = 120,
-                                  policy: dict | None = None, table_count: int = 0) -> dict:
+                                  policy: dict | None = None, table_count: int = 0,
+                                  paint: dict | None = None) -> dict:
     """Audit original native glyph geometry against rendered physical-page ink.
 
     Images and vector objects are recorded, then judged by their visible ink.
@@ -271,7 +272,20 @@ def native_source_raster_evidence(page: dict, source_page, source_pdf_sha256: st
         result["source_style_regions"] = underline_regions
         body_limit = min(raster.height, body_bottom+int(.04*raster.height)) if body_bottom else raster.height
         outside = (ink & ~covered).astype("uint8")
-        nlabels, _, stats, _ = cv2.connectedComponentsWithStats(outside, 8)
+        nlabels, labels, stats, _ = cv2.connectedComponentsWithStats(outside, 8)
+        # Ink the page itself draws (thin stroked rules, solid shading, a reviewed publisher logo) is explained
+        # from the page's own objects; see source_paint.py. Curves never count, so outlined text stays held.
+        from .source_paint import load_paint_policy, paint_masks, logo_mask, classify_component
+        paint = paint if paint is not None else {}
+        paint_policy = paint.get("policy") or load_paint_policy()
+        rule_mask = fill_mask = logo_pixels = None
+        if paint_policy.get("enabled"):
+            rule_mask, fill_mask = paint_masks(source_page, ink.shape, (origin_x, origin_y), (scale_x, scale_y), paint_policy)
+            logo_pixels, logo_matches = logo_mask(source_page, np.asarray(raster.convert("L")), (origin_x, origin_y),
+                                                  (scale_x, scale_y), paint.get("registry"), paint.get("publisher"), paint_policy)
+            result["source_paint"] = {"policy_sha256": paint_policy["policy_sha256"],
+                                      "logo_registry_sha256": (paint.get("registry") or {}).get("sha256"),
+                                      "publisher": paint.get("publisher"), "logo_matches": logo_matches}
         from .source_rules import dotted_horizontal_rules, native_gazette_issue_dividers
         dotted_indices, decorative = dotted_horizontal_rules(ink, stats, body_limit=body_limit,
             table_count=table_count, policy=policy)
@@ -296,8 +310,16 @@ def native_source_raster_evidence(page: dict, source_page, source_pdf_sha256: st
             if footer or header:
                 region["classification"] = "footer_horizontal_rule" if footer else "header_horizontal_rule"
                 decorative.append(region)
-            else:
-                unresolved.append(region)
+                continue
+            if rule_mask is not None:
+                window = (slice(y, y + height), slice(x, x + width))
+                kind = classify_component(labels[window] == index, rule_mask[window], fill_mask[window],
+                                          logo_pixels[window], paint_policy)
+                if kind:
+                    region["classification"] = kind
+                    decorative.append(region)
+                    continue
+            unresolved.append(region)
         result.update(ink_pixels=int(ink.sum()),
                       unaccounted_ink_pixels=sum(region["ink_pixels"] for region in unresolved),
                       unresolved_visual_regions=unresolved, decorative_regions=decorative)
@@ -687,6 +709,14 @@ def assess_page(page: dict, *, source_pdf_sha256: str | None,
           layout_proof.get("physical_page") != page["page"] or
           layout_proof.get("page_text_sha256") != page["text_sha256"]):
         components["layout"] = _component("fail", "table_layout_provenance_mismatch")
+    elif (layout_proof.get("kind") == "native_ruled_table_grid" and page.get("method") == "pdf_text" and
+          len(layout_proof.get("tables") or []) == table_count and
+          all(t.get("cells", 0) >= 1 for t in layout_proof["tables"])):
+        # native_table_grid.py: every cell bounded by drawn rules, every native word in exactly one cell,
+        # each cell's text equal to the native words inside it
+        components["layout"] = _component("pass", tables=table_count,
+                                          basis="native_tables_bounded_by_drawn_rules_and_native_words",
+                                          proof_sha256=layout_proof.get("proof_sha256"))
     elif (layout_proof.get("kind") == "native_empty_form_grid" and
           table_count == 1 and page.get("method") == "pdf_text" and
           source_geometry and source_geometry.get("page_complete") is True and
@@ -735,7 +765,9 @@ def assess_package(package: Path, source_pdf: Path, *, pages: list[int] | None =
                    visual_layout_python: Path | None = None,
                    policy_path: Path | None = None,
                    derive_independent_native: bool = True,
-                   derive_ocr_source_raster: bool = False, word_order_scorer=None) -> dict:
+                   derive_ocr_source_raster: bool = False, word_order_scorer=None,
+                   source_paint: bool = True, logo_registry: Path | None = None, publisher: str | None = None,
+                   derive_native_table_proof: bool = True) -> dict:
     """Verify one package/source once, then emit a bounded page-level receipt.
 
     The legacy ``derive_ocr_source_raster`` flag derives original-source raster
@@ -743,6 +775,12 @@ def assess_package(package: Path, source_pdf: Path, *, pages: list[int] | None =
     """
     package, source_pdf = Path(package), Path(source_pdf)
     policy = load_policy(policy_path)
+    # Ink drawn by the page's own rules, shading and reviewed logos (source_paint.py); source_paint=False is the
+    # kill switch. A logo registry comes from the argument or PDF2DATA_LOGO_REGISTRY.
+    from .source_paint import load_paint_policy, load_logo_registry
+    paint_policy = load_paint_policy() if source_paint else {"enabled": False}
+    paint = {"policy": paint_policy, "registry": load_logo_registry(logo_registry) if source_paint else None,
+             "publisher": publisher}
     try:
         verify_package(package, source_pdf=source_pdf)
     except Exception as error:
@@ -819,7 +857,7 @@ def assess_package(package: Path, source_pdf: Path, *, pages: list[int] | None =
                     native_page = native.pages[page["page"]-1]
                     source_geometry_by_page[page["page"]] = native_source_raster_evidence(
                         page, native_page, doc["pdf_sha256"], independent_by_page.get(page["page"]),
-                        policy=policy, table_count=table_counts[page["page"]])
+                        policy=policy, table_count=table_counts[page["page"]], paint=paint)
                     native_page.close()
                 else:
                     source_page = original[page["page"]-1]
@@ -897,6 +935,28 @@ def assess_package(package: Path, source_pdf: Path, *, pages: list[int] | None =
                     **geometry, "visual_region_reproof_error": str(error)[:200]}
     policy_sha256 = hashlib.sha256(json.dumps(policy, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     results = []
+    if derive_native_table_proof:
+        # Native ruled tables can prove their own rows and columns (native_table_grid.py). Caller-supplied
+        # proofs keep priority; a table that fails leaves the page without a proof, as before.
+        pending = [p for p in raw_pages if p["page"] in selected and p.get("method") == "pdf_text"
+                   and table_counts[p["page"]] and p["page"] not in layout_proof_by_page]
+        if pending:
+            import pdfplumber
+            from .native_table_grid import native_table_grid_proof
+            by_page = {}
+            for table in tables:
+                by_page.setdefault(table["page"], []).append(table)
+            with pdfplumber.open(source_pdf) as native_tables:
+                for p in pending:
+                    native_page = native_tables.pages[p["page"]-1]
+                    try:
+                        proof, _ = native_table_grid_proof(p, by_page.get(p["page"], []), native_page, doc["pdf_sha256"])
+                    except Exception:
+                        proof = None  # a failed read cannot authorize a layout
+                    finally:
+                        native_page.close()
+                    if proof:
+                        layout_proof_by_page[p["page"]] = proof
     for page in raw_pages:
         if page["page"] not in selected:
             continue
