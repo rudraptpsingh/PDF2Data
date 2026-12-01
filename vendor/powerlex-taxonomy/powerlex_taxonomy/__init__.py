@@ -441,6 +441,8 @@ def assemble(root: Path = ROOT) -> dict:
         "field_contract": rd("taxonomy/field-contract.json"),
         # Words regulatory instruments print (headings, notification and gazette labels, commencement, AFC captions), for Map's readers.
         "instrument_grammar": rd("taxonomy/instrument-grammar.json"),
+        # Cause lists: edition kinds per body, row fields and header words for Map's row reader, and the listing record.
+        "cause_lists": rd("taxonomy/cause-lists.json"),
         # One recipe per document category: lead facts, sections and hidden panels for the page.
         "page_recipes": rd("taxonomy/page-recipes.json"),
         # Whole-document markers for types whose opening pages look alike (routing and typing checks).
