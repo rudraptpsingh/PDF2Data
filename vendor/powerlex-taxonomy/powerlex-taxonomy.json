@@ -51244,7 +51244,7 @@
    ],
    "role_suffix": "(?:\\s*\\(s\\))?(?:\\s+No\\.?\\s*\\d+(?:\\s*(?:,|&|and)\\s*\\d+)*)?",
    "roles_note": "A party role as printed and the side of the cause title it sits on. Interveners and objectors are parties but neither side: read, never counted as petitioner or respondent.",
-   "versus_inline": "\\s(?:Versus|Vs\\.?|V/s\\.?|Vrs\\.?)\\s",
+   "versus_inline": "\\s(?:Versus|Vs\\.?|V/s\\.?|Vrs\\.?)(?=[\\s,])",
    "counsel": "\\b(?:Advocates?|Adv\\.|Counsel|Ld\\.|Learned|Sr\\.\\s*Adv|AoR|Authori[sz]ed\\s+Representative|Rep\\.|for\\s+the\\s+(?:Petitioner|Respondent|Appellant)s?|appeared|appearing|on\\s+behalf\\s+of)\\b",
    "others": "\\s*(?:&|and)\\s*(?:\\d+\\s+)?(?:Ors?|Others?|Anr|Another)\\b\\.?",
    "not_a_name": "^\\W*(?:Office|Plot|House|Flat|Building|Floor|Room|Tower|Road|Sector|Village|Vill\\.|P\\.\\s*O\\.|Near|Opp\\.?|Opposite|Block|Khasra|Survey|Through)\\b|\\b\\d{6}\\b|\\bhaving\\s+(?:its|their)\\b|\\bfor\\s+(?:approval|seeking|grant|the\\s+approval)\\b|\\bunder\\s+Sections?\\b|\\bseeking\\b|\\bElectricity\\s+Act\\b|\\bread\\s+with\\b|^\\W*(?:[A-Z][A-Za-z]+\\s+){0,2}(?:Bhawan|Bhavan|Sadan|Bhawan|Marg|Complex|Nagar|Chowk)\\W*$|,\\s*(?:Managing\\s+Director|Chief\\s+Engineer|Executive\\s+Engineer|Superintending\\s+Engineer|General\\s+Manager|Secretary|Director)\\b|\\b(?:Regulations?|Rules)\\s*,?\\s*(?:19|20)\\d{2}\\b|\\bSection\\s+\\d|\\bresident\\b|\\bR/o\\b|^\\W*(?:General\\s+Secretary|Secretary|Managing\\s+Director|Chief\\s+Engineer|Executive\\s+Engineer|Superintending\\s+Engineer|General\\s+Manager)\\W*$",
@@ -51257,7 +51257,10 @@
      "versus_line"
     ]
    },
-   "abstain": "counsel, a Versus or role word inside a value, an address or subject for a name, a value longer than max_chars, the same party on both sides"
+   "abstain": "counsel, a Versus or role word inside a value, an address or subject for a name, a value longer than max_chars, the same party on both sides",
+   "versus_list_split": "\\s*,\\s*|\\s+(?:and|&)\\s+(?=(?:The|the|M/s)\\b)",
+   "versus_run_on": "(?:,|\\b(?:The|the|and|&|M/s))\\s*$",
+   "versus_list_note": "An inline \"A Versus B\" line (HPERC): the respondent side is a list split at commas and at \"and\"/\"&\" before a new name (\"The\", \"M/s\"); \"& Others\" stays with its name; a side ending in a comma, \"The\", \"and\" or \"&\" runs on to the next line; a name may start with a lower-case \"the\" (human batch 2)."
   },
   "bench": {
    "designation": "\\b(?:(?:Officiating|Acting)\\s+)?(?:Chair(?:person|man)|(?:Judicial|Technical|Expert)\\s+Member|Member(?:\\s*\\((?:Law|Legal|Technical|Tech\\.?|Finance|T|L|EO|Ex\\s*officio)\\))?(?:\\s*[-–]\\s*cum\\s*[-–]\\s*Chair(?:person|man))?)\\b(?:\\s*\\((?:Acting|i/c)\\))?(?:\\s*i/c)?",
@@ -52880,20 +52883,38 @@
    "recital_note": "Only the recitals that name the Commission's own hearing (\"e-hearing held on\", \"public hearing was held on\", \"last heard on\", \"orders reserved on\"); a plain \"the hearing held on\" in a narrative sentence is someone's meeting, not the last hearing. The last hearing is the latest such date, not after the order date."
   },
   "next_listing": {
-   "forward": "\\b(?:(?:shall|will|may|to)\\s+be\\s+|be\\s+|is\\s+|are\\s+)?(?:list(?:ed)?|post(?:ed)?|fix(?:ed)?|re-?list(?:ed)?|adjourn(?:ed)?|come\\s+up|taken\\s+up|put\\s+up|call(?:ed)?)\\b[^.;]{0,90}?\\b(?:on|to|for)\\b[^.;]{0,30}?$|\\bnext\\s+(?:date\\s+of\\s+)?hearing\\b[^.;]{0,40}?$",
+   "forward": "\\b(?:(?:shall|will|may|to)\\s+be\\s+|be\\s+|is\\s+|are\\s+)?(?:lists?|listed|posts?|posted|fix(?:es|ed)?|re-?list(?:s|ed)?|adjourn(?:s|ed)?|come\\s+up|taken\\s+up|put\\s+up|call(?:ed)?|scheduled)\\b[^.;]{0,90}?\\b(?:on|to|for)\\b[^.;]{0,30}?$|\\bnext\\s+(?:date\\s+of\\s+)?(?:e-?\\s*)?hearing\\b[^.;]{0,40}?$",
    "states": {
-    "reserved": "\\b(?:order|judg(?:e)?ment)s?\\s+(?:is\\s+|are\\s+|was\\s+)?(?:hereby\\s+)?reserved\\b|\\breserved\\b[^.]{0,40}\\bfor\\s+(?:the\\s+)?(?:orders?|judg(?:e)?ment)\\b|\\bstands?\\s+reserved\\b",
+    "reserved": "\\b(?:order|judg(?:e)?ment)s?\\s+(?:is\\s+|are\\s+|was\\s+|were\\s+)?(?:hereby\\s+)?reserved\\b|\\b(?:order|judg(?:e)?ment)s?\\s+in\\s+(?:the|these|this|both)\\s+(?:petitions?|matters?|cases?|appeals?)\\s+(?:is|are|was|were)\\s+reserved\\b|\\breserved\\b[^.]{0,40}\\bfor\\s+(?:the\\s+|an?\\s+)?(?:orders?|judg(?:e)?ment)\\b|\\breserved\\s+(?:the|its)\\s+(?:orders?|judg(?:e)?ment)\\b|\\bstands?\\s+reserved\\b",
     "to_be_notified": "\\bnext\\s+date\\s+of\\s+(?:the\\s+)?hearing\\b[^.]{0,80}\\b(?:intimated|communicated|notified|informed|conveyed)\\b|\\b(?:date|hearing)[^.]{0,40}\\b(?:will|shall)\\s+be\\s+(?:intimated|communicated|notified|informed)\\b|\\b(?:intimated|communicated|notified|informed|listed|fixed|heard)\\s+in\\s+due\\s+course\\b",
-    "relative": "\\b(?:list|post|put\\s+up|come\\s+up)[^.]{0,40}\\bafter\\s+(?:\\w+\\s+)?(?:\\(\\d+\\)\\s+)?(?:weeks?|months?|days?)\\b|\\bafter\\s+(?:\\w+|\\d+)\\s+(?:\\(\\d+\\)\\s+)?(?:weeks?|months?)\\b[^.]{0,40}\\b(?:list|post|hearing)",
+    "relative": "\\b(?:list|post|put\\s+up|come\\s+up)[^.]{0,40}\\bafter\\s+(?:\\w+\\s+)?(?:\\(\\d+\\)\\s+)?(?:weeks?|months?|days?)\\b|\\bafter\\s+(?:\\w+|\\d+)\\s+(?:\\(\\d+\\)\\s+)?(?:weeks?|months?)\\b[^.]{0,40}\\b(?:list|post|hearing)|\\b(?:list|post|put\\s+up|come\\s+up)\\w*\\b[^.]{0,40}?\\bin\\s+(?:the\\s+)?(?:(?:first|second|third|fourth|last|early|end|middle)\\s+(?:\\w+\\s+)?(?:week|date|days?|part|half|fortnight)\\s+of\\s+)?(?:January|February|March|April|May|June|July|August|September|October|November|December),?\\s+\\d{4}\\b",
     "sine_die": "\\bsine\\s+die\\b",
-    "disposed": "\\b(?:petition|case|appeal|application|matter)\\s+(?:is|stands?|are)\\s+(?:accordingly\\s+)?(?:disposed\\s+of+|dismissed|allowed|withdrawn|closed)\\b"
+    "disposed": "\\b(?:petition|case|appeal|application|matter)\\s+(?:is|stands?|are)\\s+(?:accordingly\\s+)?(?:disposed\\s+of+|dismissed|allowed|withdrawn|closed)\\b|\\b(?:of\\s+)?\\d{4}\\s+(?:is|stands?|are)\\s+(?:accordingly\\s+)?(?:disposed\\s+of+|dismissed|withdrawn|closed)\\b|\\b(?:I\\s?A|M\\s?A|application)\\b[^.]{0,80}?\\bstands?\\s+(?:accordingly\\s+)?disposed\\s+of+\\b"
    },
-   "quoted": "\\b(?:had|was|were|stood|having|came|been)\\s+(?:(?:been|also|already)\\s+)?(?:listed|posted|adjourned|taken\\s+up|come\\s+up|came\\s+up|fixed)\\b|\\bhaving\\s+come\\s+up\\b|\\b(?:which|that)\\s+(?:is|are)\\s+(?:already\\s+)?(?:listed|posted|fixed)\\b",
+   "quoted": "\\b(?:had|was|were|stood|having|came|been)\\s+(?:(?:been|also|already)\\s+)?(?:listed|posted|adjourned|taken\\s+up|come\\s+up|came\\s+up|fixed)\\b|\\bhaving\\s+come\\s+up\\b|\\b(?:which|that)\\s+(?:is|are)\\s+(?:already\\s+)?(?:listed|posted|fixed)\\b|\\bdated\\s*$",
    "closing_chars": 1800,
    "max_months_ahead": 18,
    "abstain": "two different forward dates; a date not after the hearing date or more than max_months_ahead after it; a state phrase and a forward date that disagree; a forward date in a sentence naming another forum; a forward date on a page captioned with another matter (a bundled record); a date not after the printed order date",
    "other_forum": "\\b(?:High\\s+Court|Supreme\\s+Court|APTEL|Appellate\\s+Tribunal|Tribunal|writ\\s+petition|Civil\\s+Appeal|SLP)\\b",
-   "other_forum_note": "A forward date in a sentence that names another forum is that forum's listing (\"the writ petition before the High Court is likely to be listed on\"); a body never counts as another forum in its own documents (APTEL in a Tribunal order)."
+   "other_forum_note": "A forward date in a sentence that names another forum is that forum's listing (\"the writ petition before the High Court is likely to be listed on\"); a body never counts as another forum in its own documents (APTEL in a Tribunal order).",
+   "after_date": "\\b(?:list|post|put\\s+up|come\\s+up|hear)\\w*\\b[^.;]{0,40}?\\bafter\\s*$",
+   "after_date_note": "\"matter be listed after 17.06.2026\": a date after \"after\" with a listing verb in its sentence is a period (relative), never the listing date.",
+   "abbreviations": "\\b(?:I\\.\\s?A|M\\.\\s?A|Nos?|i\\.\\s?e|e\\.\\s?g|viz|M/s|Ltd|Co|Pvt|Sr|Dr|Sh|Smt|Mr|Mrs|Ms|Adv|Hon|St|Art|Sec|Reg|Para|Ch|Govt)\\.(?=\\s*\\S)",
+   "abbreviations_note": "Dots of these abbreviations (\"Petition No. 1020/MP/2025\", \"i.e. 03.11.2026\") do not end a sentence for the listing grammar; matching runs on a copy with them blanked, values keep the printed text.",
+   "time": "^\\s*(?:at|from|@)\\s+(\\d{1,2})(?:\\s*[.:]\\s*(\\d{2}))?\\s*(?:([AaPp])\\.?\\s*[Mm]\\b\\.?|(?:hrs?|hours)\\b\\.?)",
+   "time_note": "A time printed right after the listing date (\"at 10.30 am\", \"at 11:30 A.M.\", \"at 03:00PM\", \"at 15:00 hrs\"): kept with the date as HH:MM (IST, 24-hour).",
+   "notifier": "^[^.]{0,80}?\\bby\\s+the\\s+(Secretariat|Registry|Commission|Office|Court\\s+Master|Bench\\s+Officer|Tribunal|Registrar)\\b",
+   "notifier_note": "Who communicates a to_be_notified listing (\"will be communicated separately by the Secretariat of the Commission\"): the words after the state phrase, in its sentence.",
+   "application_disposal": "\\b(?:I\\.?\\s?A\\.?|Interlocutory\\s+Application|M\\.?\\s?A\\.?|Misc(?:ellaneous)?\\.?\\s+Application)(?:\\s*/\\s*Diary)?\\s*(?:No|Nos)\\b",
+   "application_disposal_note": "A disposal whose sentence names an interlocutory application disposes of that application: on a record of proceedings or daily order (application_disposal_types) it is the record's listing state only when the record directs nothing else (a date, reserved, to be notified); an order on the application itself (CERC-17, IA orders) has no next listing.",
+   "application_disposal_types": [
+    "SERC-08",
+    "CERC-15",
+    "ROP"
+   ],
+   "all_record": "\\b(?:these|all\\s+the|all|both\\s+the)\\s+(?:petitions|matters|cases|appeals)\\b",
+   "status_heading": "\\b(?:details\\s+of\\s+|list\\s+of\\s+)?cases?\\s+reserved\\s+for\\s+(?:the\\s+)?orders?\\b",
+   "per_case_note": "In a bundled record each docket gets its own state (MERC note in human batch 2): \"these matters\" / \"all the petitions\" / \"both the petitions\" is every docket of the record (\"the Petitions\" and \"the remaining Petitions\" still abstain); a disposal whose sentence names an application is that application's, not its parent case's; a heading \"Details of Cases Reserved for Order\" on the first page reserves every docket of the record. \"these matters\" and the heading spread only over the case reader's own cases (never over a head parsed without it)."
   },
   "vocabularies": {
    "listing_states": {
@@ -52953,6 +52974,37 @@
     "no_decision": "\\b(?:infructuous|no\\s+(?:further\\s+)?orders?\\s+(?:is|are)\\s+(?:required|necessary|called\\s+for)|nothing\\s+(?:survives|remains)|not\\s+pressed|no\\s+further\\s+orders?)\\b"
    },
    "abstain": "a \"disposed of\" order whose operative portion grants and refuses with no partial phrase, or states neither; an appellate outcome outside from_printed"
+  },
+  "pleading_deadlines": {
+   "description": "A hearing record's filing directions with their due dates (human batch 2, CERC e73d3373): who files what by when. A due date here is never the next listing. One item per direction: party, action, due (ISO date, or the printed period).",
+   "actions": {
+    "information_reply": "\\b(?:reply|replies|response)\\s+to\\s+(?:the\\s+)?(?:data\\s*-?\\s*gaps?|deficienc(?:y|ies)|quer(?:y|ies)|additional\\s+information|information\\s+sought)\\b",
+    "rejoinder": "\\brejoinders?\\b|\\b(?:response|comments?|reply|replies)\\s+(?:to|on)\\s+(?:the\\s+)?(?:said\\s+)?(?:reply|replies|counter[- ]?affidavit|response|affidavit|additional\\s+(?:affidavit|submissions?))\\b|\\bsaid\\s+response\\b",
+    "reply": "\\b(?:replies|reply|counter[- ]?affidavits?|counter[- ]?replies|response|objections?|comments)\\b",
+    "written_submissions": "\\b(?:written\\s+(?:notes?\\s+of\\s+)?(?:submissions?|arguments?)|(?:additional|further)\\s+submissions?|notes?\\s+of\\s+arguments?)\\b",
+    "compliance": "\\bcompliance(?:\\s+(?:report|affidavit|status))?\\b",
+    "information": "\\b(?:additional\\s+|further\\s+|requisite\\s+)?(?:information|details|documents|clarifications?|data)\\b",
+    "pleadings": "\\bpleadings?\\b",
+    "affidavit": "\\baffidavits?\\b"
+   },
+   "filing_verb": "\\b(?:file|files|filed|filing|furnish|furnished|furnishing|submit|submits|submitted|submitting|place|placed|complete|completed|bring|produce)\\b",
+   "due": "\\b(?:on\\s+or\\s+before|latest\\s+by|not\\s+later\\s+than|by|before)\\s+(?:the\\s+next\\s+date\\s+of\\s+hearing\\s+(?:i\\s*e\\s+|viz\\s+|that\\s+is\\s+)?)?(?=\\d)|\\bwithin\\s+(?:a\\s+period\\s+of\\s+)?(?:(?:a|one|two|three|four|five|six|seven|eight|ten|fifteen|\\d+)\\s+)?(?:\\(\\d+\\)\\s+)?(?:weeks?|days?|months?)\\b",
+   "party": "\\b(?:(?:the\\s+)?petitioners?(?:\\s*\\(s\\))?\\s+(?:as\\s+well\\s+as|and)\\s+(?:the\\s+)?respondents?(?:\\s*\\(s\\))?|(?:the\\s+)?respondents?(?:\\s*\\(s\\))?\\s+(?:as\\s+well\\s+as|and)\\s+(?:the\\s+)?petitioners?(?:\\s*\\(s\\))?|both\\s+(?:the\\s+)?(?:sides|parties)|them|they|(?:the\\s+)?(?:Respondents?|Petitioners?|Appellants?|Applicants?|Objectors?|Intervenors?|Stakeholders?|parties)(?:\\s*\\(s\\))?|(?-i:[A-Z][A-Za-z]*[A-Z]{2,}[A-Za-z]*))(?:\\s+No\\s*\\d+(?:\\s*(?:,|and|&)\\s*\\d+)*)?(?!\\w)",
+   "past": "\\b(?:had|has|have|was|were|been|having)\\s+(?:already\\s+)?(?:filed|furnished|submitted|directed|permitted|granted|allowed|sought)\\b|\\b(?:did|does|do)\\s+not\\s+(?:file|furnish|submit)\\b|\\bfailed\\s+to\\s+(?:file|furnish|submit)\\b|\\bnot\\s+(?:been\\s+)?filed\\b|\\bwas\\s+to\\s+(?:file|furnish|submit)\\b|\\bwere\\s+to\\s+(?:file|furnish|submit)\\b",
+   "applies": "hearing records and interim orders (applies_to.hearing_records); on a decision the field is absent by design",
+   "abstain": "a past recital (\"had filed\", \"were directed\"); a due date with no filing action in its clause",
+   "party_note": "Party acronyms (UPPCL, MSEDCL) are matched case-sensitively, never a stop word or a commission's own acronym (party_stop); a party after \"including\" is an aside; \"them\"/\"they\" names no party; \"both sides\", \"petitioner as well as respondents\" name both.",
+   "by_party": "^\\s*(?:on\\s+behalf\\s+of\\s+|(?:(?:to|on)\\s+[^,]{0,60}?\\s+)?(?:be\\s+)?(?:filed|furnished|submitted)\\s+by\\s+|[^,]{0,40}?\\s+by\\s+)",
+   "rule_note": "The action is the first action word after the clause's last filing verb (\"file its rejoinder to the reply\" is a rejoinder); the party is the last party named before that verb, or the one after \"filed by\" (\"Let reply be filed by the Respondent No. 1\"); with neither, the item names no party. A clause laid out as table cells (short lines) is not read.",
+   "actions_note": "Listed in priority order: where two actions start at the same word, the first listed wins. A reply to data gaps, deficiencies or queries is information; a response or comments to a reply, an affidavit or additional submissions is a rejoinder (slice 6 labeller conventions). action_names maps a pattern to the action it records.",
+   "passive": "\\b(?:be|been|is|are)\\s+(?:filed|furnished|submitted|placed)\\b",
+   "participle_or_past": "the verb ends in -ed and is not after be/been/is/are/was/were/to/shall/may/will/has/have: followed by \"by\" it is a participle (\"the reply filed by the Respondent\") and is not the clause's verb; otherwise it is a finite past (\"The Respondent filed its reply\") and the clause is a recital",
+   "party_stop": "^(?:ORDER|DAILY|RECORD|PROCEEDINGS|CORAM|SUBJECT|MATTER|PETITION|CASE|COMMISSION|IN|OF|AND|THE|BEFORE|PRESENT|PPA|PSA|PPAS|LTA|GNA|MTOA|STOA|IA|RTI|RPO|ARR|MYT|FY|ROP|DFR|APL|APTEL|[A-Z]*ERC)$",
+   "listing_between": "\\b(?:list(?:ed)?|heard|hearing)\\b",
+   "listing_between_note": "A listing word between the action and the due (\"file reply and the matter shall be listed for hearing before 15.01.2027\") makes the date the listing's, never a deadline; \"before the next date of hearing i.e. <date>\" stays a deadline due on that date.",
+   "action_names": {
+    "information_reply": "information"
+   }
   }
  },
  "petition_categories": {
@@ -57639,6 +57691,17 @@
       "sine_die",
       "disposed"
      ]
+    },
+    {
+     "id": "pleading_deadlines",
+     "label": "Pleading deadlines",
+     "area": "litigation",
+     "shown_in": "case page",
+     "applies": "hearing records and interim orders: who files what (reply, rejoinder, written submissions, compliance, information) by when; never the next listing",
+     "contract_fields": [
+      "deadline_trigger"
+     ],
+     "follows": "next_listing"
     },
     {
      "id": "listing",
@@ -91554,6 +91617,6 @@
    "withdrawn_reason": "Text checked in the desktop index: the document is a Gazette of India Extraordinary, Part II Section 3(ii), S.O. notification by the Ministry of Power (TBCB schemes on NCT recommendation, BPC appointment), so Map's stored MoP-08 is right. Issuer MOP stands. See corrections/2026-11-13-nct-decision.md"
   }
  ],
- "version": "0.2.91",
- "sha256": "475476b0334981894d0a8e42813544daccb6bef2543e880fe086d69703a2e3d0"
+ "version": "0.2.93",
+ "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
 }

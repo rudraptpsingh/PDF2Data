@@ -1,6 +1,6 @@
 {
  "schema_version": "powerlex.document-taxonomy.v1",
- "generated_from": "powerlex-taxonomy 0.2.91 sha256 475476b0334981894d0a8e42813544daccb6bef2543e880fe086d69703a2e3d0",
+ "generated_from": "powerlex-taxonomy 0.2.93 sha256 e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333",
  "question_vocabulary": {
   "WHAT": "what the rule is / what changed",
   "WHY": "why it was made; reasoning (deliberation, never cited as law)",

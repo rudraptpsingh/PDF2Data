@@ -1,8 +1,8 @@
 {
- "about": "The one taxonomy release every PowerLex repo pins. Each consumer vendors it (tools/vendor.py) and its contract test fails when its vendored PIN.json differs from this file on main. Bump it only when re-pinning every consumer in one batch.",
- "version": "0.2.91",
- "sha256": "475476b0334981894d0a8e42813544daccb6bef2543e880fe086d69703a2e3d0",
- "tag": "v0.2.91",
+ "about": "The taxonomy release each PowerLex repo pins. version/sha256/tag: the latest release. pins: each consumer's pin; a release moves only the consumers whose read keys changed (tools/release.py), the others keep theirs until a release changes what they read. Each consumer's contract test fails when its vendored PIN.json differs from its entry here (or from the latest release when it has none).",
+ "version": "0.2.93",
+ "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333",
+ "tag": "v0.2.93",
  "consumers": [
   "powerlex-map",
   "powerlex-core",
@@ -14,5 +14,47 @@
   "powerlex-crawler",
   "powerlex-library",
   "Powerlex"
- ]
+ ],
+ "pins": {
+  "powerlex-map": {
+   "version": "0.2.93",
+   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+  },
+  "powerlex-core": {
+   "version": "0.2.93",
+   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+  },
+  "powerlex-web": {
+   "version": "0.2.93",
+   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+  },
+  "Powerlex-Query": {
+   "version": "0.2.93",
+   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+  },
+  "powerlex-frontend": {
+   "version": "0.2.93",
+   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+  },
+  "powerlex-desktop": {
+   "version": "0.2.93",
+   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+  },
+  "PDF2Data": {
+   "version": "0.2.93",
+   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+  },
+  "powerlex-crawler": {
+   "version": "0.2.92",
+   "sha256": "32b8e6d400121d9b6951312b51c731abd9ed7c95a004b15a0d31b1e9bf0d14bc"
+  },
+  "powerlex-library": {
+   "version": "0.2.93",
+   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+  },
+  "Powerlex": {
+   "version": "0.2.93",
+   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+  }
+ }
 }
