@@ -1,0 +1,238 @@
+[
+ {
+  "record": {
+   "url": "https://cercind.gov.in/2026/Orders/545-TD-2026-F.pdf",
+   "title": "Application for grant of an inter-state trading license",
+   "section": "Order",
+   "source": "cerc.orders",
+   "body": "CERC",
+   "columns": {
+    "Category": "Licence"
+   }
+  },
+  "type": "CERC-21",
+  "basis": "rule:cerc.order-licence",
+  "issuer": "CERC",
+  "publisher": "CERC"
+ },
+ {
+  "record": {
+   "url": "https://cercind.gov.in/2026/Orders/Order-on-trading.pdf",
+   "title": "Order on trading licence",
+   "section": "Order",
+   "source": "cerc.orders",
+   "body": "CERC",
+   "columns": {
+    "Category": "Licence (Transmission)"
+   }
+  },
+  "type": "CERC-21",
+  "basis": "rule:cerc.listing-order-licence"
+ },
+ {
+  "record": {
+   "url": "https://cercind.gov.in/2026/Orders/Order-on-trading.pdf",
+   "title": "Order",
+   "section": "Order",
+   "source": "cerc.orders",
+   "body": "CERC",
+   "columns": {
+    "Category": "Misc."
+   }
+  },
+  "type": null,
+  "basis": "none",
+  "evidence_has": "low confidence"
+ },
+ {
+  "record": {
+   "url": "https://cercind.gov.in/2026/Orders/Order-on-trading.pdf",
+   "title": "Order",
+   "section": "Order",
+   "source": "cerc.orders",
+   "body": "CERC"
+  },
+  "type": null,
+  "basis": "none"
+ },
+ {
+  "record": {
+   "url": "https://cercind.gov.in/2026/ROP/415-MP-2024_061126.pdf",
+   "title": "Record of proceedings",
+   "section": "Record of Proceedings",
+   "source": "cerc.rops",
+   "body": "CERC"
+  },
+  "type": "CERC-15",
+  "basis": "rule:cerc.rop"
+ },
+ {
+  "record": {
+   "url": "https://cercind.gov.in/2026/whatsnew/WP-2026.pdf",
+   "title": "Working paper on market coupling",
+   "section": "Working Paper",
+   "source": "cerc.regulations",
+   "body": "CERC"
+  },
+  "type": "CERC-08",
+  "basis": "section"
+ },
+ {
+  "record": {
+   "url": "https://cercind.gov.in/2026/Orders/243-TT-2026.pdf",
+   "title": "Petition for tariff",
+   "section": "Order",
+   "body": "CERC"
+  },
+  "type": "CERC-19",
+  "basis": "rule:cerc.order-tariff"
+ },
+ {
+  "record": {
+   "url": "https://aptel.gov.in/sites/default/files/2026-11/Judgment%20in%20Appeal%20No.%20600%20of%202023%20and%20batch.pdf",
+   "title": "APPEAL No. 600 OF 2023 & IA No. 1900 OF 2026",
+   "section": "Judgment",
+   "source": "aptel.judgments",
+   "body": "APTEL"
+  },
+  "type": "AP-01",
+  "basis": "rule:aptel.judgment-named"
+ },
+ {
+  "record": {
+   "url": "https://aptel.gov.in/sites/default/files/2016/A.No.%20233%20of%202016%20%26%20IA%20No.%20497%20of%202016.pdf",
+   "title": "",
+   "section": "Judgment",
+   "source": "aptel.judgments",
+   "body": "APTEL"
+  },
+  "type": "AP-01",
+  "basis": "rule:aptel.judgment-named"
+ },
+ {
+  "record": {
+   "url": "https://aptel.gov.in/sites/default/files/2026-11/Final%20%20Order%20on%20IA%20862%20of%202026%20in%20Apl%20194%20of%202026.pdf",
+   "title": "IA NO. 862 OF 2026 IN APPEAL No. 194 OF 2026",
+   "section": "Judgment",
+   "source": "aptel.judgments",
+   "body": "APTEL"
+  },
+  "type": "AP-02",
+  "basis": "rule:aptel.ia-order"
+ },
+ {
+  "record": {
+   "url": "https://www.uperc.org/App_File/OrderPetitionNo2206of2025-PDF.pdf",
+   "title": "Order dated 19/11/26 for 2206 of 2025 - Jaypee Infratech Limited vs PVVNL",
+   "section": "Order",
+   "source": "uperc.orders",
+   "body": "UPERC",
+   "pages": 4
+  },
+  "type": "SERC-08",
+  "basis": "rule:uperc.daily-order",
+  "issuer": "UPERC"
+ },
+ {
+  "record": {
+   "url": "https://www.uperc.org/App_File/OrderPetitionNo2206of2025-PDF.pdf",
+   "title": "Order dated 19/11/26 for 2206 of 2025 - Jaypee Infratech Limited vs PVVNL",
+   "section": "Order",
+   "source": "uperc.orders",
+   "body": "UPERC"
+  },
+  "type": "SERC-09",
+  "basis": "rule:serc.order"
+ },
+ {
+  "record": {
+   "url": "https://www.uperc.org/App_File/OrderSachinMalik-PDF.pdf",
+   "title": "Order dated 19/11/26 for non-compliance of Ombudsman order",
+   "section": "Order (Section 142)",
+   "source": "uperc.tariff-orders",
+   "body": "UPERC",
+   "pages": 3
+  },
+  "type": "SERC-09",
+  "basis": "section",
+  "evidence_has": "does not accept"
+ },
+ {
+  "record": {
+   "url": "https://gercin.org/viewdocument/T3JkZXJzX2ZpbGVzXzU5MTdfMjAtMTEtMjAyNl8yNTk1MTAy",
+   "title": "Order in Petition 2737/2026 — KPI Green Energy Limited",
+   "section": "Daily Order",
+   "source": "gerc.orders",
+   "body": "GERC"
+  },
+  "type": "SERC-08",
+  "basis": "rule:serc.daily-order"
+ },
+ {
+  "record": {
+   "url": "https://www.pfcclindia.com/download/notice-for-extension-of-rfp-submission-itp.pdf",
+   "title": "Request for Proposal Document for selection of Bidder as Transmission of Service Provider on BOOT basis",
+   "section": "Tender",
+   "source": "pfccl.tenders",
+   "body": "SECI"
+  },
+  "type": "PROC-01",
+  "basis": "rule:seci.rfs",
+  "publisher": "PFCCL"
+ },
+ {
+  "record": {
+   "url": "https://www.pfcclindia.com/download/final-result-itp.pdf",
+   "title": "Request for Proposal Document for selection of Bidder as Transmission of Service Provider on BOOT basis",
+   "section": "Tender",
+   "source": "pfccl.tenders",
+   "body": "SECI"
+  },
+  "type": "PROC-02",
+  "basis": "rule:seci.result"
+ },
+ {
+  "record": {
+   "url": "https://www.pfcclindia.com/download/bid-document.pdf",
+   "title": "Appointment of Internal Auditor of PFCCL for the period from 01.04.2024 to 31.03.2025",
+   "section": "Tender (Archive)",
+   "source": "pfccl.tenders",
+   "body": "SECI"
+  },
+  "type": "PROC-05",
+  "basis": "rule:procurer.out-of-scope"
+ },
+ {
+  "record": {
+   "url": "https://www.seci.co.in/uploads/tenders/Amendment-1.pdf",
+   "title": "BoS Tender for Setting up of grid-connected 88 MW Ground mounted Solar PV plant",
+   "section": "Tender (Live)",
+   "source": "seci.tenders",
+   "body": "SECI"
+  },
+  "type": "PROC-05",
+  "basis": "rule:seci.works"
+ },
+ {
+  "record": {
+   "url": "https://www.seci.co.in/uploads/tenders/Standard_SECI_PPA_FDRE-X.pdf",
+   "title": "RfS for Assured Peak Supply of 4800 MWh from ISTS-Connected RE Projects",
+   "section": "Tender (Live)",
+   "source": "seci.tenders",
+   "body": "SECI"
+  },
+  "type": "PROC-01",
+  "basis": "rule:seci.rfs"
+ },
+ {
+  "record": {
+   "url": "https://www.seci.co.in/uploads/tenders/x.pdf",
+   "title": "Selection of Tenant(s) for Renting out the Office space(s) of SECI",
+   "section": "Tender (Archive)",
+   "source": "seci.tenders",
+   "body": "SECI"
+  },
+  "type": "PROC-05",
+  "basis": "rule:procurer.out-of-scope"
+ }
+]

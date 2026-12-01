@@ -1,4 +1,13 @@
 [
+  {
+    "url": "https://www.pfcclindia.com/download/rfq-document-itp32.pdf",
+    "label": "Tender",
+    "body": "SECI",
+    "title": "Request for Qualification (RFQ) document for Transmission system associated with LTA applications from Rajasthan SEZ Part-B",
+    "type": "PROC-01",
+    "issuer": "SECI",
+    "source_publisher": "PFCCL"
+  },
  {
   "url": "https://cercind.gov.in/2026/ROP/968-GT-2025-Ors_290926.pdf",
   "label": "ROP",
@@ -797,5 +806,233 @@
   "filename": "GZ104.pdf",
   "type": "CERC-09",
   "signal": "name"
+ },
+ {
+  "url": "https://cercind.gov.in/regulations/201-consolidated.pdf",
+  "label": "Regulation (Current)",
+  "body": "CERC",
+  "kind": "Reference consolidated file (including Corrigendum dated 04.11.2025)",
+  "type": "CERC-28",
+  "confidence": "high"
+ },
+ {
+  "url": "https://cercind.gov.in/regulations/Corri-201-consolidated.pdf",
+  "label": "Regulation (Current)",
+  "body": "CERC",
+  "kind": "Corrigendum dated 04.11.2025",
+  "type": "CERC-10"
+ },
+ {
+  "url": "https://cercind.gov.in/regulations/COnsolidatedCBTE_Second_amendment.pdf",
+  "label": "Regulation (Current) · Consolidated reference file - date 09.12.2025",
+  "body": "CERC",
+  "type": "CERC-28",
+  "confidence": "high"
+ },
+ {
+  "url": "https://cercind.gov.in/2026/Orders/Corri-19-TT-2025.pdf",
+  "label": "Order",
+  "body": "CERC",
+  "kind": "Corrigendum",
+  "type": "CERC-29",
+  "confidence": "high"
+ },
+ {
+  "url": "https://cercind.gov.in/2026/Orders/Corri-19-TT-2025.pdf",
+  "label": "Order",
+  "body": "CERC",
+  "type": "CERC-29",
+  "confidence": "high"
+ },
+ {
+  "url": "https://cercind.gov.in/2026/Orders/Corri975_AT_2025.pdf",
+  "label": "Order",
+  "body": "CERC",
+  "title": "Corrigendum to the Order dated 24.03.2026 in Petition No. 975/AT/2025",
+  "type": "CERC-29",
+  "confidence": "high"
+ },
+ {
+  "url": "https://cercind.gov.in/2026/Orders/975-AT-2025.pdf",
+  "label": "Order",
+  "body": "CERC",
+  "type": "CERC-20",
+  "confidence": "high"
+ },
+ {
+  "url": "https://cercind.gov.in/2026/Orders/7-SM-2026.pdf",
+  "label": null,
+  "body": "CERC",
+  "type": "CERC-13",
+  "confidence": "high"
+ },
+ {
+  "url": "https://merc.gov.in/wp-content/uploads/2026/11/Order-Case-No.-201-of-2025.pdf",
+  "label": "Order",
+  "body": "MERC",
+  "title": "Case No. 201 of 2025 — Petition of M/s. Ramsons Industries Limited seeking directions",
+  "type": "SERC-09",
+  "confidence": "high"
+ },
+ {
+  "url": "https://merc.gov.in/wp-content/uploads/2026/11/1.-Reserved-for-Order-Statement-29.10.2026.pdf",
+  "label": "Daily Order",
+  "body": "MERC",
+  "title": "Daily Order in Case No. 226 of 2024",
+  "type": "SERC-08",
+  "confidence": "high"
+ },
+ {
+  "url": "https://kerc.karnataka.gov.in/uploads/28061776421671.pdf",
+  "label": "Order",
+  "body": "KERC",
+  "title": "APR FOR FY 2025 — KPTCL — Order",
+  "type": "SERC-03",
+  "confidence": "high"
+ },
+ {
+  "url": "https://kerc.karnataka.gov.in/storage/repo/x.pdf",
+  "label": "Regulation (Repealed)",
+  "body": "KERC",
+  "title": "KERC (Licensing) Regulations, 2004",
+  "type": "SERC-01",
+  "confidence": "high"
+ },
+ {
+  "url": "https://cercind.gov.in/2017/corri/x.pdf",
+  "label": "Corrigendum / errata",
+  "body": "CERC",
+  "title": "Order in Petition No. 437/GT/2014",
+  "type": "CERC-29",
+  "confidence": "high"
+ },
+ {
+  "url": null,
+  "label": "Order",
+  "body": "CERC",
+  "title": "Corrigendum in Petition No. 382/TT/2025",
+  "type": "CERC-29",
+  "confidence": "high"
+ },
+ {
+  "url": "https://cercind.gov.in/regulations/Corrigendum_IEGC.pdf",
+  "label": "Corrigendum",
+  "body": "CERC",
+  "title": "CERC (Indian Electricity Grid Code) Regulations, 2010 — Corrigendum",
+  "type": "CERC-10",
+  "confidence": "high"
+ },
+ {
+  "url": "https://cercind.gov.in/2026/Orders/126-MP-2022.pdf",
+  "label": "Order",
+  "body": "CERC",
+  "title": "Petition under Section 79 of the Electricity Act, 2003 seeking execution/implementation of Order dated 20.1.2022 read with Corrigendum Order dated 4.2.2022 passed by this Hon'ble Commission in Petition No. 594/MP/2020",
+  "type": "CERC-18",
+  "confidence": "high"
+ }
+,
+ {
+  "url": "https://cdnbbsr.s3waas.gov.in/s3cf05968255451bdefe3c5bc64d550517/uploads/2026/08/20260825826459880.pdf",
+  "label": "Daily Order",
+  "body": null,
+  "type": "SERC-08",
+  "issuer": "UERC"
+ },
+ {
+  "url": "https://cdnbbsr.s3waas.gov.in/s3cf05968255451bdefe3c5bc64d550517/uploads/2026/08/20260825826459880.pdf",
+  "label": "SERC-08",
+  "body": "UERC",
+  "title": "Petition No. 15 of 2026",
+  "type": "SERC-08",
+  "issuer": "UERC",
+  "confidence": "low",
+  "signal": "declared_type"
+ },
+ {
+  "url": "https://cdnbbsr.s3waas.gov.in/s3cf05968255451bdefe3c5bc64d550517/uploads/2026/08/20260825826459880.pdf",
+  "label": "SERC-03",
+  "body": "UERC",
+  "title": "Daily Order in Petition No. 15 of 2026",
+  "type": "SERC-08",
+  "issuer": "UERC",
+  "confidence": "high"
+ },
+ {
+  "url": "https://cdnbbsr.s3waas.gov.in/s3unknown/uploads/x.pdf",
+  "label": "Daily Order",
+  "body": null,
+  "type": null
+ },
+ {
+  "url": "https://cea.nic.in/whats-new/file?path=%2Fhome%2Fcea_website%2Freports%2Fgeneral%2Fen%2FCEA_SOP_Repowering_Wind_Power_Projects_1795063521408.pdf&mode=view",
+  "label": "CEA-01",
+  "body": "CEA",
+  "title": "SOP for Repowering of Wind Power Projects with Mixed WTGs under the CEA Connectivity Regulations",
+  "type": "CEA-04",
+  "confidence": "high",
+  "issuer": "CEA"
+ },
+ {
+  "url": "https://cea.nic.in/whats-new/file?path=%2Fhome%2Fcea_website%2Freports%2Fgeneral%2Fen%2FAnnex._Revised_SOP-1.pdf&mode=view",
+  "label": "What's New",
+  "body": "CEA",
+  "title": "Revised SOP for Early Warning System in Hydro Electric Projects",
+  "type": "CEA-04",
+  "confidence": "high",
+  "issuer": "CEA"
+ },
+ {
+  "url": "https://cea.nic.in/api/regulation-report/download/en/abc",
+  "label": "Regulation (Notified)",
+  "body": "CEA",
+  "title": "Standard Operating Procedure for publication under the amended CEA Connectivity Regulations",
+  "type": "CEA-04",
+  "confidence": "high"
+ },
+ {
+  "url": "https://cea.nic.in/api/regulation-report/download/en/abc",
+  "label": "Regulation (Notified)",
+  "body": "CEA",
+  "title": "Draft Standard Operating Procedure for publication under the CEA Connectivity Regulations",
+  "type": "CEA-03",
+  "confidence": "high"
+ },
+ {
+  "url": "https://cea.nic.in/api/regulation-report/download/en/abc",
+  "label": "Regulation (Notified)",
+  "body": "CEA",
+  "title": "Central Electricity Authority (Technical Standards for Connectivity to the Grid) Regulations, 2007",
+  "type": "CEA-01",
+  "confidence": "high"
+ },
+ {
+  "url": "https://cea.nic.in/whats-new/file?path=%2Fhome%2Ftraining.pdf&mode=view",
+  "label": "What's New",
+  "body": "CEA",
+  "title": "SOP & Training Curriculum at 55% MTL",
+  "type": "CEA-04",
+  "confidence": "low"
+ },
+ {
+  "url": "https://cercind.gov.in/2021/orders/152-TD-2021.pdf",
+  "label": "Order",
+  "kind": "Licence and licence amendments",
+  "body": "CERC",
+  "title": "Record of Proceedings in Petition No. 152/TD/2021",
+  "type": "CERC-21"
+ },
+ {
+  "url": "https://cercind.gov.in/2025/ROP/39-GT-2025_270525.pdf",
+  "label": "ROP",
+  "body": "CERC",
+  "title": "Petition for truing up of the generation tariff in Petition No. 39/GT/2025",
+  "type": "CERC-15"
+ },
+ {
+  "url": "https://cercind.gov.in/2026/Orders/Corri-382-TT-2025.pdf",
+  "label": "Order",
+  "body": "CERC",
+  "title": "Corrigendum in Petition No. 382/TT/2025",
+  "type": "CERC-29"
  }
 ]
