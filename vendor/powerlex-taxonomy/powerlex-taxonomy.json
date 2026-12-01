@@ -57969,6 +57969,405 @@
    ]
   }
  },
+ "instrument_grammar": {
+  "schema": "powerlex.taxonomy.instrument-grammar.v1",
+  "about": "Words and phrases regulatory instruments print, as data for the Map readers (how to read them stays in Map). Headings name what a first page declares itself to be; heading_type is a reading kept beside the source-label type, never a replacement. Lists are case-insensitive literal phrases; Map builds its patterns from them.",
+  "heading_types": {
+   "notification": {
+    "label": "Notification of an instrument",
+    "headings": [
+     "notification",
+     "resolution",
+     "अधिसूचना"
+    ],
+    "agrees_with": [
+     "regulation",
+     "amendment",
+     "rules",
+     "code",
+     "gazette",
+     "notification",
+     "procedure",
+     "guidelines",
+     "act",
+     "commencement"
+    ]
+   },
+   "instrument_text": {
+    "label": "Instrument text headed by its own title",
+    "headings": [],
+    "agrees_with": [
+     "regulation",
+     "amendment",
+     "rules",
+     "code",
+     "gazette",
+     "procedure",
+     "guidelines",
+     "act",
+     "consolidated"
+    ]
+   },
+   "draft": {
+    "label": "Draft instrument",
+    "headings": [
+     "draft notification",
+     "notification (draft)",
+     "draft amendment",
+     "draft regulations",
+     "draft rules"
+    ],
+    "agrees_with": [
+     "draft",
+     "consultation"
+    ]
+   },
+   "escalation_notification": {
+    "label": "Escalation rates notification",
+    "headings": [],
+    "agrees_with": [
+     "escalation"
+    ]
+   },
+   "commencement_notification": {
+    "label": "Notification appointing a commencement date",
+    "headings": [],
+    "agrees_with": [
+     "commencement",
+     "notification",
+     "gazette"
+    ]
+   },
+   "public_notice": {
+    "label": "Public notice",
+    "headings": [
+     "public notice",
+     "notice",
+     "hearing notice",
+     "notice inviting comments"
+    ],
+    "agrees_with": [
+     "notice",
+     "consultation",
+     "draft"
+    ]
+   },
+   "explanatory_memorandum": {
+    "label": "Explanatory memorandum",
+    "headings": [
+     "explanatory memorandum"
+    ],
+    "agrees_with": [
+     "explanatory memorandum",
+     "draft",
+     "em / sor"
+    ]
+   },
+   "statement_of_reasons": {
+    "label": "Statement of reasons",
+    "headings": [
+     "statement of reasons",
+     "statement of objects and reasons",
+     "statement of objects & reasons"
+    ],
+    "agrees_with": [
+     "statement of reasons",
+     "em / sor"
+    ]
+   },
+   "corrigendum": {
+    "label": "Corrigendum",
+    "headings": [
+     "corrigendum",
+     "errata",
+     "erratum"
+    ],
+    "agrees_with": [
+     "corrigendum",
+     "errata"
+    ]
+   },
+   "order": {
+    "label": "Order",
+    "headings": [
+     "order",
+     "office order",
+     "officer order",
+     "suo motu order"
+    ],
+    "agrees_with": [
+     "order",
+     "procedure"
+    ]
+   },
+   "procedure": {
+    "label": "Procedure",
+    "headings": [
+     "procedure",
+     "detailed procedure",
+     "operating procedure"
+    ],
+    "agrees_with": [
+     "procedure"
+    ]
+   }
+  },
+  "heading_cues": {
+   "draft_words": [
+    "draft"
+   ],
+   "escalation_words": [
+    "escalation rate",
+    "escalation factor",
+    "escalation index",
+    "escalation rates"
+   ],
+   "commencement_words": [
+    "hereby appoints",
+    "as the date on which",
+    "hereby notifies the date",
+    "appoints the date"
+   ],
+   "procedure_starts": [
+    "procedure for",
+    "detailed procedure",
+    "operating procedure"
+   ],
+   "letter_starts": [
+    "to",
+    "to,",
+    "sub:",
+    "sub :",
+    "subject:",
+    "subject :",
+    "dear sir",
+    "dear madam",
+    "sir,",
+    "madam,",
+    "ref:",
+    "kind attention"
+   ],
+   "issuer_words": [
+    "commission",
+    "authority",
+    "ministry",
+    "government",
+    "department",
+    "ministry of power",
+    "corporation",
+    "centre"
+   ]
+  },
+  "notification_labels": [
+   "notification no",
+   "regulation no",
+   "notification number",
+   "no",
+   "f. no",
+   "f no",
+   "file no",
+   "s.o.",
+   "g.s.r.",
+   "का.आ.",
+   "सा.का.नि."
+  ],
+  "file_labels": [
+   "f. no",
+   "f no",
+   "f.no",
+   "file no",
+   "file no."
+  ],
+  "gazette_markers": [
+   "gazette",
+   "extraordinary",
+   "published by authority",
+   "असाधारण",
+   "राजपत्र",
+   "regd. no",
+   "registered no"
+  ],
+  "commencement": {
+   "verbs": [
+    "come into force",
+    "come in force",
+    "come into effect",
+    "come into operation",
+    "came into force",
+    "take effect",
+    "be effective",
+    "be applicable from"
+   ],
+   "on_publication": [
+    "date of their publication",
+    "date of its publication",
+    "date of publication",
+    "date of their notification",
+    "date of its notification",
+    "date of notification",
+    "publication in the official gazette",
+    "publication in the gazette",
+    "publication in official gazette"
+   ],
+   "notified_later": [
+    "such date as the commission may",
+    "such date as the central government may",
+    "such date as the authority may",
+    "date as may be notified",
+    "date to be notified",
+    "as notified by",
+    "as may be notified",
+    "separately notified",
+    "to be notified",
+    "date to be appointed",
+    "as may be appointed"
+   ],
+   "relative": [
+    "days from the date",
+    "months from the date",
+    "date of issue",
+    "date of this order",
+    "date of the order",
+    "date of issue of this order"
+   ]
+  },
+  "sunset_verbs": [
+   "remain in force",
+   "remain in operation",
+   "be in force",
+   "stay in force",
+   "be valid"
+  ],
+  "instrument_nouns": [
+   "regulations",
+   "regulation",
+   "rules",
+   "code",
+   "procedure",
+   "guidelines",
+   "amendment",
+   "amendments",
+   "order",
+   "notification",
+   "scheme",
+   "policy",
+   "act"
+  ],
+  "ordinals": {
+   "first": 1,
+   "second": 2,
+   "third": 3,
+   "fourth": 4,
+   "fifth": 5,
+   "sixth": 6,
+   "seventh": 7,
+   "eighth": 8,
+   "ninth": 9,
+   "tenth": 10,
+   "eleventh": 11,
+   "twelfth": 12,
+   "thirteenth": 13,
+   "fourteenth": 14,
+   "fifteenth": 15,
+   "sixteenth": 16,
+   "seventeenth": 17,
+   "eighteenth": 18,
+   "nineteenth": 19,
+   "twentieth": 20,
+   "प्रथम": 1,
+   "द्वितीय": 2,
+   "तृतीय": 3,
+   "चतुर्थ": 4,
+   "पंचम": 5
+  },
+  "afc": {
+   "captions": [
+    "annual fixed charges",
+    "annual fixed charge",
+    "afc",
+    "annual transmission charges",
+    "transmission charges"
+   ],
+   "roles": {
+    "trued_up": [
+     "trued up",
+     "trued-up",
+     "truing up",
+     "truing-up",
+     "after true up",
+     "after true-up"
+    ],
+    "claimed": [
+     "claimed",
+     "sought",
+     "as per petition",
+     "proposed by the petitioner"
+    ],
+    "allowed": [
+     "allowed",
+     "approved",
+     "determined",
+     "admitted"
+    ]
+   },
+   "role_blockers": [
+    "vide order",
+    "vide its order",
+    "earlier order",
+    "had allowed",
+    "had approved",
+    "had determined",
+    "was allowed",
+    "were allowed",
+    "previously",
+    "originally"
+   ],
+   "components": [
+    "depreciation",
+    "interest on loan",
+    "return on equity",
+    "interest on working capital",
+    "o&m expenses",
+    "o & m expenses",
+    "operation and maintenance",
+    "additional o&m",
+    "special allowance",
+    "compensation allowance"
+   ],
+   "totals": [
+    "total",
+    "annual fixed charges",
+    "annual fixed charge",
+    "afc",
+    "total afc",
+    "annual transmission charges"
+   ],
+   "units": {
+    "lakh": [
+     "in lakh",
+     "in lakhs",
+     "in lacs",
+     "in lac",
+     "lakh",
+     "lakhs"
+    ],
+    "crore": [
+     "in crore",
+     "in crores",
+     "crore",
+     "cr."
+    ]
+   },
+   "sum_tolerance": "0.05",
+   "role_neutral": [
+    "subject to truing up",
+    "subject to truing-up",
+    "subject to true up",
+    "subject to true-up",
+    "subject to adjustment"
+   ]
+  }
+ },
  "page_recipes": {
   "schema": "powerlex.taxonomy.page-recipes.v1",
   "about": "One recipe per document category. A page keeps the shared frame, which always names the issuing body first (the document's own body, such as HPERC, never the type group SERC), and takes its lead facts, sections and hidden panels from the recipe. A required field of the type that no section names is shown under the page's remaining details. planned_fields have no reader yet and are not shown. optional_fields are left out when the document neither states nor mentions them; a variant's keep_gaps stay visible as gaps.",
@@ -90902,6 +91301,6 @@
    "withdrawn_reason": "Text checked in the desktop index: the document is a Gazette of India Extraordinary, Part II Section 3(ii), S.O. notification by the Ministry of Power (TBCB schemes on NCT recommendation, BPC appointment), so Map's stored MoP-08 is right. Issuer MOP stands. See corrections/2026-11-13-nct-decision.md"
   }
  ],
- "version": "0.2.86",
- "sha256": "e9a5bd64c0c36766378254aea8b88b98fa0fccb8bde90a39c44bd555e7168889"
+ "version": "0.2.87",
+ "sha256": "4fbb10f3934935dde1c42886876c271ddb1403faf5e9d18f6277c27085a4bf3e"
 }
