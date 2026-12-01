@@ -1,4 +1,4 @@
-"""Contract: this repo pins the one shared taxonomy release, named by pins.json on powerlex-taxonomy main.
+"""Contract: this repo pins the one shared taxonomy release, named by its entry in pins.json on powerlex-taxonomy main.
 
 The shared file comes from $POWERLEX_TAXONOMY_PINS (a path), else powerlex-taxonomy main via `gh api`,
 else the vendored copy (offline: then only the vendored files are checked against each other).
@@ -12,6 +12,8 @@ import unittest
 from pathlib import Path
 
 VENDOR = Path(__file__).resolve().parents[1] / "vendor/powerlex-taxonomy"
+
+REPO = "PDF2Data"  # its entry in pins.json
 
 
 def shared_pins():
@@ -31,6 +33,7 @@ class TaxonomyPin(unittest.TestCase):
     def test_pin_is_the_shared_release(self):
         pin = json.loads((VENDOR / "PIN.json").read_text())
         source, shared = shared_pins()
+        shared = (shared.get("pins") or {}).get(REPO) or shared  # this repo's entry; a release moves only the repos it affects
         self.assertEqual((pin["version"], pin["sha256"]), (shared["version"], shared["sha256"]),
                          f"vendored taxonomy {pin['version']} differs from the shared pin {shared['version']} ({source}); re-vendor")
 
