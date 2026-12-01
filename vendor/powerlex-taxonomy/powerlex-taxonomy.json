@@ -52875,21 +52875,25 @@
      "note": "\"Form of Proceedings\": numbered rows \"04 25.11.2025 …\"; the latest row is this hearing."
     }
    },
-   "abstain": "two different labelled hearing dates; a date after the document date; more than one head date"
+   "abstain": "two different labelled hearing dates; a date after the document date; more than one head date",
+   "recital": "\\b(?:(?:(?:de-?\\s*novo|public)\\s+)?e-?\\s*hearing\\s+(?:was\\s+|were\\s+)?held\\s+on|public\\s+hearing\\s+(?:was\\s+|were\\s+)?held\\s+on|e-?\\s*hearing\\s+on\\s+the\\s+[^.]{0,60}?\\s+on|last\\s+heard\\s+on|(?:arguments?|matters?|orders?|judg(?:e)?ments?)\\s+(?:was\\s+|were\\s+|is\\s+)?reserved\\s+on)\\s*[:\\-]?\\s*$",
+   "recital_note": "Only the recitals that name the Commission's own hearing (\"e-hearing held on\", \"public hearing was held on\", \"last heard on\", \"orders reserved on\"); a plain \"the hearing held on\" in a narrative sentence is someone's meeting, not the last hearing. The last hearing is the latest such date, not after the order date."
   },
   "next_listing": {
    "forward": "\\b(?:(?:shall|will|may|to)\\s+be\\s+|be\\s+|is\\s+|are\\s+)?(?:list(?:ed)?|post(?:ed)?|fix(?:ed)?|re-?list(?:ed)?|adjourn(?:ed)?|come\\s+up|taken\\s+up|put\\s+up|call(?:ed)?)\\b[^.;]{0,90}?\\b(?:on|to|for)\\b[^.;]{0,30}?$|\\bnext\\s+(?:date\\s+of\\s+)?hearing\\b[^.;]{0,40}?$",
    "states": {
     "reserved": "\\b(?:order|judg(?:e)?ment)s?\\s+(?:is\\s+|are\\s+|was\\s+)?(?:hereby\\s+)?reserved\\b|\\breserved\\b[^.]{0,40}\\bfor\\s+(?:the\\s+)?(?:orders?|judg(?:e)?ment)\\b|\\bstands?\\s+reserved\\b",
-    "to_be_notified": "\\bnext\\s+date\\s+of\\s+(?:the\\s+)?hearing\\b[^.]{0,80}\\b(?:intimated|communicated|notified|informed|conveyed)\\b|\\b(?:date|hearing)[^.]{0,40}\\b(?:will|shall)\\s+be\\s+(?:intimated|communicated|notified|informed)\\b|\\bin\\s+due\\s+course\\b",
+    "to_be_notified": "\\bnext\\s+date\\s+of\\s+(?:the\\s+)?hearing\\b[^.]{0,80}\\b(?:intimated|communicated|notified|informed|conveyed)\\b|\\b(?:date|hearing)[^.]{0,40}\\b(?:will|shall)\\s+be\\s+(?:intimated|communicated|notified|informed)\\b|\\b(?:intimated|communicated|notified|informed|listed|fixed|heard)\\s+in\\s+due\\s+course\\b",
     "relative": "\\b(?:list|post|put\\s+up|come\\s+up)[^.]{0,40}\\bafter\\s+(?:\\w+\\s+)?(?:\\(\\d+\\)\\s+)?(?:weeks?|months?|days?)\\b|\\bafter\\s+(?:\\w+|\\d+)\\s+(?:\\(\\d+\\)\\s+)?(?:weeks?|months?)\\b[^.]{0,40}\\b(?:list|post|hearing)",
     "sine_die": "\\bsine\\s+die\\b",
     "disposed": "\\b(?:petition|case|appeal|application|matter)\\s+(?:is|stands?|are)\\s+(?:accordingly\\s+)?(?:disposed\\s+of+|dismissed|allowed|withdrawn|closed)\\b"
    },
-   "quoted": "\\b(?:had|was|were)\\s+(?:been\\s+)?(?:listed|posted|adjourned)\\b",
+   "quoted": "\\b(?:had|was|were|stood|having|came|been)\\s+(?:(?:been|also|already)\\s+)?(?:listed|posted|adjourned|taken\\s+up|come\\s+up|came\\s+up|fixed)\\b|\\bhaving\\s+come\\s+up\\b|\\b(?:which|that)\\s+(?:is|are)\\s+(?:already\\s+)?(?:listed|posted|fixed)\\b",
    "closing_chars": 1800,
    "max_months_ahead": 18,
-   "abstain": "two different forward dates; a date not after the hearing date or more than max_months_ahead after it; a state phrase and a forward date that disagree"
+   "abstain": "two different forward dates; a date not after the hearing date or more than max_months_ahead after it; a state phrase and a forward date that disagree; a forward date in a sentence naming another forum; a forward date on a page captioned with another matter (a bundled record); a date not after the printed order date",
+   "other_forum": "\\b(?:High\\s+Court|Supreme\\s+Court|APTEL|Appellate\\s+Tribunal|Tribunal|writ\\s+petition|Civil\\s+Appeal|SLP)\\b",
+   "other_forum_note": "A forward date in a sentence that names another forum is that forum's listing (\"the writ petition before the High Court is likely to be listed on\"); a body never counts as another forum in its own documents (APTEL in a Tribunal order)."
   },
   "vocabularies": {
    "listing_states": {
@@ -57637,6 +57641,25 @@
      ]
     },
     {
+     "id": "listing",
+     "label": "Listing",
+     "area": "litigation",
+     "shown_in": "case page",
+     "applies": "a case's current listing, reconciled from cause lists and order-directed dates (cause_lists.listing_record)",
+     "contract_fields": [
+      "next_listing",
+      "hearing_date_time_timezone"
+     ],
+     "states": [
+      "listed",
+      "directed_in_order",
+      "reserved",
+      "disposed",
+      "to_be_notified"
+     ],
+     "follows": "next_listing"
+    },
+    {
      "id": "status_list",
      "label": "Status (list)",
      "area": "litigation",
@@ -58366,6 +58389,236 @@
     "subject to true-up",
     "subject to adjustment"
    ]
+  }
+ },
+ "cause_lists": {
+  "schema": "powerlex.taxonomy.cause-lists.v1",
+  "about": "Cause lists (hearing schedules) and the listing record built from them. A cause list is a document family, not a new type id: each body's cause lists keep their document type (CERC-24, AP-04, SERC-11) and carry an edition kind (advance, weekly, daily). Words only: Map's cause-list row reader builds its patterns from them and keys dockets with dockets.json case_grammar. The listing record is what Map's corpus stage reconciles per case key from cause-list rows and order-directed dates.",
+  "kinds": {
+   "advance": {
+    "label": "Advance cause list",
+    "definition": "a month's or fortnight's hearings published ahead; dates can still change",
+    "rank": 1
+   },
+   "weekly": {
+    "label": "Weekly cause list",
+    "definition": "the coming week's hearings; replaces the advance list for those days",
+    "rank": 2
+   },
+   "daily": {
+    "label": "Daily cause list",
+    "definition": "one day's hearings, court by court; the last word before the hearing",
+    "rank": 3
+   }
+  },
+  "bodies": {
+   "CERC": {
+    "type": "CERC-24",
+    "layout": "sitting_blocks",
+    "timezone": "Asia/Kolkata",
+    "published_by": "the hearing schedule page's \"Last modified\" date for each file (Sched_hear.html)",
+    "editions": [
+     {
+      "kind": "advance",
+      "titles": [
+       "advance hearing schedule",
+       "advance cause list"
+      ],
+      "url_words": [
+       "/hearing_schedule/AV-"
+      ]
+     },
+     {
+      "kind": "weekly",
+      "titles": [
+       "weekly hearing schedule",
+       "weekly cause list",
+       "hearing schedule for the week"
+      ],
+      "url_words": [
+       "/hearing_schedule/WK-",
+       "/hearing_schedule/Weekly"
+      ]
+     }
+    ]
+   },
+   "APTEL": {
+    "type": "AP-04",
+    "layout": "sitting_blocks",
+    "timezone": "Asia/Kolkata",
+    "published_by": "the cause list form's listing date (aptel.gov.in/en/causelist/tab4); published a day or more ahead",
+    "editions": [
+     {
+      "kind": "daily",
+      "titles": [
+       "cause list",
+       "daily cause list"
+      ],
+      "url_words": [
+       "gen_pdf.php"
+      ]
+     },
+     {
+      "kind": "advance",
+      "titles": [
+       "advance cause list",
+       "tentative list",
+       "further hearing list"
+      ],
+      "url_words": []
+     }
+    ]
+   },
+   "MERC": {
+    "type": "SERC-11",
+    "layout": "sitting_blocks",
+    "timezone": "Asia/Kolkata",
+    "published_by": "the cause list page's listing date",
+    "editions": [
+     {
+      "kind": "daily",
+      "titles": [
+       "cause list"
+      ],
+      "url_words": []
+     }
+    ]
+   },
+   "HPERC": {
+    "type": "SERC-11",
+    "layout": "sitting_blocks",
+    "timezone": "Asia/Kolkata",
+    "published_by": "the hearing list page's listing date",
+    "editions": [
+     {
+      "kind": "daily",
+      "titles": [
+       "cause list",
+       "hearing list"
+      ],
+      "url_words": []
+     }
+    ]
+   }
+  },
+  "row_fields": {
+   "listing_date": "the sitting's date, from the date header above the row (ISO, read day first)",
+   "listing_time": "the sitting's time as 24-hour HH:MM (\"At 10.30 A.M.\" is 10:30), from the same header; none when not printed",
+   "court": "the court, bench or list the sitting header names (\"Miscellaneous Petitions\", \"Court No. 1\", \"Through Hybrid Mode\")",
+   "item_no": "the item (serial) number the row prints, as printed",
+   "dockets": "every docket the row lists, as case_grammar keys of the cause list's body; an IA listed \"alongwith\" the petition keeps the petition's key as its parent",
+   "parties": "the party or parties the row names, as printed",
+   "purpose": "the stage the row prints for the matter, as one of purposes (or none)"
+  },
+  "sitting_header": {
+   "weekdays": [
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday"
+   ],
+   "time_lead": [
+    "at",
+    "from"
+   ],
+   "meridiem": {
+    "am": [
+     "a.m.",
+     "am",
+     "a. m."
+    ],
+    "pm": [
+     "p.m.",
+     "pm",
+     "p. m."
+    ]
+   },
+   "court_words": [
+    "miscellaneous petitions",
+    "tariff petitions",
+    "transmission petitions",
+    "review petitions",
+    "public hearing",
+    "court no.",
+    "court-",
+    "bench",
+    "through video-conferencing",
+    "through video conferencing",
+    "through hybrid mode",
+    "physical hearing",
+    "in person"
+   ],
+   "not_a_row": [
+    "public hearing"
+   ]
+  },
+  "item_number": "a serial number alone on its line, with or without a full stop (\"5.\", \"12\"), followed within four lines by a docket of the body",
+  "purposes": {
+   "admission": [
+    "on admission",
+    "for admission"
+   ],
+   "part_heard": [
+    "part-heard",
+    "part heard"
+   ],
+   "interlocutory": [
+    "interlocutory application",
+    "interim relief",
+    "interim direction"
+   ],
+   "orders": [
+    "for orders",
+    "for pronouncement"
+   ],
+   "compliance": [
+    "for compliance",
+    "compliance"
+   ],
+   "hearing": [
+    "for hearing",
+    "final hearing",
+    "arguments"
+   ]
+  },
+  "listing_record": {
+   "schema": "powerlex.listing.v1",
+   "about": "One record per case key (case_grammar key, e.g. \"205/MP/2023\", \"APL 325/2026\"): the current listing, every source that ever listed or directed a date for the case, a status and a recheck flag.",
+   "fields": {
+    "case_key": "the canonical case key",
+    "body": "the forum",
+    "status": "one of statuses",
+    "current": "the source the status comes from: date, time (HH:MM or none), timezone, source kind, document sha256, published date, page and span",
+    "history": "every source, oldest publication first: kind, document sha256, published date, date or state, time, page and span",
+    "recheck": "true when the next date is within recheck.within_days of the as-of date and the body's newest cause list of recheck.fresh_kinds is older than recheck.cause_list_older_than_days (or there is none); computed on the day it is asked, never stored"
+   },
+   "statuses": {
+    "listed": "a cause list lists the case for a date (with its time and source)",
+    "directed_in_order": "an order or record of proceedings directs a date, and no newer cause list lists the case",
+    "reserved": "the newest source reserves the matter for orders",
+    "disposed": "the newest source disposes of the matter",
+    "to_be_notified": "the newest source says the next date will be notified"
+   },
+   "source_kinds": [
+    "cause_list_advance",
+    "cause_list_weekly",
+    "cause_list_daily",
+    "order_directed"
+   ],
+   "precedence": "The current listing is the source with the newest publication date. On the same publication date a cause list beats an order-directed date, and a daily list beats a weekly list beats an advance list (kinds.rank). A source with no publication date never becomes current. A cause list that no longer lists the case does not erase an order-directed date; it only stops being the source.",
+   "bundled_records": "In a record of proceedings or order that covers several dockets, a directed date belongs only to the dockets its sentence names. \"The Petitions, except Petition No. X\" names every docket of the record but X. A sentence that names no docket gives the date to every docket only when the record has one docket.",
+   "recheck": {
+    "within_days": 21,
+    "cause_list_older_than_days": 7,
+    "fresh_kinds": [
+     "weekly",
+     "daily"
+    ],
+    "note": "An advance list is what a recheck confirms, so only a weekly or daily list counts as fresh: a case listed by an advance list for a date within 21 days is flagged until a weekly or daily list for its body is under 7 days old."
+   }
   }
  },
  "page_recipes": {
@@ -91301,6 +91554,6 @@
    "withdrawn_reason": "Text checked in the desktop index: the document is a Gazette of India Extraordinary, Part II Section 3(ii), S.O. notification by the Ministry of Power (TBCB schemes on NCT recommendation, BPC appointment), so Map's stored MoP-08 is right. Issuer MOP stands. See corrections/2026-11-13-nct-decision.md"
   }
  ],
- "version": "0.2.87",
- "sha256": "4fbb10f3934935dde1c42886876c271ddb1403faf5e9d18f6277c27085a4bf3e"
+ "version": "0.2.91",
+ "sha256": "475476b0334981894d0a8e42813544daccb6bef2543e880fe086d69703a2e3d0"
 }
