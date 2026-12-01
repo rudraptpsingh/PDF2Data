@@ -1,0 +1,6 @@
+[
+ ["https://cercind.gov.in/2026/Orders/545-TD-2026-F.pdf", "CERC", {"docket": "CERC:545/TD/2026", "folder": "orders", "year": "2026"}],
+ ["https://cercind.gov.in/2026/Orders/145HD.pdf", "CERC", {"folder": "orders", "role": "hindi_version", "year": "2026"}],
+ ["https://cercind.gov.in/2026/ROP/974-MP-2025-Ors_061126.pdf", "CERC", {"docket": "CERC:974/MP/2025", "folder": "rop", "year": "2026"}],
+ ["https://cercind.gov.in/Regulations/Corrigendum-GNA.pdf", "CERC", {"role": "corrigendum"}]
+]

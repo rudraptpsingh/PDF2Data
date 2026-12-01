@@ -1,6 +1,6 @@
 {
  "schema_version": "powerlex.document-taxonomy.v1",
- "generated_from": "powerlex-taxonomy 0.2.2 sha256 a84562d437cd26089e26a090c7535275ecf5a71756ddb3611be9f9486809fd06",
+ "generated_from": "powerlex-taxonomy 0.2.86 sha256 e9a5bd64c0c36766378254aea8b88b98fa0fccb8bde90a39c44bd555e7168889",
  "question_vocabulary": {
   "WHAT": "what the rule is / what changed",
   "WHY": "why it was made; reasoning (deliberation, never cited as law)",
@@ -367,7 +367,7 @@
     {
      "id": "CERC-21",
      "label": "Licence and licence amendments",
-     "citation_class": "authority",
+     "citation_class": "decision",
      "answers": [
       "WHO"
      ],
@@ -470,6 +470,44 @@
       "cerc/procedural-information-request"
      ],
      "stage": "adjudication-procedure"
+    },
+    {
+     "id": "CERC-28",
+     "label": "Consolidated regulation reference",
+     "citation_class": "reference",
+     "answers": [
+      "WHAT",
+      "WHICH",
+      "HOW_MUCH"
+     ],
+     "consumers": [
+      "Spine",
+      "Clause file",
+      "Ask",
+      "Impact"
+     ],
+     "registry_roles": [
+      "cerc/regulation"
+     ],
+     "stage": "reference"
+    },
+    {
+     "id": "CERC-29",
+     "label": "Corrigendum / addendum to an order",
+     "citation_class": "decision",
+     "answers": [
+      "WHICH",
+      "HOW_MUCH"
+     ],
+     "consumers": [
+      "Litigation spine",
+      "Ask",
+      "Impact"
+     ],
+     "registry_roles": [
+      "cerc/corrigendum"
+     ],
+     "stage": "adjudication"
     }
    ]
   },
@@ -865,6 +903,15 @@
       "cea/reporting-format"
      ],
      "stage": "implementation"
+    },
+    {
+     "id": "CEA-12",
+     "label": "Administrative or staff notice (out of scope)",
+     "citation_class": "excluded",
+     "answers": [],
+     "consumers": [],
+     "registry_roles": [],
+     "stage": "administration"
     }
    ]
   },
@@ -1312,6 +1359,20 @@
       "aptel/practice-direction"
      ],
      "stage": "procedure"
+    },
+    {
+     "id": "AP-07",
+     "label": "Case status / pendency record",
+     "citation_class": "reference",
+     "answers": [
+      "WHEN",
+      "WHO"
+     ],
+     "consumers": [
+      "Docket"
+     ],
+     "registry_roles": [],
+     "stage": "adjudication"
     }
    ]
   },
@@ -1427,6 +1488,162 @@
       "mnre/correspondence"
      ],
      "stage": "reference"
+    }
+   ]
+  },
+  {
+   "body_code": "DGTR",
+   "body_id": "dgtr",
+   "document_types": [
+    {
+     "id": "DGTR-01",
+     "label": "Initiation notification (original, review, anti-circumvention)",
+     "citation_class": "deliberation",
+     "answers": [
+      "WHAT",
+      "WHEN",
+      "WHO"
+     ],
+     "consumers": [
+      "Watch",
+      "Impact"
+     ],
+     "registry_roles": [
+      "dgtr/initiation"
+     ],
+     "stage": "consultation"
+    },
+    {
+     "id": "DGTR-02",
+     "label": "Preliminary findings",
+     "citation_class": "deliberation",
+     "answers": [
+      "WHAT",
+      "HOW_MUCH"
+     ],
+     "consumers": [
+      "Watch",
+      "Impact"
+     ],
+     "registry_roles": [
+      "dgtr/findings"
+     ],
+     "stage": "decision"
+    },
+    {
+     "id": "DGTR-03",
+     "label": "Final findings (recommendation of duty)",
+     "citation_class": "decision",
+     "answers": [
+      "WHAT",
+      "HOW_MUCH",
+      "WHO",
+      "WHEN"
+     ],
+     "consumers": [
+      "Spine",
+      "Watch",
+      "Impact"
+     ],
+     "registry_roles": [
+      "dgtr/findings"
+     ],
+     "stage": "decision"
+    },
+    {
+     "id": "DGTR-04",
+     "label": "Corrigendum, termination, disclosure or review order",
+     "citation_class": "decision",
+     "answers": [
+      "WHAT",
+      "WHICH"
+     ],
+     "consumers": [
+      "Watch"
+     ],
+     "registry_roles": [
+      "dgtr/amendment"
+     ],
+     "stage": "post-notification"
+    },
+    {
+     "id": "DGTR-05",
+     "label": "Case notice (hearing, PUC/PCN, interested parties)",
+     "citation_class": "reference",
+     "answers": [
+      "WHEN"
+     ],
+     "consumers": [
+      "Watch"
+     ],
+     "registry_roles": [
+      "dgtr/notice"
+     ],
+     "stage": "hearing"
+    }
+   ]
+  },
+  {
+   "body_code": "MOF",
+   "body_id": "mof",
+   "document_types": [
+    {
+     "id": "MOF-01",
+     "label": "GST rate notification — Central Tax (Rate)",
+     "citation_class": "authority",
+     "answers": [
+      "WHAT",
+      "HOW_MUCH",
+      "WHEN"
+     ],
+     "consumers": [
+      "Spine",
+      "Watch",
+      "Impact"
+     ],
+     "registry_roles": [
+      "mof/gst-rate-notification"
+     ],
+     "stage": "notifications"
+    },
+    {
+     "id": "MOF-02",
+     "label": "Customs tariff notification (BCD rates and exemptions)",
+     "citation_class": "authority",
+     "answers": [
+      "WHAT",
+      "HOW_MUCH",
+      "WHEN"
+     ],
+     "consumers": [
+      "Spine",
+      "Watch",
+      "Impact"
+     ],
+     "registry_roles": [
+      "mof/customs-notification"
+     ],
+     "stage": "notifications"
+    },
+    {
+     "id": "MOF-03",
+     "label": "Customs notification imposing anti-dumping, countervailing or safeguard duty",
+     "citation_class": "authority",
+     "answers": [
+      "WHAT",
+      "HOW_MUCH",
+      "WHO",
+      "WHEN"
+     ],
+     "consumers": [
+      "Spine",
+      "Watch",
+      "Impact"
+     ],
+     "registry_roles": [
+      "mof/customs-notification"
+     ],
+     "stage": "notifications"
     }
    ]
   },
@@ -2124,6 +2341,15 @@
       "seci-ntpc-sjvn-and-other-procurers/executed-contract"
      ],
      "stage": "contract"
+    },
+    {
+     "id": "PROC-05",
+     "label": "Procurer notice or tender outside power regulation (hiring, survey, consultancy, administration)",
+     "citation_class": "excluded",
+     "answers": [],
+     "consumers": [],
+     "registry_roles": [],
+     "stage": "administration"
     }
    ]
   },
@@ -2269,7 +2495,7 @@
     {
      "id": "SERC-06",
      "label": "State licence and licence amendments",
-     "citation_class": "authority",
+     "citation_class": "decision",
      "answers": [],
      "consumers": [],
      "registry_roles": [
@@ -2279,6 +2505,194 @@
       "gerc/licence"
      ],
      "stage": "licensing"
+    },
+    {
+     "id": "SERC-07",
+     "label": "State petition / application",
+     "citation_class": "reference",
+     "answers": [
+      "WHO",
+      "WHAT"
+     ],
+     "consumers": [
+      "Docket"
+     ],
+     "registry_roles": [
+      "rerc/petition-application",
+      "kerc/petition-application",
+      "merc/petition-application",
+      "gerc/petition-application",
+      "aperc/petition-application",
+      "mperc/petition-application"
+     ],
+     "stage": "adjudication"
+    },
+    {
+     "id": "SERC-08",
+     "label": "State ROP / interim order",
+     "citation_class": "decision",
+     "answers": [
+      "WHEN",
+      "TREATMENT"
+     ],
+     "consumers": [
+      "Docket"
+     ],
+     "registry_roles": [
+      "rerc/record-of-proceedings",
+      "rerc/interim-order",
+      "kerc/record-of-proceedings",
+      "kerc/interim-order",
+      "merc/record-of-proceedings",
+      "merc/interim-order",
+      "gerc/record-of-proceedings",
+      "gerc/interim-order",
+      "aperc/record-of-proceedings",
+      "aperc/interim-order",
+      "mperc/record-of-proceedings",
+      "mperc/interim-order"
+     ],
+     "stage": "adjudication"
+    },
+    {
+     "id": "SERC-09",
+     "label": "State final order — adjudication",
+     "citation_class": "decision",
+     "answers": [
+      "TREATMENT",
+      "WHO",
+      "HOW_MUCH"
+     ],
+     "consumers": [
+      "Litigation spine",
+      "Impact",
+      "Ask"
+     ],
+     "registry_roles": [
+      "rerc/final-order",
+      "kerc/final-order",
+      "merc/final-order",
+      "gerc/final-order",
+      "herc/final-order",
+      "tnerc/final-order",
+      "uperc/final-order",
+      "derc/final-order",
+      "aperc/final-order",
+      "mperc/final-order"
+     ],
+     "stage": "adjudication"
+    },
+    {
+     "id": "SERC-10",
+     "label": "State commission press note / summary",
+     "citation_class": "reference",
+     "answers": [],
+     "consumers": [],
+     "registry_roles": [],
+     "stage": "reference"
+    },
+    {
+     "id": "SERC-11",
+     "label": "State cause list / hearing schedule",
+     "citation_class": "reference",
+     "answers": [
+      "WHEN"
+     ],
+     "consumers": [
+      "Docket"
+     ],
+     "registry_roles": [],
+     "stage": "adjudication"
+    },
+    {
+     "id": "SERC-12",
+     "label": "State case status / pendency record",
+     "citation_class": "reference",
+     "answers": [
+      "WHEN",
+      "WHO"
+     ],
+     "consumers": [
+      "Docket"
+     ],
+     "registry_roles": [],
+     "stage": "adjudication"
+    }
+   ]
+  },
+  {
+   "body_code": "MOEFCC",
+   "body_id": "moefcc",
+   "document_types": [
+    {
+     "id": "MOEFCC-01",
+     "label": "Environment notification (emission standards)",
+     "citation_class": "authority",
+     "answers": [
+      "WHAT",
+      "WHO",
+      "WHEN"
+     ],
+     "consumers": [],
+     "registry_roles": [],
+     "stage": "notifications"
+    }
+   ]
+  },
+  {
+   "body_code": "CPCB",
+   "body_id": "cpcb",
+   "document_types": [
+    {
+     "id": "CPCB-01",
+     "label": "Statutory direction on emission compliance",
+     "citation_class": "decision",
+     "answers": [
+      "WHO",
+      "WHAT",
+      "WHEN"
+     ],
+     "consumers": [],
+     "registry_roles": [],
+     "stage": "orders"
+    }
+   ]
+  },
+  {
+   "body_code": "NGT",
+   "body_id": "ngt",
+   "document_types": [
+    {
+     "id": "NGT-01",
+     "label": "Tribunal order or judgment",
+     "citation_class": "decision",
+     "answers": [
+      "TREATMENT",
+      "WHO",
+      "WHEN"
+     ],
+     "consumers": [],
+     "registry_roles": [],
+     "stage": "decision"
+    }
+   ]
+  },
+  {
+   "body_code": "CRA",
+   "body_id": "credit-rating-agencies",
+   "document_types": [
+    {
+     "id": "CRA-01",
+     "label": "Credit rating rationale",
+     "citation_class": "reference",
+     "answers": [
+      "WHO",
+      "HOW_MUCH",
+      "WHEN"
+     ],
+     "consumers": [],
+     "registry_roles": [],
+     "stage": "reports"
     }
    ]
   }

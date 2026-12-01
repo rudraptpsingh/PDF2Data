@@ -195,6 +195,8 @@ def test_vendored_pin_matches_bundle():
 def test_generated_slice_stamp_matches_pin():
     pin = json.loads((VENDOR / "PIN.json").read_text())
     for p in sorted((VENDOR / "generated").glob("*.json")):
+        if p.name == "section-roles.json":  # a copy of the taxonomy's section roles; it carries no stamp
+            continue
         stamp = json.loads(p.read_text()).get("generated_from", "")
         assert stamp == f"powerlex-taxonomy {pin['version']} sha256 {pin['sha256']}", (p.name, stamp)
 
@@ -252,7 +254,10 @@ def test_case_spelling():
 
 
 def test_all_case_files_are_covered():
-    assert set(CASES) <= {"bodies", "parents", "classify", "statuses", "priority", "glossary", "spelling"}, set(CASES)
+    # URL, instrument and listing cases are crawler/library reader cases; PDF2Data does not call those readers.
+    reader_only = {"body-urls", "publisher-urls", "instruments", "listing-headers", "listing-labels",
+                   "listing-normalisers", "listing-url-hints"}
+    assert set(CASES) - reader_only <= {"bodies", "parents", "classify", "statuses", "priority", "glossary", "spelling"}, set(CASES)
 
 
 # 2. Ids PDF2Data uses ------------------------------------------------------------------------------------

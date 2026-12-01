@@ -1,0 +1,3343 @@
+{
+ "schema": "powerlex.taxonomy.section-roles.v1",
+ "note": "What a part of a document does, for every body. Cues are generic printed headings, matched on the whole normalized heading (exact), its opening words (starts) or a phrase inside it (contains). The longest cue wins; a tie between roles is unknown. max_carry is how many characters after a heading can inherit its role. one_off lists learned headings that are one name or place and no rule can tell apart.",
+ "unknown": "unknown",
+ "roles": [
+  {
+   "id": "front_matter",
+   "description": "Masthead, cause title, bench, dates and document labels",
+   "max_carry": 400,
+   "exact": [
+    "coram",
+    "quorum",
+    "quoram",
+    "present",
+    "before",
+    "date",
+    "subject",
+    "sub",
+    "ref",
+    "reference",
+    "notification",
+    "public notice",
+    "notice",
+    "office memorandum",
+    "record of proceedings",
+    "daily order",
+    "interim order",
+    "corrigendum order",
+    "order sheet",
+    "order reserved",
+    "extraordinary",
+    "published by authority",
+    "government of india",
+    "central electricity authority",
+    "initiation notification",
+    "pre-publication notification",
+    "(draft)",
+    "draft",
+    "regulations",
+    "final findings",
+    "उपस्थित",
+    "विषय",
+    "अधिसूचना",
+    "सार्वजनिक सूचना",
+    "भारत सरकार",
+    "असाधारण"
+   ],
+   "starts": [
+    "in the matter of",
+    "and in the matter of",
+    "order date",
+    "date of order",
+    "date of hearing",
+    "date of interim order",
+    "date of decision",
+    "date of judgment",
+    "date of reserving",
+    "(date of hearing",
+    "order dated",
+    "order of the commission dated",
+    "before the",
+    "in the appellate tribunal",
+    "ministry of",
+    "case no",
+    "petition no",
+    "appeal no",
+    "file no",
+    "government of"
+   ],
+   "contains": [
+    "regulatory commission",
+    "appellate tribunal for electricity"
+   ]
+  },
+  {
+   "id": "parties",
+   "description": "Who is before the forum and who appeared",
+   "max_carry": 1500,
+   "exact": [
+    "petitioner",
+    "petitioners",
+    "respondent",
+    "respondents",
+    "appellant",
+    "appellants",
+    "applicant",
+    "applicants",
+    "parties",
+    "parties present",
+    "appearance",
+    "appearances",
+    "between",
+    "versus",
+    "vs",
+    "the following were present",
+    "following were present",
+    "याचिकाकर्ता",
+    "प्रतिवादी",
+    "अपीलकर्ता"
+   ],
+   "starts": [
+    "counsel for",
+    "for the petitioner",
+    "for the respondent",
+    "for petitioner",
+    "for respondent",
+    "on behalf of the petitioner",
+    "on behalf of the respondent"
+   ]
+  },
+  {
+   "id": "background",
+   "description": "Facts, history and procedure leading here",
+   "max_carry": 12000,
+   "exact": [
+    "background",
+    "facts",
+    "introduction",
+    "preamble",
+    "history",
+    "procedure",
+    "context",
+    "प्रस्तावना",
+    "पृष्ठभूमि",
+    "परिचय"
+   ],
+   "starts": [
+    "brief facts",
+    "case in brief",
+    "facts in brief",
+    "facts of the case",
+    "factual background",
+    "factual matrix",
+    "brief background",
+    "background of",
+    "procedural history",
+    "the brief facts"
+   ]
+  },
+  {
+   "id": "submissions",
+   "description": "What parties or stakeholders argued or asked for",
+   "max_carry": 12000,
+   "exact": [
+    "submissions",
+    "submission",
+    "prayer",
+    "prayers",
+    "grounds",
+    "objections",
+    "rejoinder",
+    "reply",
+    "arguments",
+    "contentions",
+    "following prayers"
+   ],
+   "starts": [
+    "petitioner's submission",
+    "petitioners' submission",
+    "respondent's submission",
+    "respondents' submission",
+    "appellant's submission",
+    "submission of",
+    "submissions of",
+    "submissions by",
+    "reply of",
+    "reply by",
+    "reply filed",
+    "respondent's reply",
+    "arguments of",
+    "contentions of",
+    "grounds for",
+    "comments of",
+    "stakeholders' comments",
+    "stakeholder comments",
+    "public comments",
+    "objections and"
+   ]
+  },
+  {
+   "id": "issues",
+   "description": "Questions the forum or meeting must decide",
+   "max_carry": 6000,
+   "exact": [
+    "issue",
+    "issues",
+    "agenda",
+    "मुद्दे"
+   ],
+   "starts": [
+    "issues for",
+    "issue for",
+    "issues framed",
+    "points for determination",
+    "point for determination",
+    "questions for",
+    "question for",
+    "agenda item",
+    "agenda for"
+   ]
+  },
+  {
+   "id": "analysis",
+   "description": "The forum's reasoning and findings",
+   "max_carry": 12000,
+   "exact": [
+    "analysis",
+    "conclusion",
+    "conclusions",
+    "findings",
+    "discussion",
+    "observations",
+    "reasons",
+    "विश्लेषण"
+   ],
+   "starts": [
+    "analysis and",
+    "analysis of",
+    "commission's analysis",
+    "commission's view",
+    "commission's observation",
+    "commission's finding",
+    "commission's decision and",
+    "views of the commission",
+    "findings of",
+    "findings and",
+    "discussion and",
+    "observations of",
+    "our analysis",
+    "reasons for"
+   ]
+  },
+  {
+   "id": "decision",
+   "description": "What was decided or directed",
+   "max_carry": 8000,
+   "exact": [
+    "decision",
+    "decisions",
+    "direction",
+    "directions",
+    "operative order",
+    "relief",
+    "summary of decisions",
+    "summary of directions",
+    "ordered",
+    "निर्णय",
+    "निर्देश"
+   ],
+   "starts": [
+    "decision of",
+    "decision on",
+    "directions of",
+    "directions to",
+    "order of the commission",
+    "orders of the commission",
+    "commission's order",
+    "commission's decision",
+    "commission's direction"
+   ]
+  },
+  {
+   "id": "definitions",
+   "description": "Defined terms and abbreviations",
+   "max_carry": 12000,
+   "exact": [
+    "definitions",
+    "definition",
+    "abbreviations",
+    "list of abbreviations",
+    "glossary",
+    "परिभाषाएं",
+    "परिभाषाएँ",
+    "परिभाषा"
+   ],
+   "starts": [
+    "definitions and",
+    "definition and"
+   ]
+  },
+  {
+   "id": "provisions",
+   "description": "Operative clauses of an instrument",
+   "max_carry": 12000,
+   "exact": [
+    "applicability",
+    "interpretation",
+    "commencement",
+    "scope",
+    "extent",
+    "savings",
+    "penalty",
+    "penalties",
+    "miscellaneous",
+    "conditions",
+    "specific conditions",
+    "general conditions",
+    "power to relax",
+    "power to amend",
+    "power to remove difficulties"
+   ],
+   "starts": [
+    "short title",
+    "scope and",
+    "repeal",
+    "power to",
+    "terms and conditions",
+    "terms / tenure",
+    "terms as to",
+    "dispute resolution",
+    "compliance with",
+    "chapter ",
+    "अध्याय"
+   ]
+  },
+  {
+   "id": "financial",
+   "description": "Tariff, cost, revenue and charge sections",
+   "max_carry": 12000,
+   "exact": [
+    "tariff",
+    "financial",
+    "capital cost",
+    "depreciation",
+    "return on equity",
+    "interest on loan",
+    "working capital",
+    "interest on working capital",
+    "o&m expenses",
+    "transmission charges",
+    "duty table"
+   ],
+   "starts": [
+    "financial implication",
+    "financial analysis",
+    "financial detail",
+    "financial parameter",
+    "tariff for",
+    "tariff determination",
+    "determination of tariff",
+    "annual revenue requirement",
+    "aggregate revenue requirement",
+    "true up",
+    "true-up",
+    "truing up",
+    "capital cost of",
+    "additional capitalization",
+    "additional capitalisation",
+    "operation and maintenance expenses",
+    "interest on working",
+    "sharing of transmission charges",
+    "वित्तीय"
+   ]
+  },
+  {
+   "id": "technical",
+   "description": "Capacity, system, specification and study sections",
+   "max_carry": 12000,
+   "exact": [
+    "technical",
+    "technical specifications",
+    "specifications",
+    "metering",
+    "load flow",
+    "system studies"
+   ],
+   "starts": [
+    "technical detail",
+    "technical particular",
+    "technical parameter",
+    "technical specification",
+    "technical requirement",
+    "installed capacity",
+    "all india installed capacity",
+    "new transmission scheme",
+    "scope of the project",
+    "scope of work",
+    "तकनीकी"
+   ]
+  },
+  {
+   "id": "attachments",
+   "description": "Annexures, schedules, forms and lists at the end",
+   "max_carry": 12000,
+   "exact": [
+    "annexure",
+    "annex",
+    "appendix",
+    "schedule",
+    "enclosure",
+    "enclosures",
+    "exhibit",
+    "format",
+    "form",
+    "list of tables",
+    "list of figures",
+    "list of annexures",
+    "list of addresses",
+    "distribution list",
+    "copy to",
+    "अनुसूची",
+    "अनुलग्नक",
+    "परिशिष्ट"
+   ],
+   "starts": [
+    "annexure ",
+    "annexure-",
+    "annex ",
+    "annex-",
+    "appendix ",
+    "appendix-",
+    "schedule ",
+    "schedule-",
+    "enclosure ",
+    "exhibit ",
+    "format-",
+    "format ",
+    "form-",
+    "form no",
+    "copy to",
+    "अनुसूची ",
+    "अनुलग्नक ",
+    "परिशिष्ट "
+   ]
+  },
+  {
+   "id": "unknown",
+   "description": "No clear role; never a guess",
+   "max_carry": 0,
+   "exact": [],
+   "starts": []
+  }
+ ],
+ "one_off": [
+  "shashi kant joshi",
+  "gautambuddha",
+  "state load despatch centre"
+ ],
+ "positional": [
+  {
+   "cue": "order",
+   "before": 0.25,
+   "role": "front_matter"
+  },
+  {
+   "cue": "order",
+   "after": 0.6,
+   "role": "decision"
+  },
+  {
+   "cue": "judgment",
+   "before": 0.25,
+   "role": "front_matter"
+  },
+  {
+   "cue": "judgment",
+   "after": 0.6,
+   "role": "decision"
+  },
+  {
+   "cue": "judgement",
+   "before": 0.25,
+   "role": "front_matter"
+  },
+  {
+   "cue": "judgement",
+   "after": 0.6,
+   "role": "decision"
+  },
+  {
+   "cue": "आदेश",
+   "before": 0.25,
+   "role": "front_matter"
+  },
+  {
+   "cue": "आदेश",
+   "after": 0.6,
+   "role": "decision"
+  }
+ ],
+ "cases": [
+  {
+   "heading": "CORAM:",
+   "position": 0.0,
+   "role": "front_matter"
+  },
+  {
+   "heading": "In the matter of:",
+   "position": 0.01,
+   "role": "front_matter"
+  },
+  {
+   "heading": "2. BACKGROUND",
+   "position": 0.1,
+   "role": "background"
+  },
+  {
+   "heading": "Petitioner’s Submissions",
+   "position": 0.3,
+   "role": "submissions"
+  },
+  {
+   "heading": "Commission’s Analysis",
+   "position": 0.6,
+   "role": "analysis"
+  },
+  {
+   "heading": "ORDER",
+   "position": 0.05,
+   "role": "front_matter"
+  },
+  {
+   "heading": "ORDER",
+   "position": 0.4,
+   "role": "unknown"
+  },
+  {
+   "heading": "ORDER",
+   "position": 0.9,
+   "role": "decision"
+  },
+  {
+   "heading": "3. Definitions",
+   "position": 0.1,
+   "role": "definitions"
+  },
+  {
+   "heading": "ANNEXURE-II",
+   "position": 0.9,
+   "role": "attachments"
+  },
+  {
+   "heading": "अनुसूची",
+   "position": 0.9,
+   "role": "attachments"
+  },
+  {
+   "heading": "पृष्ठभूमि",
+   "position": 0.1,
+   "role": "background"
+  },
+  {
+   "heading": "Northern Region",
+   "position": 0.5,
+   "role": "unknown"
+  }
+ ],
+ "templates": {
+  "AP-01.APTEL": [
+   {
+    "shape": "IN THE APPELLATE TRIBUNAL FOR ELECTRICITY",
+    "role": "front_matter",
+    "share": 0.33,
+    "position": 0
+   },
+   {
+    "shape": "Present :",
+    "role": "front_matter",
+    "share": 0.83,
+    "position": 0
+   },
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.41,
+    "position": 0.01
+   },
+   {
+    "shape": "JUDGMENT",
+    "role": "front_matter",
+    "share": 0.34,
+    "position": 0.03
+   },
+   {
+    "shape": "Counsel for the Appellant(s)",
+    "role": "parties",
+    "share": 0.199,
+    "position": 0.03
+   },
+   {
+    "shape": "Counsel for the Respondent(s)",
+    "role": "parties",
+    "share": 0.137,
+    "position": 0.028
+   }
+  ],
+  "AP-02.APTEL": [
+   {
+    "shape": "IN THE APPELLATE TRIBUNAL FOR ELECTRICITY",
+    "role": "front_matter",
+    "share": 0.57,
+    "position": 0
+   },
+   {
+    "shape": "Present :",
+    "role": "front_matter",
+    "share": 0.94,
+    "position": 0
+   },
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.57,
+    "position": 0.01
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.42,
+    "position": 0.11
+   },
+   {
+    "shape": "Counsel for the Appellant(s)",
+    "role": "parties",
+    "share": 0.19,
+    "position": 0.054
+   },
+   {
+    "shape": "Counsel for the Respondent(s)",
+    "role": "parties",
+    "share": 0.19,
+    "position": 0.066
+   }
+  ],
+  "CEA-01.CEA": [
+   {
+    "shape": "EXTRAORDINARY",
+    "role": "front_matter",
+    "share": 0.41,
+    "position": 0
+   },
+   {
+    "shape": "PUBLISHED BY AUTHORITY",
+    "role": "front_matter",
+    "share": 0.41,
+    "position": 0
+   },
+   {
+    "shape": "CENTRAL ELECTRICITY AUTHORITY",
+    "role": "front_matter",
+    "share": 0.41,
+    "position": 0.06
+   },
+   {
+    "shape": "NOTIFICATION",
+    "role": "front_matter",
+    "share": 0.59,
+    "position": 0.39
+   }
+  ],
+  "CEA-02.CEA": [
+   {
+    "shape": "EXTRAORDINARY",
+    "role": "front_matter",
+    "share": 0.71,
+    "position": 0.01
+   },
+   {
+    "shape": "PUBLISHED BY AUTHORITY",
+    "role": "front_matter",
+    "share": 0.62,
+    "position": 0.01
+   },
+   {
+    "shape": "CENTRAL ELECTRICITY AUTHORITY",
+    "role": "front_matter",
+    "share": 0.76,
+    "position": 0.2
+   },
+   {
+    "shape": "NOTIFICATION",
+    "role": "front_matter",
+    "share": 0.86,
+    "position": 0.41
+   }
+  ],
+  "CEA-03.CEA": [
+   {
+    "shape": "GOVERNMENT OF INDIA",
+    "role": "front_matter",
+    "share": 0.52,
+    "position": 0
+   },
+   {
+    "shape": "CENTRAL ELECTRICITY AUTHORITY",
+    "role": "front_matter",
+    "share": 0.52,
+    "position": 0.01
+   },
+   {
+    "shape": "PUBLIC NOTICE",
+    "role": "front_matter",
+    "share": 0.55,
+    "position": 0.04
+   },
+   {
+    "shape": "NOTIFICATION",
+    "role": "front_matter",
+    "share": 0.39,
+    "position": 0.12
+   }
+  ],
+  "CEA-04.CEA": [],
+  "CEA-06.CEA": [
+   {
+    "shape": "List of Addresses:",
+    "role": "attachments",
+    "share": 0.33,
+    "position": 0
+   },
+   {
+    "shape": "# New Transmission Schemes:",
+    "role": "technical",
+    "share": 0.33,
+    "position": 0.21
+   },
+   {
+    "shape": "Note:",
+    "role": "unknown",
+    "share": 0.44,
+    "position": 0.24
+   }
+  ],
+  "CEA-08.CEA": [
+   {
+    "shape": "ALL INDIA INSTALLED CAPACITY (IN MW) OF POWER STATIONS",
+    "role": "technical",
+    "share": 0.64,
+    "position": 0
+   },
+   {
+    "shape": "INSTALLED CAPACITY (IN MW) OF POWER UTILITIES IN THE STATES/UTS LOCATED IN",
+    "role": "technical",
+    "share": 0.64,
+    "position": 0.21
+   },
+   {
+    "shape": "NORTHERN REGION",
+    "role": "unknown",
+    "share": 0.64,
+    "position": 0.22
+   },
+   {
+    "shape": "WESTERN REGION",
+    "role": "unknown",
+    "share": 0.64,
+    "position": 0.38
+   },
+   {
+    "shape": "SOUTHERN REGION",
+    "role": "unknown",
+    "share": 0.64,
+    "position": 0.5
+   },
+   {
+    "shape": "EASTERN REGION",
+    "role": "unknown",
+    "share": 0.64,
+    "position": 0.63
+   }
+  ],
+  "CEA-09.CEA": [],
+  "CEA-11.CEA": [
+   {
+    "shape": "FORMAT-#",
+    "role": "attachments",
+    "share": 0.47,
+    "position": 0.08
+   }
+  ],
+  "CERC-13.CERC": [
+   {
+    "shape": "CENTRAL ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0
+   },
+   {
+    "shape": "NEW DELHI",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "Coram:",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0.01
+   },
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.36,
+    "position": 0.01
+   },
+   {
+    "shape": "In the matter of",
+    "role": "front_matter",
+    "share": 0.36,
+    "position": 0.01
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 0.8,
+    "position": 0.02
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.84,
+    "position": 0.06
+   }
+  ],
+  "CERC-15.CERC": [
+   {
+    "shape": "CENTRAL ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "NEW DELHI",
+    "role": "front_matter",
+    "share": 0.91,
+    "position": 0.02
+   },
+   {
+    "shape": "Petition No.",
+    "role": "front_matter",
+    "share": 0.95323,
+    "position": 0.0232
+   },
+   {
+    "shape": "Subject :",
+    "role": "front_matter",
+    "share": 0.99777,
+    "position": 0.03688
+   },
+   {
+    "shape": "Petitioner :",
+    "role": "parties",
+    "share": 0.97,
+    "position": 0.18
+   },
+   {
+    "shape": "Respondents :",
+    "role": "parties",
+    "share": 0.58,
+    "position": 0.19
+   },
+   {
+    "shape": "Coram :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.28
+   },
+   {
+    "shape": "Date of Hearing :",
+    "role": "front_matter",
+    "share": 0.85,
+    "position": 0.28
+   },
+   {
+    "shape": "Parties Present :",
+    "role": "parties",
+    "share": 0.99777,
+    "position": 0.35788
+   },
+   {
+    "shape": "Record of Proceedings",
+    "role": "front_matter",
+    "share": 0.99,
+    "position": 0.46
+   }
+  ],
+  "CERC-17.CERC": [
+   {
+    "shape": "NEW DELHI",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "Coram:",
+    "role": "front_matter",
+    "share": 0.9,
+    "position": 0
+   },
+   {
+    "shape": "CENTRAL ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.8,
+    "position": 0
+   },
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.6,
+    "position": 0.01
+   },
+   {
+    "shape": "And in the matter of:",
+    "role": "front_matter",
+    "share": 0.3,
+    "position": 0.01
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 0.6,
+    "position": 0.01
+   },
+   {
+    "shape": "Date of order :",
+    "role": "front_matter",
+    "share": 0.3,
+    "position": 0.02
+   },
+   {
+    "shape": "In the matter of",
+    "role": "front_matter",
+    "share": 0.4,
+    "position": 0.04
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.9,
+    "position": 0.12
+   },
+   {
+    "shape": "Parties Present:",
+    "role": "parties",
+    "share": 0.4,
+    "position": 0.21
+   }
+  ],
+  "CERC-18.CERC": [
+   {
+    "shape": "CENTRAL ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.83,
+    "position": 0
+   },
+   {
+    "shape": "Coram:",
+    "role": "front_matter",
+    "share": 0.84,
+    "position": 0
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 0.77,
+    "position": 0
+   },
+   {
+    "shape": "NEW DELHI",
+    "role": "front_matter",
+    "share": 0.95,
+    "position": 0
+   },
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.38,
+    "position": 0.01
+   },
+   {
+    "shape": "In the matter of",
+    "role": "front_matter",
+    "share": 0.46,
+    "position": 0.01
+   },
+   {
+    "shape": "Parties Present:",
+    "role": "parties",
+    "share": 0.32,
+    "position": 0.04
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.83,
+    "position": 0.07
+   }
+  ],
+  "CERC-19.CERC": [
+   {
+    "shape": "CENTRAL ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.98,
+    "position": 0
+   },
+   {
+    "shape": "NEW DELHI",
+    "role": "front_matter",
+    "share": 0.98,
+    "position": 0
+   },
+   {
+    "shape": "Coram:",
+    "role": "front_matter",
+    "share": 0.99,
+    "position": 0
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 0.87,
+    "position": 0
+   },
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.72,
+    "position": 0
+   },
+   {
+    "shape": "And in the matter of:",
+    "role": "front_matter",
+    "share": 0.58,
+    "position": 0.01
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.99,
+    "position": 0.03
+   },
+   {
+    "shape": "#. The brief facts of the case are as follows:",
+    "role": "background",
+    "share": 0.43,
+    "position": 0.07
+   }
+  ],
+  "CERC-20.CERC": [
+   {
+    "shape": "CENTRAL ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.92,
+    "position": 0
+   },
+   {
+    "shape": "NEW DELHI",
+    "role": "front_matter",
+    "share": 0.92,
+    "position": 0
+   },
+   {
+    "shape": "Coram:",
+    "role": "front_matter",
+    "share": 0.86,
+    "position": 0
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 0.76,
+    "position": 0
+   },
+   {
+    "shape": "In the matter of",
+    "role": "front_matter",
+    "share": 0.87,
+    "position": 0.01
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.07
+   },
+   {
+    "shape": "Parties present:",
+    "role": "parties",
+    "share": 0.59,
+    "position": 0.11
+   },
+   {
+    "shape": "Note:",
+    "role": "unknown",
+    "share": 0.36,
+    "position": 0.55
+   }
+  ],
+  "CERC-21.CERC": [
+   {
+    "shape": "CENTRAL ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.97,
+    "position": 0
+   },
+   {
+    "shape": "NEW DELHI",
+    "role": "front_matter",
+    "share": 0.97,
+    "position": 0
+   },
+   {
+    "shape": "Coram:",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 0.85,
+    "position": 0.01
+   },
+   {
+    "shape": "In the matter of",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.1
+   },
+   {
+    "shape": "Parties present:",
+    "role": "parties",
+    "share": 0.59,
+    "position": 0.13
+   },
+   {
+    "shape": "Note:",
+    "role": "unknown",
+    "share": 0.41,
+    "position": 0.26
+   }
+  ],
+  "CERC-29.CERC": [
+   {
+    "shape": "CENTRAL ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.88,
+    "position": 0
+   },
+   {
+    "shape": "NEW DELHI",
+    "role": "front_matter",
+    "share": 0.94,
+    "position": 0.01
+   },
+   {
+    "shape": "Coram:",
+    "role": "front_matter",
+    "share": 0.94,
+    "position": 0.02
+   },
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.81,
+    "position": 0.05
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 0.81,
+    "position": 0.06
+   },
+   {
+    "shape": "CORRIGENDUM ORDER",
+    "role": "front_matter",
+    "share": 0.81,
+    "position": 0.48
+   }
+  ],
+  "CT-02.CTUIL": [],
+  "CT-05.CTUIL": [],
+  "CT-07.CTUIL": [
+   {
+    "shape": "Distribution List:",
+    "role": "attachments",
+    "share": 0.53,
+    "position": 0
+   },
+   {
+    "shape": "Connectivity/GNA Applicants:",
+    "role": "unknown",
+    "share": 0.3,
+    "position": 0.08
+   },
+   {
+    "shape": "Subject",
+    "role": "front_matter",
+    "share": 0.807,
+    "position": 0.068
+   }
+  ],
+  "DGTR-01.DGTR": [
+   {
+    "shape": "INITIATION NOTIFICATION",
+    "role": "front_matter",
+    "share": 0.73,
+    "position": 0.02
+   }
+  ],
+  "DGTR-03.DGTR": [
+   {
+    "shape": "FINAL FINDINGS",
+    "role": "front_matter",
+    "share": 0.44,
+    "position": 0
+   },
+   {
+    "shape": "NOTIFICATION",
+    "role": "front_matter",
+    "share": 0.38,
+    "position": 0
+   },
+   {
+    "shape": "A. BACKGROUND OF THE CASE",
+    "role": "background",
+    "share": 0.5,
+    "position": 0.01
+   },
+   {
+    "shape": "B. PROCEDURE",
+    "role": "background",
+    "share": 0.56,
+    "position": 0.02
+   },
+   {
+    "shape": "C. PRODUCT UNDER CONSIDERATION AND LIKE ARTICLE",
+    "role": "unknown",
+    "share": 0.44,
+    "position": 0.09
+   },
+   {
+    "shape": "DUTY TABLE",
+    "role": "financial",
+    "share": 0.31,
+    "position": 0.98
+   }
+  ],
+  "DGTR-04.DGTR": [],
+  "MN-01.MNRE": [],
+  "MN-02.MNRE": [
+   {
+    "shape": "OFFICE MEMORANDUM",
+    "role": "front_matter",
+    "share": 0.71,
+    "position": 0.06
+   }
+  ],
+  "MN-07.MNRE": [
+   {
+    "shape": "Subject",
+    "role": "front_matter",
+    "share": 0.178,
+    "position": 0.049
+   }
+  ],
+  "SERC-01.DERC": [
+   {
+    "shape": "DELHI ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.33,
+    "position": 0.02
+   }
+  ],
+  "SERC-01.HERC": [
+   {
+    "shape": "HARYANA ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.63,
+    "position": 0
+   }
+  ],
+  "SERC-01.HPERC": [
+   {
+    "shape": "HIMACHAL PRADESH ELECTRICITY REGULATORY COMMISSION, SHIMLA",
+    "role": "front_matter",
+    "share": 0.4,
+    "position": 0
+   },
+   {
+    "shape": "NOTIFICATION",
+    "role": "front_matter",
+    "share": 0.45,
+    "position": 0.04
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.35,
+    "position": 0.05
+   },
+   {
+    "shape": "REGULATIONS",
+    "role": "front_matter",
+    "share": 0.3,
+    "position": 0.25
+   }
+  ],
+  "SERC-01.MSERC": [
+   {
+    "shape": "MEGHALAYA STATE ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.54,
+    "position": 0
+   },
+   {
+    "shape": "NOTIFICATION",
+    "role": "front_matter",
+    "share": 0.69,
+    "position": 0.02
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.38,
+    "position": 0.06
+   }
+  ],
+  "SERC-01.UERC": [
+   {
+    "shape": "UTTARAKHAND ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.37,
+    "position": 0.01
+   },
+   {
+    "shape": "NOTIFICATION",
+    "role": "front_matter",
+    "share": 0.37,
+    "position": 0.01
+   },
+   {
+    "shape": "Date of Order",
+    "role": "front_matter",
+    "share": 0.117,
+    "position": 0.108
+   }
+  ],
+  "SERC-01.UPERC": [],
+  "SERC-02.BERC": [
+   {
+    "shape": "BIHAR ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.35,
+    "position": 0.03
+   }
+  ],
+  "SERC-02.DERC": [
+   {
+    "shape": "DELHI ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.33,
+    "position": 0
+   }
+  ],
+  "SERC-02.JERC": [
+   {
+    "shape": "JOINT ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.92,
+    "position": 0
+   },
+   {
+    "shape": "PUBLIC NOTICE",
+    "role": "front_matter",
+    "share": 0.48,
+    "position": 0.02
+   },
+   {
+    "shape": "NOTIFICATION",
+    "role": "front_matter",
+    "share": 0.52,
+    "position": 0.09
+   },
+   {
+    "shape": "JOINT ELECTRICITY REGULATORY COMMISSION (SPECIFIC CONDITIONS",
+    "role": "front_matter",
+    "share": 0.32,
+    "position": 0.1
+   },
+   {
+    "shape": "#. Short title, Extent and Commencement. –",
+    "role": "provisions",
+    "share": 0.32,
+    "position": 0.14
+   },
+   {
+    "shape": "#. Definitions:",
+    "role": "definitions",
+    "share": 0.36,
+    "position": 0.2
+   },
+   {
+    "shape": "#. Applicability:",
+    "role": "provisions",
+    "share": 0.36,
+    "position": 0.37
+   },
+   {
+    "shape": "#. Terms / Tenure of the Licence:",
+    "role": "provisions",
+    "share": 0.36,
+    "position": 0.45
+   },
+   {
+    "shape": "#. Directions:",
+    "role": "decision",
+    "share": 0.36,
+    "position": 0.49
+   },
+   {
+    "shape": "SPECIFIC CONDITIONS",
+    "role": "provisions",
+    "share": 0.32,
+    "position": 0.5
+   },
+   {
+    "shape": "#. Inspection of Specific Conditions and Licence:",
+    "role": "unknown",
+    "share": 0.36,
+    "position": 0.51
+   },
+   {
+    "shape": "#. Un-interrupted power supply:",
+    "role": "unknown",
+    "share": 0.32,
+    "position": 0.53
+   },
+   {
+    "shape": "#. Penalty:",
+    "role": "provisions",
+    "share": 0.36,
+    "position": 0.54
+   },
+   {
+    "shape": "# Terms as to Suspension and Revocation:",
+    "role": "provisions",
+    "share": 0.36,
+    "position": 0.56
+   },
+   {
+    "shape": "# Miscellaneous:",
+    "role": "provisions",
+    "share": 0.36,
+    "position": 0.65
+   },
+   {
+    "shape": "# Dispute Resolution and Decision on Interpretation of these Regulations:",
+    "role": "provisions",
+    "share": 0.36,
+    "position": 0.7
+   },
+   {
+    "shape": "# Compliance with the Distribution Code:",
+    "role": "provisions",
+    "share": 0.32,
+    "position": 0.73
+   },
+   {
+    "shape": "# Energy Accounting and Audit:",
+    "role": "unknown",
+    "share": 0.36,
+    "position": 0.74
+   },
+   {
+    "shape": "# Customer Charter:",
+    "role": "unknown",
+    "share": 0.32,
+    "position": 0.78
+   },
+   {
+    "shape": "# Consumer Complaint Handling Procedure:",
+    "role": "unknown",
+    "share": 0.32,
+    "position": 0.82
+   },
+   {
+    "shape": "# Consumer’s Rights and Right to Information:",
+    "role": "unknown",
+    "share": 0.32,
+    "position": 0.85
+   },
+   {
+    "shape": "# Compliance with the Laws, Rules and Regulations:",
+    "role": "provisions",
+    "share": 0.36,
+    "position": 0.9
+   },
+   {
+    "shape": "# Power to amend:",
+    "role": "provisions",
+    "share": 0.36,
+    "position": 0.97
+   },
+   {
+    "shape": "# Power to remove difficulties:",
+    "role": "provisions",
+    "share": 0.36,
+    "position": 0.98
+   }
+  ],
+  "SERC-02.KSERC": [
+   {
+    "shape": "KERALA STATE ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.93,
+    "position": 0
+   },
+   {
+    "shape": "NOTICE",
+    "role": "front_matter",
+    "share": 0.71,
+    "position": 0
+   },
+   {
+    "shape": "THIRUVANANTHAPURAM",
+    "role": "front_matter",
+    "share": 0.71,
+    "position": 0.01
+   },
+   {
+    "shape": "(DRAFT)",
+    "role": "front_matter",
+    "share": 0.43,
+    "position": 0.19
+   }
+  ],
+  "SERC-02.MSERC": [
+   {
+    "shape": "MEGHALAYA STATE ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.83,
+    "position": 0
+   },
+   {
+    "shape": "PRE-PUBLICATION NOTIFICATION",
+    "role": "front_matter",
+    "share": 0.3,
+    "position": 0.03
+   },
+   {
+    "shape": "PUBLIC NOTICE",
+    "role": "front_matter",
+    "share": 0.3,
+    "position": 0.08
+   }
+  ],
+  "SERC-02.OERC": [
+   {
+    "shape": "ODISHA ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "PUBLIC NOTICE",
+    "role": "front_matter",
+    "share": 0.89,
+    "position": 0.01
+   },
+   {
+    "shape": "NOTIFICATION",
+    "role": "front_matter",
+    "share": 0.83,
+    "position": 0.03
+   },
+   {
+    "shape": "#. Definitions and Interpretation",
+    "role": "definitions",
+    "share": 0.33,
+    "position": 0.08
+   },
+   {
+    "shape": "#. Power to Relax",
+    "role": "provisions",
+    "share": 0.33,
+    "position": 0.97
+   },
+   {
+    "shape": "#. Power to Amend",
+    "role": "provisions",
+    "share": 0.33,
+    "position": 0.98
+   },
+   {
+    "shape": "#. Interpretation",
+    "role": "provisions",
+    "share": 0.44,
+    "position": 0.98
+   }
+  ],
+  "SERC-02.TGERC": [
+   {
+    "shape": "TELANGANA STATE ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.48,
+    "position": 0
+   },
+   {
+    "shape": "TELANGANA ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.33,
+    "position": 0
+   }
+  ],
+  "SERC-03.BERC": [
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.58,
+    "position": 0.04
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.32,
+    "position": 0.19
+   }
+  ],
+  "SERC-03.CSERC": [
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.72,
+    "position": 0.02
+   },
+   {
+    "shape": "Present :",
+    "role": "front_matter",
+    "share": 0.68,
+    "position": 0.02
+   }
+  ],
+  "SERC-03.DERC": [
+   {
+    "shape": "DELHI ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.52,
+    "position": 0
+   },
+   {
+    "shape": "In the matter of :",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0.13
+   },
+   {
+    "shape": "Coram:",
+    "role": "front_matter",
+    "share": 0.8,
+    "position": 0.44
+   },
+   {
+    "shape": "Appearance:",
+    "role": "parties",
+    "share": 0.8,
+    "position": 0.5
+   },
+   {
+    "shape": "Record of Proceedings",
+    "role": "front_matter",
+    "share": 0.64,
+    "position": 0.71
+   }
+  ],
+  "SERC-03.HERC": [
+   {
+    "shape": "BEFORE THE HARYANA ELECTRICITY REGULATORY COMMISSION AT PANCHKULA",
+    "role": "front_matter",
+    "share": 0.62,
+    "position": 0
+   },
+   {
+    "shape": "BEFORE THE HARYANA ELECTRICITY REGULATORY COMMISSION AT",
+    "role": "front_matter",
+    "share": 0.35,
+    "position": 0
+   },
+   {
+    "shape": "PANCHKULA",
+    "role": "front_matter",
+    "share": 0.35,
+    "position": 0.02
+   },
+   {
+    "shape": "Date of Hearing :",
+    "role": "front_matter",
+    "share": 0.88,
+    "position": 0.05
+   },
+   {
+    "shape": "Date of Interim Order :",
+    "role": "front_matter",
+    "share": 0.38,
+    "position": 0.06
+   },
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.31,
+    "position": 0.06
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 0.5,
+    "position": 0.06
+   },
+   {
+    "shape": "In the Matter of",
+    "role": "front_matter",
+    "share": 0.42,
+    "position": 0.08
+   },
+   {
+    "shape": "In the matter of",
+    "role": "front_matter",
+    "share": 0.38,
+    "position": 0.09
+   },
+   {
+    "shape": "Petitioner",
+    "role": "parties",
+    "share": 0.35,
+    "position": 0.29
+   },
+   {
+    "shape": "Respondent",
+    "role": "parties",
+    "share": 0.38,
+    "position": 0.39
+   },
+   {
+    "shape": "INTERIM ORDER",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0.56
+   }
+  ],
+  "SERC-03.JSERC": [
+   {
+    "shape": "CORAM :",
+    "role": "front_matter",
+    "share": 0.84,
+    "position": 0.19
+   }
+  ],
+  "SERC-03.KSERC": [
+   {
+    "shape": "KERALA STATE ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "THIRUVANANTHAPURAM",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "Present :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "In the matter of :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "Petitioner :",
+    "role": "parties",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "Respondent :",
+    "role": "parties",
+    "share": 0.43,
+    "position": 0.01
+   },
+   {
+    "shape": "Respondents :",
+    "role": "parties",
+    "share": 0.36,
+    "position": 0.02
+   },
+   {
+    "shape": "Date of hearing :",
+    "role": "front_matter",
+    "share": 0.36,
+    "position": 0.02
+   },
+   {
+    "shape": "Order dated <date>",
+    "role": "front_matter",
+    "share": 0.71,
+    "position": 0.04
+   },
+   {
+    "shape": "Order of the Commission",
+    "role": "decision",
+    "share": 0.86,
+    "position": 0.97
+   }
+  ],
+  "SERC-03.MPERC": [
+   {
+    "shape": "MADHYA PRADESH ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.83,
+    "position": 0
+   },
+   {
+    "shape": "PRESENT:",
+    "role": "front_matter",
+    "share": 0.72,
+    "position": 0
+   },
+   {
+    "shape": "IN THE MATTER OF:",
+    "role": "front_matter",
+    "share": 0.72,
+    "position": 0
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.61,
+    "position": 0.01
+   },
+   {
+    "shape": "Petitioner’s Submission:",
+    "role": "submissions",
+    "share": 0.39,
+    "position": 0.1
+   },
+   {
+    "shape": "Commission’s Analysis:",
+    "role": "analysis",
+    "share": 0.5,
+    "position": 0.13
+   },
+   {
+    "shape": "Petitioner’s Submission",
+    "role": "submissions",
+    "share": 0.44,
+    "position": 0.57
+   }
+  ],
+  "SERC-03.TGERC": [
+   {
+    "shape": "TELANGANA STATE ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.72,
+    "position": 0
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.64,
+    "position": 0
+   },
+   {
+    "shape": "LIST OF TABLES",
+    "role": "attachments",
+    "share": 0.36,
+    "position": 0.04
+   },
+   {
+    "shape": "Present",
+    "role": "front_matter",
+    "share": 0.92,
+    "position": 0.05
+   },
+   {
+    "shape": "LIST OF ABBREVIATIONS",
+    "role": "definitions",
+    "share": 0.32,
+    "position": 0.09
+   },
+   {
+    "shape": "#.# BACKGROUND",
+    "role": "background",
+    "share": 0.4,
+    "position": 0.1
+   }
+  ],
+  "SERC-03.UERC": [
+   {
+    "shape": "UTTARAKHAND ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0.01
+   },
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.8,
+    "position": 0.04
+   },
+   {
+    "shape": "CORAM",
+    "role": "front_matter",
+    "share": 0.84,
+    "position": 0.35
+   },
+   {
+    "shape": "Date of Hearing :",
+    "role": "front_matter",
+    "share": 0.92,
+    "position": 0.42
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0.47
+   }
+  ],
+  "SERC-03.UPERC": [
+   {
+    "shape": "THE UTTAR PRADESH ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "QUORUM",
+    "role": "front_matter",
+    "share": 0.66,
+    "position": 0.02
+   },
+   {
+    "shape": "IN THE MATTER OF:",
+    "role": "front_matter",
+    "share": 0.59,
+    "position": 0.06
+   },
+   {
+    "shape": "IN THE MATTER OF",
+    "role": "front_matter",
+    "share": 0.9,
+    "position": 0.06
+   },
+   {
+    "shape": "Petitioner",
+    "role": "parties",
+    "share": 0.31,
+    "position": 0.21
+   },
+   {
+    "shape": "THE FOLLOWING WERE PRESENT",
+    "role": "parties",
+    "share": 0.69,
+    "position": 0.38
+   },
+   {
+    "shape": "ORDER",
+    "role": "unknown",
+    "share": 0.93,
+    "position": 0.43
+   },
+   {
+    "shape": "(DATE OF HEARING: <date>)",
+    "role": "front_matter",
+    "share": 0.59,
+    "position": 0.43
+   }
+  ],
+  "SERC-03.WBERC": [
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "WEST BENGAL ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.55,
+    "position": 0
+   },
+   {
+    "shape": "WEST BENGAL ELECTRICITY REGULATORY",
+    "role": "front_matter",
+    "share": 0.36,
+    "position": 0
+   },
+   {
+    "shape": "IN THE MATTER OF",
+    "role": "front_matter",
+    "share": 0.55,
+    "position": 0
+   },
+   {
+    "shape": "CASE NO :",
+    "role": "front_matter",
+    "share": 0.55,
+    "position": 0
+   },
+   {
+    "shape": "DATE :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "Facts in brief:",
+    "role": "background",
+    "share": 0.36,
+    "position": 0.02
+   },
+   {
+    "shape": "Order",
+    "role": "unknown",
+    "share": 0.45,
+    "position": 0.4
+   }
+  ],
+  "SERC-08.AERC": [
+   {
+    "shape": "ASSAM ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.94,
+    "position": 0
+   },
+   {
+    "shape": "ORDER SHEET",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.94,
+    "position": 0
+   },
+   {
+    "shape": "In the matter of",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "PRESENT :",
+    "role": "front_matter",
+    "share": 0.71,
+    "position": 0.01
+   },
+   {
+    "shape": "Date of Hearing :",
+    "role": "front_matter",
+    "share": 0.76,
+    "position": 0.05
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 0.88,
+    "position": 0.05
+   }
+  ],
+  "SERC-08.BERC": [
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.1
+   },
+   {
+    "shape": "Quoram:",
+    "role": "front_matter",
+    "share": 0.76,
+    "position": 0.23
+   },
+   {
+    "shape": "Appearance:",
+    "role": "parties",
+    "share": 0.96,
+    "position": 0.3
+   }
+  ],
+  "SERC-08.DERC": [
+   {
+    "shape": "DELHI ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.36,
+    "position": 0
+   },
+   {
+    "shape": "In the matter of :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.11
+   },
+   {
+    "shape": "Coram:",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.43
+   },
+   {
+    "shape": "Appearance:",
+    "role": "parties",
+    "share": 1,
+    "position": 0.5
+   },
+   {
+    "shape": "Record of Proceedings",
+    "role": "front_matter",
+    "share": 0.88,
+    "position": 0.74
+   }
+  ],
+  "SERC-08.GERC": [
+   {
+    "shape": "BEFORE THE GUJARAT ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "GANDHINAGAR",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "In the Matter of:",
+    "role": "front_matter",
+    "share": 0.79,
+    "position": 0.02
+   },
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.41,
+    "position": 0.04
+   },
+   {
+    "shape": "Petitioner :",
+    "role": "parties",
+    "share": 0.62,
+    "position": 0.16
+   },
+   {
+    "shape": "CORAM:",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.29
+   },
+   {
+    "shape": "DAILY ORDER",
+    "role": "front_matter",
+    "share": 0.9,
+    "position": 0.31
+   }
+  ],
+  "SERC-08.HERC": [
+   {
+    "shape": "BEFORE THE HARYANA ELECTRICITY REGULATORY COMMISSION AT",
+    "role": "front_matter",
+    "share": 0.79,
+    "position": 0
+   },
+   {
+    "shape": "PANCHKULA",
+    "role": "front_matter",
+    "share": 0.79,
+    "position": 0.02
+   },
+   {
+    "shape": "Date of Hearing :",
+    "role": "front_matter",
+    "share": 0.73,
+    "position": 0.05
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 0.73,
+    "position": 0.06
+   },
+   {
+    "shape": "IN THE MATTER OF:",
+    "role": "front_matter",
+    "share": 0.64,
+    "position": 0.07
+   },
+   {
+    "shape": "Petitioner",
+    "role": "parties",
+    "share": 0.58,
+    "position": 0.26
+   },
+   {
+    "shape": "Respondents",
+    "role": "parties",
+    "share": 0.3,
+    "position": 0.31
+   },
+   {
+    "shape": "Present",
+    "role": "front_matter",
+    "share": 0.52,
+    "position": 0.5
+   },
+   {
+    "shape": "INTERIM ORDER",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.57
+   },
+   {
+    "shape": "QUORUM",
+    "role": "front_matter",
+    "share": 0.55,
+    "position": 0.59
+   }
+  ],
+  "SERC-08.HPERC": [
+   {
+    "shape": "Present :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.14
+   },
+   {
+    "shape": "DAILY ORDER",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.45
+   }
+  ],
+  "SERC-08.JSERC": [
+   {
+    "shape": "CORAM :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.22
+   }
+  ],
+  "SERC-08.MERC": [
+   {
+    "shape": "MAHARASHTRA ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "CORAM :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.12
+   },
+   {
+    "shape": "Appearance:",
+    "role": "parties",
+    "share": 0.88,
+    "position": 0.43
+   },
+   {
+    "shape": "Daily Order",
+    "role": "front_matter",
+    "share": 0.753,
+    "position": 0.246
+   }
+  ],
+  "SERC-08.PSERC": [
+   {
+    "shape": "PUNJAB STATE ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "Date of Hearing :",
+    "role": "front_matter",
+    "share": 0.88,
+    "position": 0.08
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.1
+   },
+   {
+    "shape": "In the matter of :",
+    "role": "front_matter",
+    "share": 0.68,
+    "position": 0.31
+   },
+   {
+    "shape": "Petitioner :",
+    "role": "parties",
+    "share": 0.44,
+    "position": 0.57
+   },
+   {
+    "shape": "ORDER",
+    "role": "decision",
+    "share": 0.44,
+    "position": 0.74
+   }
+  ],
+  "SERC-08.RERC": [
+   {
+    "shape": "Coram:",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.33
+   },
+   {
+    "shape": "Date of hearing :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.51
+   },
+   {
+    "shape": "Present :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.53
+   },
+   {
+    "shape": "Record of proceedings",
+    "role": "front_matter",
+    "share": 0.84,
+    "position": 0.6
+   }
+  ],
+  "SERC-08.TNERC": [
+   {
+    "shape": "TAMIL NADU ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "PRESENT:-",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "DAILY ORDER",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.04
+   }
+  ],
+  "SERC-08.UERC": [
+   {
+    "shape": "UTTARAKHAND ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.88,
+    "position": 0.08
+   },
+   {
+    "shape": "Date of Hearing :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.57
+   },
+   {
+    "shape": "CORAM",
+    "role": "front_matter",
+    "share": 0.75,
+    "position": 0.59
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.6
+   },
+   {
+    "shape": "Order reserved.",
+    "role": "front_matter",
+    "share": 0.67,
+    "position": 0.89
+   }
+  ],
+  "SERC-09.APSERC": [
+   {
+    "shape": "ARUNACHAL PRADESH STATE ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.77,
+    "position": 0
+   },
+   {
+    "shape": "ITANAGAR",
+    "role": "front_matter",
+    "share": 0.85,
+    "position": 0
+   },
+   {
+    "shape": "IN THE MATTER OF:",
+    "role": "front_matter",
+    "share": 0.62,
+    "position": 0.01
+   },
+   {
+    "shape": "Coram:",
+    "role": "front_matter",
+    "share": 0.46,
+    "position": 0.03
+   },
+   {
+    "shape": "CORAM:",
+    "role": "front_matter",
+    "share": 0.46,
+    "position": 0.04
+   },
+   {
+    "shape": "PARTIES:",
+    "role": "parties",
+    "share": 0.31,
+    "position": 0.04
+   },
+   {
+    "shape": "APPEARANCE:",
+    "role": "parties",
+    "share": 0.46,
+    "position": 0.07
+   },
+   {
+    "shape": "Appearance:",
+    "role": "parties",
+    "share": 0.31,
+    "position": 0.08
+   },
+   {
+    "shape": "Date of Hearing :",
+    "role": "front_matter",
+    "share": 0.77,
+    "position": 0.08
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.92,
+    "position": 0.09
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 0.77,
+    "position": 0.09
+   },
+   {
+    "shape": "SUBMISSION OF THE PETITIONER:",
+    "role": "submissions",
+    "share": 0.31,
+    "position": 0.17
+   },
+   {
+    "shape": "DIRECTION:",
+    "role": "decision",
+    "share": 0.31,
+    "position": 0.85
+   },
+   {
+    "shape": "BY ORDER OF THE COMMISSION",
+    "role": "unknown",
+    "share": 0.46,
+    "position": 1
+   }
+  ],
+  "SERC-09.BERC": [
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0.02
+   },
+   {
+    "shape": "Quoram:",
+    "role": "front_matter",
+    "share": 0.72,
+    "position": 0.04
+   },
+   {
+    "shape": "Appearance:",
+    "role": "parties",
+    "share": 0.88,
+    "position": 0.06
+   },
+   {
+    "shape": "order",
+    "role": "front_matter",
+    "share": 0.36,
+    "position": 0.07
+   },
+   {
+    "shape": "Order",
+    "role": "front_matter",
+    "share": 0.64,
+    "position": 0.18
+   }
+  ],
+  "SERC-09.CSERC": [
+   {
+    "shape": "In the matter of",
+    "role": "front_matter",
+    "share": 0.44,
+    "position": 0.02
+   },
+   {
+    "shape": "PRESENT :",
+    "role": "front_matter",
+    "share": 0.72,
+    "position": 0.07
+   },
+   {
+    "shape": "Petitioner’s submission:",
+    "role": "submissions",
+    "share": 0.4,
+    "position": 0.17
+   },
+   {
+    "shape": "grounds for dismissal of the petition:",
+    "role": "submissions",
+    "share": 0.36,
+    "position": 0.38
+   },
+   {
+    "shape": "conditions:",
+    "role": "provisions",
+    "share": 0.36,
+    "position": 0.75
+   }
+  ],
+  "SERC-09.DERC": [
+   {
+    "shape": "DELHI ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.32,
+    "position": 0
+   },
+   {
+    "shape": "In the matter of :",
+    "role": "front_matter",
+    "share": 0.72,
+    "position": 0.01
+   },
+   {
+    "shape": "Coram:",
+    "role": "front_matter",
+    "share": 0.84,
+    "position": 0.05
+   },
+   {
+    "shape": "Appearance:",
+    "role": "parties",
+    "share": 0.96,
+    "position": 0.07
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.68,
+    "position": 0.07
+   },
+   {
+    "shape": "Petitioner’s Submissions",
+    "role": "submissions",
+    "share": 0.36,
+    "position": 0.08
+   }
+  ],
+  "SERC-09.GERC": [
+   {
+    "shape": "BEFORE THE GUJARAT ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0
+   },
+   {
+    "shape": "GANDHINAGAR",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "In the Matter of:",
+    "role": "front_matter",
+    "share": 0.92,
+    "position": 0
+   },
+   {
+    "shape": "CORAM:",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "Petitioner :",
+    "role": "parties",
+    "share": 0.76,
+    "position": 0.01
+   },
+   {
+    "shape": "following prayers:",
+    "role": "submissions",
+    "share": 0.4,
+    "position": 0.02
+   },
+   {
+    "shape": "GROUNDS",
+    "role": "submissions",
+    "share": 0.48,
+    "position": 0.14
+   }
+  ],
+  "SERC-09.HERC": [
+   {
+    "shape": "BEFORE THE HARYANA ELECTRICITY REGULATORY COMMISSION AT",
+    "role": "front_matter",
+    "share": 0.64,
+    "position": 0
+   },
+   {
+    "shape": "PANCHKULA",
+    "role": "front_matter",
+    "share": 0.64,
+    "position": 0
+   },
+   {
+    "shape": "Date of Hearing :",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "IN THE MATTER OF:",
+    "role": "front_matter",
+    "share": 0.56,
+    "position": 0
+   },
+   {
+    "shape": "BEFORE THE HARYANA ELECTRICITY REGULATORY COMMISSION AT PANCHKULA",
+    "role": "front_matter",
+    "share": 0.36,
+    "position": 0
+   },
+   {
+    "shape": "In the Matter of",
+    "role": "front_matter",
+    "share": 0.4,
+    "position": 0
+   },
+   {
+    "shape": "Petitioner",
+    "role": "parties",
+    "share": 0.76,
+    "position": 0.01
+   },
+   {
+    "shape": "VERSUS",
+    "role": "parties",
+    "share": 0.4,
+    "position": 0.01
+   },
+   {
+    "shape": "Respondent:",
+    "role": "parties",
+    "share": 0.36,
+    "position": 0.01
+   },
+   {
+    "shape": "Present",
+    "role": "front_matter",
+    "share": 0.56,
+    "position": 0.01
+   },
+   {
+    "shape": "Respondents",
+    "role": "parties",
+    "share": 0.48,
+    "position": 0.01
+   },
+   {
+    "shape": "QUORUM",
+    "role": "front_matter",
+    "share": 0.6,
+    "position": 0.02
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0.02
+   },
+   {
+    "shape": "#. Petition:",
+    "role": "unknown",
+    "share": 0.6,
+    "position": 0.02
+   },
+   {
+    "shape": "PRAYER",
+    "role": "submissions",
+    "share": 0.6,
+    "position": 0.3
+   },
+   {
+    "shape": "Commission’s Order:",
+    "role": "decision",
+    "share": 0.44,
+    "position": 0.95
+   }
+  ],
+  "SERC-09.HPERC": [
+   {
+    "shape": "BEFORE THE HIMACHAL PRADESH ELECTRICITY",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0
+   },
+   {
+    "shape": "REGULATORY COMMISSION SHIMLA",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0.01
+   },
+   {
+    "shape": "CORAM",
+    "role": "front_matter",
+    "share": 0.92,
+    "position": 0.03
+   },
+   {
+    "shape": "In the matter of:-",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.03
+   },
+   {
+    "shape": "Present:-",
+    "role": "front_matter",
+    "share": 0.83,
+    "position": 0.14
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.16
+   },
+   {
+    "shape": "Petition No",
+    "role": "front_matter",
+    "share": 0.4,
+    "position": 0.003
+   }
+  ],
+  "SERC-09.JERC": [
+   {
+    "shape": "JOINT ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0
+   },
+   {
+    "shape": "GURUGRAM",
+    "role": "unknown",
+    "share": 0.96,
+    "position": 0.04
+   },
+   {
+    "shape": "CORAM",
+    "role": "front_matter",
+    "share": 0.92,
+    "position": 0.05
+   },
+   {
+    "shape": "Date of Hearing :",
+    "role": "front_matter",
+    "share": 0.4,
+    "position": 0.08
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 0.56,
+    "position": 0.11
+   },
+   {
+    "shape": "Date of Order:<date>",
+    "role": "front_matter",
+    "share": 0.32,
+    "position": 0.12
+   },
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.84,
+    "position": 0.12
+   },
+   {
+    "shape": "And in the matter of:",
+    "role": "front_matter",
+    "share": 0.92,
+    "position": 0.3
+   },
+   {
+    "shape": "Present :",
+    "role": "front_matter",
+    "share": 0.64,
+    "position": 0.35
+   },
+   {
+    "shape": "INTERIM ORDER",
+    "role": "front_matter",
+    "share": 0.68,
+    "position": 0.48
+   }
+  ],
+  "SERC-09.JSERC": [
+   {
+    "shape": "IN THE JHARKHAND STATE ELECTRICITY REGULATORY",
+    "role": "front_matter",
+    "share": 0.44,
+    "position": 0
+   },
+   {
+    "shape": "COMMISSION AT RANCHI",
+    "role": "front_matter",
+    "share": 0.44,
+    "position": 0
+   },
+   {
+    "shape": "CORAM :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.92,
+    "position": 0.03
+   }
+  ],
+  "SERC-09.KSERC": [
+   {
+    "shape": "KERALA STATE ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "THIRUVANANTHAPURAM",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "Present :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "In the matter of :",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "Petitioner :",
+    "role": "parties",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "Date of hearing :",
+    "role": "front_matter",
+    "share": 0.39,
+    "position": 0.01
+   },
+   {
+    "shape": "Respondent :",
+    "role": "parties",
+    "share": 0.65,
+    "position": 0.02
+   },
+   {
+    "shape": "Order dated <date>",
+    "role": "front_matter",
+    "share": 0.57,
+    "position": 0.02
+   },
+   {
+    "shape": "Order of the Commission",
+    "role": "decision",
+    "share": 0.48,
+    "position": 0.9
+   },
+   {
+    "shape": "Orders of the Commission",
+    "role": "decision",
+    "share": 0.48,
+    "position": 0.97
+   }
+  ],
+  "SERC-09.MERC": [
+   {
+    "shape": "MAHARASHTRA ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "Appearance:",
+    "role": "parties",
+    "share": 0.32,
+    "position": 0.02
+   },
+   {
+    "shape": "Coram",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.05
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.08
+   }
+  ],
+  "SERC-09.MPERC": [
+   {
+    "shape": "MADHYA PRADESH ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.88,
+    "position": 0
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "Petitioner.",
+    "role": "parties",
+    "share": 0.32,
+    "position": 0.11
+   },
+   {
+    "shape": "Commission’s observations and findings:",
+    "role": "analysis",
+    "share": 0.64,
+    "position": 0.81
+   }
+  ],
+  "SERC-09.MSERC": [
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.46,
+    "position": 0
+   },
+   {
+    "shape": "Coram",
+    "role": "front_matter",
+    "share": 0.62,
+    "position": 0
+   },
+   {
+    "shape": "MEGHALAYA STATE ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.46,
+    "position": 0
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.62,
+    "position": 0.02
+   },
+   {
+    "shape": "Petitioner’s Submission",
+    "role": "submissions",
+    "share": 0.54,
+    "position": 0.17
+   }
+  ],
+  "SERC-09.PSERC": [
+   {
+    "shape": "PUNJAB STATE ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0.01
+   },
+   {
+    "shape": "In the matter of :",
+    "role": "front_matter",
+    "share": 0.88,
+    "position": 0.03
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.56,
+    "position": 0.07
+   },
+   {
+    "shape": "Date of Hearing",
+    "role": "front_matter",
+    "share": 0.221,
+    "position": 0.027
+   }
+  ],
+  "SERC-09.RERC": [
+   {
+    "shape": "Coram:",
+    "role": "front_matter",
+    "share": 0.88,
+    "position": 0.01
+   },
+   {
+    "shape": "Petitioner :",
+    "role": "parties",
+    "share": 0.56,
+    "position": 0.01
+   },
+   {
+    "shape": "Respondents :",
+    "role": "parties",
+    "share": 0.56,
+    "position": 0.01
+   },
+   {
+    "shape": "Date of hearing :",
+    "role": "front_matter",
+    "share": 0.64,
+    "position": 0.01
+   },
+   {
+    "shape": "Present :",
+    "role": "front_matter",
+    "share": 0.92,
+    "position": 0.01
+   },
+   {
+    "shape": "Order Date :",
+    "role": "front_matter",
+    "share": 0.52,
+    "position": 0.01
+   },
+   {
+    "shape": "Order",
+    "role": "front_matter",
+    "share": 0.64,
+    "position": 0.01
+   },
+   {
+    "shape": "submissions:",
+    "role": "submissions",
+    "share": 0.44,
+    "position": 0.02
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.32,
+    "position": 0.03
+   },
+   {
+    "shape": "Date of Order",
+    "role": "front_matter",
+    "share": 0.148,
+    "position": 0.009
+   }
+  ],
+  "SERC-09.TGERC": [
+   {
+    "shape": "TELANGANA ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "Present",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "Between:",
+    "role": "parties",
+    "share": 0.36,
+    "position": 0.01
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.04
+   },
+   {
+    "shape": "BETWEEN:",
+    "role": "parties",
+    "share": 0.4,
+    "position": 0.07
+   }
+  ],
+  "SERC-09.TNERC": [
+   {
+    "shape": "TAMIL NADU ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "Order of the Commission dated this the #th Day of February #",
+    "role": "front_matter",
+    "share": 0.46,
+    "position": 0
+   },
+   {
+    "shape": "PRESENT:",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.01
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.07
+   }
+  ],
+  "SERC-09.UERC": [
+   {
+    "shape": "UTTARAKHAND ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "In the matter of:",
+    "role": "front_matter",
+    "share": 0.68,
+    "position": 0
+   },
+   {
+    "shape": "Coram",
+    "role": "front_matter",
+    "share": 0.32,
+    "position": 0.01
+   },
+   {
+    "shape": "Date of Order :",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0.01
+   },
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 0.36,
+    "position": 0.01
+   },
+   {
+    "shape": "CORAM",
+    "role": "front_matter",
+    "share": 0.64,
+    "position": 0.01
+   },
+   {
+    "shape": "Date of Hearing :",
+    "role": "front_matter",
+    "share": 0.4,
+    "position": 0.02
+   },
+   {
+    "shape": "#. Background",
+    "role": "background",
+    "share": 0.64,
+    "position": 0.03
+   }
+  ],
+  "SERC-09.UPERC": [
+   {
+    "shape": "THE UTTAR PRADESH ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0
+   },
+   {
+    "shape": "QUORUM",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0.02
+   },
+   {
+    "shape": "IN THE MATTER OF",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0.04
+   },
+   {
+    "shape": "VERSUS",
+    "role": "parties",
+    "share": 0.75,
+    "position": 0.1
+   },
+   {
+    "shape": "FOLLOWING WERE PRESENT",
+    "role": "parties",
+    "share": 0.5,
+    "position": 0.11
+   },
+   {
+    "shape": "Petitioner",
+    "role": "parties",
+    "share": 0.32,
+    "position": 0.16
+   },
+   {
+    "shape": "ORDER",
+    "role": "unknown",
+    "share": 0.93,
+    "position": 0.28
+   },
+   {
+    "shape": "(DATE OF HEARING: <date>)",
+    "role": "front_matter",
+    "share": 0.86,
+    "position": 0.28
+   }
+  ],
+  "SERC-09.WBERC": [
+   {
+    "shape": "ORDER",
+    "role": "front_matter",
+    "share": 1,
+    "position": 0
+   },
+   {
+    "shape": "WEST BENGAL ELECTRICITY REGULATORY COMMISSION",
+    "role": "front_matter",
+    "share": 0.36,
+    "position": 0
+   },
+   {
+    "shape": "WEST BENGAL ELECTRICITY REGULATORY",
+    "role": "front_matter",
+    "share": 0.6,
+    "position": 0
+   },
+   {
+    "shape": "IN CASE NO. OA :",
+    "role": "front_matter",
+    "share": 0.32,
+    "position": 0
+   },
+   {
+    "shape": "IN THE MATTER OF",
+    "role": "front_matter",
+    "share": 0.36,
+    "position": 0.01
+   },
+   {
+    "shape": "DATE :",
+    "role": "front_matter",
+    "share": 0.96,
+    "position": 0.03
+   },
+   {
+    "shape": "CASE IN BRIEF",
+    "role": "background",
+    "share": 0.32,
+    "position": 0.04
+   },
+   {
+    "shape": "Facts in brief:",
+    "role": "background",
+    "share": 0.6,
+    "position": 0.05
+   },
+   {
+    "shape": "Observations of the Commission:",
+    "role": "analysis",
+    "share": 0.72,
+    "position": 0.5
+   },
+   {
+    "shape": "Order:",
+    "role": "decision",
+    "share": 0.76,
+    "position": 0.84
+   },
+   {
+    "shape": "CASE NO",
+    "role": "front_matter",
+    "share": 0.163,
+    "position": 0.029
+   }
+  ]
+ }
+}

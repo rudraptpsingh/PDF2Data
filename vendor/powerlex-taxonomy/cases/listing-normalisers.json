@@ -1,0 +1,297 @@
+[
+ [
+  "date_day_first",
+  "13.11.2026",
+  null,
+  "2026-11-13"
+ ],
+ [
+  "date_day_first",
+  "Date: 05-09-98",
+  null,
+  "1998-09-05"
+ ],
+ [
+  "date_day_first",
+  "13th November, 2026",
+  null,
+  "2026-11-13"
+ ],
+ [
+  "date_day_first",
+  "November 13, 2026 and 01.01.2027",
+  null,
+  "2026-11-13"
+ ],
+ [
+  "date_day_first",
+  "31.02.2026",
+  null,
+  null
+ ],
+ [
+  "date_day_first",
+  "2026-11-19",
+  null,
+  "2026-11-19"
+ ],
+ [
+  "date_day_first",
+  "",
+  null,
+  null
+ ],
+ [
+  "docket",
+  "545/TD/2026",
+  "CERC",
+  [
+   "CERC:545/TD/2026"
+  ]
+ ],
+ [
+  "docket",
+  "18/RP/2015 in 197/GT/2013, 130/GT/2016",
+  "CERC",
+  [
+   "CERC:18/RP/2015",
+   "CERC:197/GT/2013",
+   "CERC:130/GT/2016"
+  ]
+ ],
+ [
+  "docket",
+  "974/MP/2025 alongwith 8/IA/2026 and Dairy No. 815/2026",
+  "CERC",
+  [
+   "CERC:974/MP/2025",
+   "CERC:8/IA/2026"
+  ]
+ ],
+ [
+  "docket",
+  "Petition No. 2737 of 2026 and IA No. 5 of 2026",
+  "GERC",
+  [
+   "GERC:2737/PETITION/2026",
+   "GERC:5/IA/2026"
+  ]
+ ],
+ [
+  "docket",
+  "Case No. 45 of 2026",
+  "MERC",
+  [
+   "MERC:45/CASE/2026"
+  ]
+ ],
+ [
+  "docket",
+  "OA-440/22-23",
+  "WBERC",
+  [
+   "WBERC:440/OA/2022-23"
+  ]
+ ],
+ [
+  "docket",
+  "O.P. No. 12 of 2025",
+  "TNERC",
+  [
+   "TNERC:12/OP/2025"
+  ]
+ ],
+ [
+  "docket",
+  "PRO-31 of 2026",
+  "HERC",
+  [
+   "HERC:31/PRO/2026"
+  ]
+ ],
+ [
+  "docket",
+  "no docket here",
+  "CERC",
+  []
+ ],
+ [
+  "party",
+  "M/s. NTPC Ltd. & Ors.; Power Grid Corporation of India Limited vs CTUIL",
+  null,
+  [
+   "NTPC Ltd",
+   "Power Grid Corporation of India Limited",
+   "CTUIL"
+  ]
+ ],
+ [
+  "party",
+  " Neyveli Lignite Corporation Limited ",
+  null,
+  [
+   "Neyveli Lignite Corporation Limited"
+  ]
+ ],
+ [
+  "party",
+  "Larsen & Toubro Limited and others",
+  null,
+  [
+   "Larsen & Toubro Limited"
+  ]
+ ],
+ [
+  "text",
+  "  Petition for   tariff ",
+  null,
+  "Petition for tariff"
+ ],
+ [
+  "date_day_first",
+  "Order dated १३.११.२०२६",
+  null,
+  null
+ ],
+ [
+  "docket",
+  "५४५/TD/२०२६",
+  "CERC",
+  []
+ ],
+ [
+  "petition_no",
+  "2435/2025",
+  "GERC",
+  [
+   "GERC:2435/PETITION/2025"
+  ]
+ ],
+ [
+  "petition_no",
+  "2578/2025 & allied IAs",
+  "GERC",
+  [
+   "GERC:2578/PETITION/2025"
+  ]
+ ],
+ [
+  "petition_no",
+  "967 of 2025,968 of 2025 and 1016 of 2025",
+  "UPERC",
+  [
+   "UPERC:967/PETITION/2025",
+   "UPERC:968/PETITION/2025",
+   "UPERC:1016/PETITION/2025"
+  ]
+ ],
+ [
+  "petition_no",
+  "Petition No. 2737 of 2026",
+  "GERC",
+  [
+   "GERC:2737/PETITION/2026"
+  ]
+ ],
+ [
+  "petition_no",
+  "2192/203",
+  "GERC",
+  []
+ ],
+ [
+  "petition_no",
+  "dated 19/11/2026",
+  "UPERC",
+  []
+ ],
+ [
+  "petitioner_side",
+  "M/s. Beta Wind Farm Private Limited VERSUS Andhra Pradesh Electricity Regulatory Commission & Ors",
+  null,
+  [
+   "Beta Wind Farm Private Limited"
+  ]
+ ],
+ [
+  "respondent_side",
+  "M/s. Beta Wind Farm Private Limited\nVERSUS\nAndhra Pradesh Electricity Regulatory Commission & Ors",
+  null,
+  [
+   "Andhra Pradesh Electricity Regulatory Commission"
+  ]
+ ],
+ [
+  "respondent_side",
+  "Jaypee Infratech Limited vs PVVNL; UPPCL",
+  null,
+  [
+   "PVVNL",
+   "UPPCL"
+  ]
+ ],
+ [
+  "petitioner_side",
+  "Suo Motu",
+  null,
+  [
+   "Suo Motu"
+  ]
+ ],
+ [
+  "respondent_side",
+  "Suo Motu",
+  null,
+  []
+ ],
+ [
+  "docket",
+  "APL No. 300 OF 2015 & IA No. 5 of 2016 in DFR No. 243 of 2025",
+  "APTEL",
+  [
+   "APTEL:300/APPEAL/2015",
+   "APTEL:5/IA/2016",
+   "APTEL:243/DFR/2025"
+  ]
+ ],
+ [
+  "petition_no",
+  "FN123/2026",
+  "HPERC",
+  [
+   "HPERC:123/FN/2026"
+  ]
+ ],
+ [
+  "petition_no",
+  "208-26",
+  "HPERC",
+  [
+   "HPERC:208/PETITION/2026"
+  ]
+ ],
+ [
+  "petition_no",
+  "CMA45/2024",
+  "HPERC",
+  [
+   "HPERC:45/CMA/2024"
+  ]
+ ],
+ [
+  "petition_no",
+  "45/98",
+  "HPERC",
+  [
+   "HPERC:45/PETITION/1998"
+  ]
+ ],
+ [
+  "petition_no",
+  "Case No. 123/24",
+  "HPERC",
+  [
+   "HPERC:123/PETITION/2024"
+  ]
+ ]
+]

@@ -1,0 +1,7 @@
+{
+ "about": "The one taxonomy release every PowerLex repo pins. Each consumer vendors it (tools/vendor.py) and its contract test fails when its vendored PIN.json differs from this file on main. Bump it only when re-pinning every consumer in one batch.",
+ "version": "0.2.86",
+ "sha256": "e9a5bd64c0c36766378254aea8b88b98fa0fccb8bde90a39c44bd555e7168889",
+ "tag": "v0.2.86",
+ "consumers": ["powerlex-map", "powerlex-core", "powerlex-web", "Powerlex-Query", "powerlex-frontend", "powerlex-desktop", "PDF2Data", "powerlex-crawler", "powerlex-library", "Powerlex"]
+}

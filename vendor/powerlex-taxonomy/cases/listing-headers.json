@@ -1,0 +1,54 @@
+[
+ [
+  "Petition No.",
+  "case_no_year"
+ ],
+ [
+  "Date of Order",
+  "order_date"
+ ],
+ [
+  "Date of Hearing",
+  "hearing_date"
+ ],
+ [
+  "Date of posting Order on website",
+  null
+ ],
+ [
+  "Subject",
+  "subject_matter"
+ ],
+ [
+  "Sl.No.",
+  null
+ ],
+ [
+  "Name of the Petitioner",
+  "petitioners_appellants"
+ ],
+ [
+  "Respondent(s)",
+  "respondents"
+ ],
+ [
+  "Date",
+  "issue_date"
+ ],
+ [
+  "Gazette Notification No.",
+  "notification_no"
+ ],
+ [
+  "Notification/ Gazette Date",
+  "issue_date"
+ ],
+ [
+  "CERC Regulations on",
+  "subject_matter"
+ ],
+ [
+  "Draft Regulations on",
+  "subject_matter"
+ ]
+]

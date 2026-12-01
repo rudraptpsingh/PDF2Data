@@ -1,0 +1,11 @@
+[
+  ["https://www.pfcclindia.com/download/notice-financial-bid-opening.pdf", "PFCCL", "SECI"],
+  ["https://pfcclindia.com/downloads/files/n59f30cbc3328b.pdf", "PFCCL", "SECI"],
+  ["https://WWW.PFCCLINDIA.COM:443/download/tender.pdf", "PFCCL", "SECI"],
+  ["https://www.seci.co.in/tenders", "SECI", "SECI"],
+  ["https://www.pfcclindia.com.attacker.invalid/download/tender.pdf", null, null],
+  ["https://www.pfcclindia.com@other.invalid/download/tender.pdf", null, null],
+  ["https://user@www.pfcclindia.com/download/tender.pdf", null, "SECI"],
+  ["https://www.pfcclindia.com:8123/download/tender.pdf", null, "SECI"],
+  ["https://cercind.gov.in/2026/orders/243-TT-2026.pdf", null, "CERC"]
+]
