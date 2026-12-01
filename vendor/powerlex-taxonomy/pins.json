@@ -1,8 +1,8 @@
 {
  "about": "The taxonomy release each PowerLex repo pins. version/sha256/tag: the latest release. pins: each consumer's pin; a release moves only the consumers whose read keys changed (tools/release.py), the others keep theirs until a release changes what they read. Each consumer's contract test fails when its vendored PIN.json differs from its entry here (or from the latest release when it has none).",
- "version": "0.2.93",
- "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333",
- "tag": "v0.2.93",
+ "version": "0.2.94",
+ "sha256": "9036a8c5d2d09e4df5e25e76a261688c80026212087c9dc2da83caf85efd7216",
+ "tag": "v0.2.94",
  "consumers": [
   "powerlex-map",
   "powerlex-core",
@@ -17,44 +17,44 @@
  ],
  "pins": {
   "powerlex-map": {
-   "version": "0.2.93",
-   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+   "version": "0.2.94",
+   "sha256": "9036a8c5d2d09e4df5e25e76a261688c80026212087c9dc2da83caf85efd7216"
   },
   "powerlex-core": {
-   "version": "0.2.93",
-   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+   "version": "0.2.94",
+   "sha256": "9036a8c5d2d09e4df5e25e76a261688c80026212087c9dc2da83caf85efd7216"
   },
   "powerlex-web": {
-   "version": "0.2.93",
-   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+   "version": "0.2.94",
+   "sha256": "9036a8c5d2d09e4df5e25e76a261688c80026212087c9dc2da83caf85efd7216"
   },
   "Powerlex-Query": {
-   "version": "0.2.93",
-   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+   "version": "0.2.94",
+   "sha256": "9036a8c5d2d09e4df5e25e76a261688c80026212087c9dc2da83caf85efd7216"
   },
   "powerlex-frontend": {
-   "version": "0.2.93",
-   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+   "version": "0.2.94",
+   "sha256": "9036a8c5d2d09e4df5e25e76a261688c80026212087c9dc2da83caf85efd7216"
   },
   "powerlex-desktop": {
-   "version": "0.2.93",
-   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+   "version": "0.2.94",
+   "sha256": "9036a8c5d2d09e4df5e25e76a261688c80026212087c9dc2da83caf85efd7216"
   },
   "PDF2Data": {
-   "version": "0.2.93",
-   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+   "version": "0.2.94",
+   "sha256": "9036a8c5d2d09e4df5e25e76a261688c80026212087c9dc2da83caf85efd7216"
   },
   "powerlex-crawler": {
    "version": "0.2.92",
    "sha256": "32b8e6d400121d9b6951312b51c731abd9ed7c95a004b15a0d31b1e9bf0d14bc"
   },
   "powerlex-library": {
-   "version": "0.2.93",
-   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+   "version": "0.2.94",
+   "sha256": "9036a8c5d2d09e4df5e25e76a261688c80026212087c9dc2da83caf85efd7216"
   },
   "Powerlex": {
-   "version": "0.2.93",
-   "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+   "version": "0.2.94",
+   "sha256": "9036a8c5d2d09e4df5e25e76a261688c80026212087c9dc2da83caf85efd7216"
   }
  }
 }

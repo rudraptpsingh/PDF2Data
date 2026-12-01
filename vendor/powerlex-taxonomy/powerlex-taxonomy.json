@@ -51157,7 +51157,11 @@
      "IA"
     ],
     "note": "An interlocutory application is filed in a case: it is read as the case's application, never as a case of its own. A caption that names only an IA \"in\" a case gives that case as the case number."
-   }
+   },
+   "not_a_case_files": [
+    "(?<![A-Za-z0-9])L\\s*[-–]\\s*\\d{1,2}\\s*/[ \\t]*\\S+(?:[ \\t]*/[ \\t]*\\S+)*"
+   ],
+   "not_a_case_files_note": "Regulation and administrative file numbers (CERC \"No. L-1/ (3)/2009-CERC\", \"L-1/260/2021/CERC\", \"L-7/139(159)/2008\"): never a case number; a docket inside one is not read. Map reads them as file_no."
   }
  },
  "litigation_headers": {
@@ -52978,17 +52982,17 @@
   "pleading_deadlines": {
    "description": "A hearing record's filing directions with their due dates (human batch 2, CERC e73d3373): who files what by when. A due date here is never the next listing. One item per direction: party, action, due (ISO date, or the printed period).",
    "actions": {
-    "information_reply": "\\b(?:reply|replies|response)\\s+to\\s+(?:the\\s+)?(?:data\\s*-?\\s*gaps?|deficienc(?:y|ies)|quer(?:y|ies)|additional\\s+information|information\\s+sought)\\b",
-    "rejoinder": "\\brejoinders?\\b|\\b(?:response|comments?|reply|replies)\\s+(?:to|on)\\s+(?:the\\s+)?(?:said\\s+)?(?:reply|replies|counter[- ]?affidavit|response|affidavit|additional\\s+(?:affidavit|submissions?))\\b|\\bsaid\\s+response\\b",
+    "information_reply": "\\b(?:reply|replies|responses?)\\s+to\\s+(?:the\\s+)?(?:additional\\s+)?(?:data\\s*-?\\s*gaps?|deficienc(?:y|ies)|quer(?:y|ies)|information\\s+sought)\\b",
+    "rejoinder": "\\brejoinders?\\b|\\b(?:responses?|comments?|reply|replies)\\s+(?:to|on)\\s+(?:the\\s+)?(?:said\\s+)?(?:\\S+['’]s\\s+)?(?:reply|replies|counter[- ]?affidavit|responses?|affidavits?|additional\\s+(?:affidavit|submissions?|information|documents?)|submissions?)\\b|\\b(?:responses?|comments?|reply|replies)\\s+thereto\\b|\\bsaid\\s+response\\b|\\bresponses?\\b(?!\\s+(?:to|on)\\s+(?:the\\s+)?(?:main\\s+|said\\s+|review\\s+)?(?:petitions?|i\\.?\\s?as?\\b|interlocutory|applications?|appeals?|show[- ]?cause|notices?|public\\s+notice))",
     "reply": "\\b(?:replies|reply|counter[- ]?affidavits?|counter[- ]?replies|response|objections?|comments)\\b",
     "written_submissions": "\\b(?:written\\s+(?:notes?\\s+of\\s+)?(?:submissions?|arguments?)|(?:additional|further)\\s+submissions?|notes?\\s+of\\s+arguments?)\\b",
     "compliance": "\\bcompliance(?:\\s+(?:report|affidavit|status))?\\b",
-    "information": "\\b(?:additional\\s+|further\\s+|requisite\\s+)?(?:information|details|documents|clarifications?|data)\\b",
+    "information": "\\b(?:additional\\s+|further\\s+|requisite\\s+|comprehensive\\s+|detailed\\s+)?(?:information|details|documents|clarifications?|data|reports?)\\b",
     "pleadings": "\\bpleadings?\\b",
     "affidavit": "\\baffidavits?\\b"
    },
-   "filing_verb": "\\b(?:file|files|filed|filing|furnish|furnished|furnishing|submit|submits|submitted|submitting|place|placed|complete|completed|bring|produce)\\b",
-   "due": "\\b(?:on\\s+or\\s+before|latest\\s+by|not\\s+later\\s+than|by|before)\\s+(?:the\\s+next\\s+date\\s+of\\s+hearing\\s+(?:i\\s*e\\s+|viz\\s+|that\\s+is\\s+)?)?(?=\\d)|\\bwithin\\s+(?:a\\s+period\\s+of\\s+)?(?:(?:a|one|two|three|four|five|six|seven|eight|ten|fifteen|\\d+)\\s+)?(?:\\(\\d+\\)\\s+)?(?:weeks?|days?|months?)\\b",
+   "filing_verb": "\\b(?:file|files|filed|filing|furnish|furnished|furnishing|submit|submits|submitted|submitting|place|placed|complete(?=\\s+(?:the\\s+|their\\s+|its\\s+)?pleadings)|completed(?=\\s+(?:the\\s+|their\\s+|its\\s+)?pleadings)|bring|produce|provide|provides|providing)\\b",
+   "due": "\\b(?:on\\s+or\\s+before|latest\\s+by|not\\s+later\\s+than|by|before)\\s+(?:the\\s+next\\s+date\\s+of\\s+hearing\\s+(?:i\\s*e\\s+|viz\\s+|that\\s+is\\s+)?)?(?=\\d)|\\bwith\\s?in\\s+(?:a\\s+period\\s+of\\s+)?(?:(?:a|one|two|three|four|five|six|seven|eight|ten|fifteen|\\d+)\\s+)?(?:\\(\\d+\\)\\s+)?(?:weeks?|days?|months?)\\b",
    "party": "\\b(?:(?:the\\s+)?petitioners?(?:\\s*\\(s\\))?\\s+(?:as\\s+well\\s+as|and)\\s+(?:the\\s+)?respondents?(?:\\s*\\(s\\))?|(?:the\\s+)?respondents?(?:\\s*\\(s\\))?\\s+(?:as\\s+well\\s+as|and)\\s+(?:the\\s+)?petitioners?(?:\\s*\\(s\\))?|both\\s+(?:the\\s+)?(?:sides|parties)|them|they|(?:the\\s+)?(?:Respondents?|Petitioners?|Appellants?|Applicants?|Objectors?|Intervenors?|Stakeholders?|parties)(?:\\s*\\(s\\))?|(?-i:[A-Z][A-Za-z]*[A-Z]{2,}[A-Za-z]*))(?:\\s+No\\s*\\d+(?:\\s*(?:,|and|&)\\s*\\d+)*)?(?!\\w)",
    "past": "\\b(?:had|has|have|was|were|been|having)\\s+(?:already\\s+)?(?:filed|furnished|submitted|directed|permitted|granted|allowed|sought)\\b|\\b(?:did|does|do)\\s+not\\s+(?:file|furnish|submit)\\b|\\bfailed\\s+to\\s+(?:file|furnish|submit)\\b|\\bnot\\s+(?:been\\s+)?filed\\b|\\bwas\\s+to\\s+(?:file|furnish|submit)\\b|\\bwere\\s+to\\s+(?:file|furnish|submit)\\b",
    "applies": "hearing records and interim orders (applies_to.hearing_records); on a decision the field is absent by design",
@@ -52996,15 +53000,33 @@
    "party_note": "Party acronyms (UPPCL, MSEDCL) are matched case-sensitively, never a stop word or a commission's own acronym (party_stop); a party after \"including\" is an aside; \"them\"/\"they\" names no party; \"both sides\", \"petitioner as well as respondents\" name both.",
    "by_party": "^\\s*(?:on\\s+behalf\\s+of\\s+|(?:(?:to|on)\\s+[^,]{0,60}?\\s+)?(?:be\\s+)?(?:filed|furnished|submitted)\\s+by\\s+|[^,]{0,40}?\\s+by\\s+)",
    "rule_note": "The action is the first action word after the clause's last filing verb (\"file its rejoinder to the reply\" is a rejoinder); the party is the last party named before that verb, or the one after \"filed by\" (\"Let reply be filed by the Respondent No. 1\"); with neither, the item names no party. A clause laid out as table cells (short lines) is not read.",
-   "actions_note": "Listed in priority order: where two actions start at the same word, the first listed wins. A reply to data gaps, deficiencies or queries is information; a response or comments to a reply, an affidavit or additional submissions is a rejoinder (slice 6 labeller conventions). action_names maps a pattern to the action it records.",
-   "passive": "\\b(?:be|been|is|are)\\s+(?:filed|furnished|submitted|placed)\\b",
+   "actions_note": "Listed in priority order: where two actions start at the same word, the first listed wins. A reply to data gaps, deficiencies or queries is information; a response or comments to a reply, an affidavit or additional submissions is a rejoinder (slice 6 labeller conventions). action_names maps a pattern to the action it records. Human batch 4 (field round w1-20261201): a response (or responses, comments, a reply) to another party's filing (an affidavit, a reply, additional information or submissions, \"thereto\", \"TPCL's affidavit\") is a rejoinder, and so is a bare \"response\" unless it answers the petition, an IA, an appeal or a notice; a reply to data gaps, deficiencies or queries is information.",
+   "passive": "\\b(?:be|been|is|are)\\s+(?:also\\s+|duly\\s+)?(?:filed|furnished|submitted|placed)\\b",
    "participle_or_past": "the verb ends in -ed and is not after be/been/is/are/was/were/to/shall/may/will/has/have: followed by \"by\" it is a participle (\"the reply filed by the Respondent\") and is not the clause's verb; otherwise it is a finite past (\"The Respondent filed its reply\") and the clause is a recital",
    "party_stop": "^(?:ORDER|DAILY|RECORD|PROCEEDINGS|CORAM|SUBJECT|MATTER|PETITION|CASE|COMMISSION|IN|OF|AND|THE|BEFORE|PRESENT|PPA|PSA|PPAS|LTA|GNA|MTOA|STOA|IA|RTI|RPO|ARR|MYT|FY|ROP|DFR|APL|APTEL|[A-Z]*ERC)$",
    "listing_between": "\\b(?:list(?:ed)?|heard|hearing)\\b",
    "listing_between_note": "A listing word between the action and the due (\"file reply and the matter shall be listed for hearing before 15.01.2027\") makes the date the listing's, never a deadline; \"before the next date of hearing i.e. <date>\" stays a deadline due on that date.",
    "action_names": {
     "information_reply": "information"
-   }
+   },
+   "follow_on": "^\\s*,?\\s*thereafter\\b",
+   "follow_on_clause": "\\bwho\\s+may\\b",
+   "follow_on_note": "A follow-on filing (the due is followed by \"thereafter\", or the clause is \"…, who may file …\") answers the filing directed just before it: a reply there is a rejoinder (human batch 4). Its due runs from the previous item's due.",
+   "party_roles": "^(?:the\\s+)?(?:petitioners?|respondents?|appellants?|applicants?|objectors?|intervenors?)(?:\\s*\\(s\\))?$",
+   "party_split": "\\s+(?:as\\s+well\\s+as|and|&)\\s+",
+   "party_split_note": "\"Petitioner as well as respondents\" or \"Petitioner and Respondents\" are two items, one per side, with the same action and due (human batch 4). Only role words are split; \"both sides\" and \"parties\" stay one item.",
+   "grant": {
+    "verb": "\\b(?:grants?|granted|allows?|allowed|gave|given|extends?|extended)\\b",
+    "period": "\\b(?:a|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|thirty|\\d{1,3})\\s+(?:\\(\\d+\\)\\s+)?(?:weeks?|days?|months?)(?:['’]s?)?(?:\\s+(?:time|period))?(?:\\s+thereafter)?(?!\\w)",
+    "not": "\\b(?:last\\s+date|before|after|within|by)\\s*$",
+    "recital": "\\b(?:requested|requests|sought|seeks|seeking|prayed|prays|praying|asked)\\b",
+    "object": "^[^.;]{0,120}?\\b(?:to|for)\\s+(?:(?:the\\s+)?[^.;]{0,60}?\\s+)?(?:(?:file|filing|furnish|furnishing|submit|submitting|submission\\s+of|place|placing)\\b|(?=reply\\b))",
+    "note": "A granted period before its filing (\"Commission grants two weeks time to the Petitioner for filing the rejoinder\", \"granted MSEDCL four (4) weeks' time to file its reply\", \"Three weeks time is granted to the petitioner for submission of the report\"): a deadline due that period from the order. A period someone requested is a recital, never a deadline."
+   },
+   "due_resolution": "A printed period is kept as printed and resolved to a date beside it: from the order's own date, or, for a follow-on (\"thereafter\"), from the previous item's due (\"MSEDCL reply within ten days (by 2026-11-13); Petitioner rejoinder within seven days thereafter (by 2026-11-20)\"). A period that runs from another event (\"from receipt of\") is resolved only as a follow-on.",
+   "past_direction": "\\b(?:was|were)\\s+(?:also\\s+|further\\s+)?(?:directed|permitted|granted|allowed)\\b",
+   "earlier_order": "\\b(?:vide|earlier|previous|last)\\b|\\b(?:ROP|RoP|order|proceedings|hearing)\\s+dated\\b|\\bon\\s+\\d{1,2}[./-]\\d{1,2}[./-]\\d{2,4}\\b",
+   "past_direction_note": "A record of proceedings reports the hearing's own directions in the past tense (\"the Respondents were permitted to file their replies within two weeks\"): that is this hearing's deadline, unless the clause names an earlier order or hearing (vide, earlier, \"ROP dated\", \"on 10.10.2026\"). Other past forms (\"had filed\", \"have been directed\") stay recitals."
   }
  },
  "petition_categories": {
@@ -57639,7 +57661,8 @@
      "contract_fields": [
       "forum_docket",
       "matter_and_IA"
-     ]
+     ],
+     "never": "a file number (\"No. L-1/ (3)/2009-CERC\"; dockets.json case_grammar.not_a_case_files): that is file_no"
     },
     {
      "id": "petitioner",
@@ -57884,7 +57907,7 @@
      "label": "Short title",
      "area": "regulatory",
      "shown_in": "list",
-     "applies": "instrument texts (regulations, rules, codes, procedures, guidelines) and their drafts",
+     "applies": "instrument texts (regulations, rules, codes, procedures, guidelines) and their drafts; on a public notice, the instrument its subject line names",
      "contract_fields": [
       "principal_or_amendment_id"
      ]
@@ -57894,7 +57917,7 @@
      "label": "Heading type",
      "area": "regulatory",
      "shown_in": "matrix",
-     "applies": "every regulatory document with a first-page heading; a reading kept beside the source-label type, never replacing it",
+     "applies": "every regulatory document with a first-page heading; a reading kept beside the source-label type, never replacing it. A notice that prints no heading line but opens with a subject line and invites comments or announces a hearing reads public_notice",
      "contract_fields": [
       "subtype"
      ]
@@ -57974,7 +57997,10 @@
      "applies": "instruments with a sunset or validity clause",
      "contract_fields": [
       "valid_until"
-     ]
+     ],
+     "qualifiers": {
+      "proviso": "an end date \"subject to\" a provision keeps the date and names the provision beside it (\"2022-03-31 subject to Regulation 4.1\"); the proviso never replaces the date"
+     }
     },
     {
      "id": "supersedes",
@@ -58452,6 +58478,59 @@
     "subject to true-up",
     "subject to adjustment"
    ]
+  },
+  "notice_subject": {
+   "labels": [
+    "subject",
+    "sub"
+   ],
+   "title_nouns": [
+    "regulations",
+    "regulation",
+    "rules",
+    "code",
+    "guidelines",
+    "procedure"
+   ],
+   "draft_words": [
+    "draft"
+   ],
+   "notice_words": [
+    "notice is hereby given",
+    "comments",
+    "suggestions",
+    "objections",
+    "public hearing",
+    "stakeholders"
+   ],
+   "note": "A public notice's \"Subject:\" / \"Sub:\" line names its business. The instrument title in it (\"Draft Central Electricity Regulatory Commission (...) Regulations, 2025\") is the notice's short_title; a notice with no heading line whose subject opens it and whose body invites comments or announces a hearing reads public_notice."
+  },
+  "sunset_ends": {
+   "fiscal_year": [
+    "FY",
+    "F.Y.",
+    "financial year",
+    "the financial year"
+   ],
+   "proviso": [
+    "subject to the provisions of",
+    "subject to the provision of",
+    "subject to"
+   ],
+   "continuation": [
+    "and"
+   ],
+   "provision_nouns": [
+    "regulation",
+    "regulations",
+    "rule",
+    "rules",
+    "clause",
+    "section",
+    "paragraph",
+    "para"
+   ],
+   "note": "\"shall stay in force up to FY 2021-22\" ends on 31 March of the later year; \"subject to the provision of Regulation 4.1\" is kept beside the date as the proviso; \"These Regulations shall come into force ... and shall stay in force up to ...\" is the instrument's own sunset."
   }
  },
  "cause_lists": {
@@ -91617,6 +91696,6 @@
    "withdrawn_reason": "Text checked in the desktop index: the document is a Gazette of India Extraordinary, Part II Section 3(ii), S.O. notification by the Ministry of Power (TBCB schemes on NCT recommendation, BPC appointment), so Map's stored MoP-08 is right. Issuer MOP stands. See corrections/2026-11-13-nct-decision.md"
   }
  ],
- "version": "0.2.93",
- "sha256": "e37bc05f582871aba3e4fd33647456d69ffedbb177885ffba22d9d5232dfc333"
+ "version": "0.2.94",
+ "sha256": "9036a8c5d2d09e4df5e25e76a261688c80026212087c9dc2da83caf85efd7216"
 }
