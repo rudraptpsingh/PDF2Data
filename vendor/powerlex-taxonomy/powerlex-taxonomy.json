@@ -1558,7 +1558,8 @@
     "interest",
     "costs",
     "disposition",
-    "appeal_links"
+    "appeal_links",
+    "website_serial_no"
    ],
    "pdf2data_rule_files": [
     "../extraction-profiles/native/commission-order.rules.json",
@@ -1592,7 +1593,8 @@
     "interest",
     "costs",
     "disposition",
-    "appeal_links"
+    "appeal_links",
+    "website_serial_no"
    ],
    "pdf2data_rule_files": [
     "../extraction-profiles/native/commission-order.rules.json",
@@ -1627,7 +1629,8 @@
     "interest",
     "costs",
     "disposition",
-    "appeal_links"
+    "appeal_links",
+    "website_serial_no"
    ],
    "pdf2data_rule_files": [
     "../extraction-profiles/native/commission-order.rules.json",
@@ -1662,7 +1665,8 @@
     "validity",
     "renewal_trigger",
     "conditions",
-    "recurring_returns"
+    "recurring_returns",
+    "website_serial_no"
    ],
    "pdf2data_rule_files": [
     "native/licence.rules.json"
@@ -3265,7 +3269,9 @@
     "affirmed_set_aside_remand_extent",
     "conditions",
     "disposition",
-    "later_treatment"
+    "later_treatment",
+    "reportable",
+    "pronouncement_date"
    ],
    "pdf2data_rule_files": [
     "../extraction-profiles/native/appellate-order.rules.json"
@@ -5540,12 +5546,8 @@
     "matter_and_IA",
     "parties",
     "operative_relief",
-    "beneficiary_scope",
     "stay_extent",
-    "conditional_payment",
-    "deadline_trigger",
-    "default_revocation",
-    "reserved_issues"
+    "deadline_trigger"
    ],
    "pdf2data_rule_files": [
     "../extraction-profiles/native/record-of-proceedings.rules.json",
@@ -50713,7 +50715,8 @@
        "Petition (Diary) No. <n>/<year>",
        "Diary No. <n>/<year>"
       ],
-      "note": "A petition before registration (CERC 2732abd86596 \"Petition (Dy.) No. 280/2026\"); its diary number is not its registered number."
+      "note": "A petition before registration (CERC 2732abd86596 \"Petition (Dy.) No. 280/2026\"); its diary number is not its registered number.",
+      "pre_registration": true
      },
      {
       "series": "IA",
@@ -50880,6 +50883,25 @@
       "reads": [
        "{M.A.|MA} No. <n> of <year>"
       ]
+     },
+     {
+      "series": "IA Diary",
+      "key": "<body> IA DY <n>/<year>",
+      "reads": [
+       "IA/Diary No. <n> of <year>",
+       "IA Diary No. <n> of <year>"
+      ],
+      "pre_registration": true,
+      "note": "An application before registration (MERC 564b1b3e915e \"IA/Diary No. 407 of 2026 ... in Diary No. 406 of 2026\"): an application, filed in the diary-numbered case."
+     },
+     {
+      "series": "Diary",
+      "key": "<body> DY <n>/<year>",
+      "reads": [
+       "{Case |}Diary No. <n> of <year>"
+      ],
+      "pre_registration": true,
+      "note": "A case before registration (MERC 85e125a1bff8 \"Case Diary No. 22 of 2026\")."
      }
     ],
     "JSERC": [
@@ -51142,6 +51164,18 @@
       ],
       "note": "KSERC titles print \"RP 02/2026\" with no \"No.\"."
      }
+    ],
+    "JERC": [
+     {
+      "series": "Diary",
+      "key": "<body> DY <n>/<year>",
+      "reads": [
+       "Diary No. <n>/<year>",
+       "Diary No. <n> of <year>"
+      ],
+      "pre_registration": true,
+      "note": "A petition before registration prints only its diary number (JERC 66a63f309f02 \"Diary No.: 28675/2026\"); when the caption also prints the registered number (\"Petition No. 169/2026\"), that is the case and the diary number is not read."
+     }
     ]
    },
    "not_a_case": [
@@ -51161,7 +51195,8 @@
    "not_a_case_files": [
     "(?<![A-Za-z0-9])L\\s*[-–]\\s*\\d{1,2}\\s*/[ \\t]*\\S+(?:[ \\t]*/[ \\t]*\\S+)*"
    ],
-   "not_a_case_files_note": "Regulation and administrative file numbers (CERC \"No. L-1/ (3)/2009-CERC\", \"L-1/260/2021/CERC\", \"L-7/139(159)/2008\"): never a case number; a docket inside one is not read. Map reads them as file_no."
+   "not_a_case_files_note": "Regulation and administrative file numbers (CERC \"No. L-1/ (3)/2009-CERC\", \"L-1/260/2021/CERC\", \"L-7/139(159)/2008\"): never a case number; a docket inside one is not read. Map reads them as file_no.",
+   "pre_registration_note": "A series marked pre_registration is a filing's diary number before the commission registers it. It is the case number only when the caption prints no registered number; with one, the diary number is not read (it never makes two own numbers)."
   }
  },
  "litigation_headers": {
@@ -52847,7 +52882,9 @@
    },
    "abstain": "an unregistered name in the coram or signature block; more than max_members; an order date outside a member's observed tenure plus slack",
    "readers": "The coram and signature blocks are read by Map's caption pack and coram reader; the register decides whether a reading stands. The designation regex finds where a printed name ends.",
-   "name_tail": "\\s*,?\\s*(?:I\\.?A\\.?S\\.?|I\\.?P\\.?S\\.?)?\\s*\\(\\s*Retd\\.?\\s*\\)\\.?\\s*$|\\s*,\\s*(?:I\\.?A\\.?S|I\\.?P\\.?S)\\b.*$"
+   "name_tail": "\\s*,?\\s*(?:I\\.?A\\.?S\\.?|I\\.?P\\.?S\\.?)?\\s*\\(\\s*Retd\\.?\\s*\\)\\.?\\s*$|\\s*,\\s*(?:I\\.?A\\.?S|I\\.?P\\.?S)\\b.*$",
+   "not_bench": "\\b(?:(?:Joint|Deputy|Assistant|Additional)\\s+Chief|Chief\\s*\\((?:Law|Legal|Engg\\.?|Engineering|Finance|Economics|Regulatory\\s+Affairs)\\)|(?<!member\\s)(?<!member-)(?<!member-cum-)(?<!and\\s)(?<!chief\\s)Secretary|Registrar|Bench\\s+Officer|Court\\s+Officer|Deputy\\s+Director|Assistant\\s+Director|Director\\s*\\((?:Law|Legal)\\)|Law\\s+Officer)(?![A-Za-z])",
+   "not_bench_note": "Staff who sign a record of proceedings (CERC RoPs end with \"Sd/- (T.D. Pant) Joint Chief (Law)\", CERC d5b1d804cbfb): a signature block whose designation matches is never read as bench, even when the coram is missing; the bench stays not stated."
   },
   "hearing": {
    "labels": "\\b(?:Date\\s+of\\s+(?:the\\s+)?(?:e-?\\s*)?(?:hearing|proceedings?)|(?:Arguments?\\s+)?heard\\s+on|(?:E-?\\s*)?hearing\\s+(?:held\\s+)?on|Last\\s+date\\s+of\\s+hearing)\\b\\s*[:\\-–]?\\s*",
@@ -52878,8 +52915,10 @@
       "SERC-03",
       "SERC-09"
      ],
-     "row": "^\\s*(\\d{1,3})\\s+(\\d{1,2}\\.\\d{1,2}\\.\\d{4})\\b",
-     "note": "\"Form of Proceedings\": numbered rows \"04 25.11.2025 …\"; the latest row is this hearing."
+     "row": "^\\s*(\\d{1,3})\\s+(\\d{1,2}\\.\\s?\\d{1,2}\\.\\s?\\d{4})\\b",
+     "note": "\"Form of Proceedings\": numbered rows \"04 25.11.2025 …\"; the latest row is this hearing. A record may print its one row without a serial number (\"05.11.2026 Mr. … appeared\", JSERC c3137edc2ee8) or with a space after a dot (\"12 05.05. 2026\", JSERC ad09d77387bc): an unnumbered row is read only as the first line under the column-number head (\"1 2 3 4\").",
+     "head": "^\\s*1\\s+2\\s+3\\s+4\\s*$",
+     "first_row": "^\\s*(\\d{1,2}\\.\\s?\\d{1,2}\\.\\s?\\d{4})\\s+\\S"
     }
    },
    "abstain": "two different labelled hearing dates; a date after the document date; more than one head date",
@@ -53027,6 +53066,47 @@
    "past_direction": "\\b(?:was|were)\\s+(?:also\\s+|further\\s+)?(?:directed|permitted|granted|allowed)\\b",
    "earlier_order": "\\b(?:vide|earlier|previous|last)\\b|\\b(?:ROP|RoP|order|proceedings|hearing)\\s+dated\\b|\\bon\\s+\\d{1,2}[./-]\\d{1,2}[./-]\\d{2,4}\\b",
    "past_direction_note": "A record of proceedings reports the hearing's own directions in the past tense (\"the Respondents were permitted to file their replies within two weeks\"): that is this hearing's deadline, unless the clause names an earlier order or hearing (vide, earlier, \"ROP dated\", \"on 10.10.2026\"). Other past forms (\"had filed\", \"have been directed\") stay recitals."
+  },
+  "closing_marks": {
+   "about": "Marks a decision prints in its footer or closing lines, read by Map's closing-marks reader (field_pack/closing_marks.py) for the extraction fields cerc_website_sno, reportable, pronounced_on and impugned_order.",
+   "cerc_website_sno": {
+    "bodies": [
+     "CERC"
+    ],
+    "line": "^\\W*(?:CERC\\s+)?Website\\s+S\\.?\\s*No\\.?\\s*[:.]?\\s*(\\d{1,4})\\s*/\\s*((?:19|20)\\d{2})\\b(?:\\s*Page\\s+\\d+(?:\\s+of\\s+\\d+)?)?\\s*$",
+    "not_types": [
+     "CERC-15",
+     "CERC-16",
+     "CERC-24"
+    ],
+    "note": "\"CERC Website S. No. 357/2025\" on its own footer line (a page marker may follow); read on the last pages; two different numbers abstain. A record of proceedings never prints one."
+   },
+   "reportable": {
+    "bodies": [
+     "APTEL"
+    ],
+    "mark": "(?:REPORTABLE|REPORTABALE|REPORATBLE)",
+    "negative": "(?:NON|NOT)[\\s-]*",
+    "tick": "[\\u221a\\u2713\\u2714\\u2611]",
+    "note": "APTEL closes with \"REPORTABLE / NON-REPORTABLE\" and a tick. In page text the tick keeps its place only when printed on the same line, touching an option (\"√REPORTABLE/NON-REPORTABLE\", \"REPORTABLE /√ NON-REPORTABLE\"); a tick on its own line above both options has lost its place, so the reading abstains (tick_position_unknown). A line printing one option alone (\"REPORTABLE\") is that option."
+   },
+   "pronounced_on": {
+    "bodies": [
+     "APTEL"
+    ],
+    "label": "^\\W*(?:\\d{1,3}\\.\\s*)?Pronounced\\s+in\\s+(?:the\\s+)?(?:open|virtual)\\s+court\\b[^.]{0,80}?\\bon\\b(?:\\s+this)?(?:\\s+the)?\\s*",
+    "note": "\"Pronounced in the open court on this 26th day of February, 2024\" at the start of a closing line (the date may wrap to the next line); never \"as the same was pronounced in open court\" inside a paragraph."
+   },
+   "impugned_order": {
+    "bodies": [
+     "APTEL"
+    ],
+    "pages": 3,
+    "cue": "\\b(?:impugned\\s+order|(?:against|assail(?:ed|s|ing)?|challeng(?:ed|es|ing)|impugn(?:ed|s|ing)|aggrieved\\s+by)\\s+(?:the\\s+)?(?:impugned\\s+)?order)\\s*(?:\\(\\s*[\\u201c\"]?\\s*impugned\\s+order\\s*[\\u201d\"]?\\s*\\)\\s*)?,?\\s*(?:dated|of|on)\\s+",
+    "forum": "\\b(?:passed|issued|made)\\s+by\\s+(?:the\\s+)?(?:learned\\s+|ld\\.?\\s+|\\w+\\s+respondent\\s*[\\u2013\\u2014-]?\\s*)?([A-Z][A-Za-z&.,() ]{3,120}?(?:Commission|Authority|Tribunal|CERC|[A-Z]{2,6}ERC))",
+    "case_window": 260,
+    "note": "The order under appeal: the first \"impugned order dated <date>\" (or \"against / assailed / challenged / aggrieved by the order dated <date>\", APTEL 9d7045d66ea1) on the first pages, with the forum after \"passed by\" and the case after \"in\" in the same sentence. Two different impugned dates abstain (two_impugned_dates)."
+   }
   }
  },
  "petition_categories": {
@@ -55914,6 +55994,45 @@
     "value_roles": false,
     "labels": []
    },
+   "website_serial_no": {
+    "definition": "the serial number CERC prints in an order's footer for its website (\"CERC Website S. No. 357/2025\"): a stable public citation id, printed on CERC orders since about 2021 and never on a record of proceedings",
+    "where": [
+     "closing"
+    ],
+    "value_roles": false,
+    "labels": [
+     {
+      "text": "CERC Website S. No.",
+      "evidence": null
+     }
+    ]
+   },
+   "reportable": {
+    "definition": "whether an APTEL judgment is marked reportable or non-reportable: the ticked option of the closing \"REPORTABLE / NON-REPORTABLE\" mark",
+    "where": [
+     "closing"
+    ],
+    "value_roles": false,
+    "labels": [
+     {
+      "text": "REPORTABLE / NON-REPORTABLE",
+      "evidence": null
+     }
+    ]
+   },
+   "pronouncement_date": {
+    "definition": "the date an APTEL judgment was pronounced (\"Pronounced in the open court on this 26th day of February, 2024\"); usually the judgment's own date, kept apart from the hearing and reserved dates",
+    "where": [
+     "closing"
+    ],
+    "value_roles": false,
+    "labels": [
+     {
+      "text": "Pronounced in the open court on",
+      "evidence": null
+     }
+    ]
+   },
    "order_under_review": {
     "definition": "the earlier order or judgment this review or curative order deals with, by case number and date",
     "where": [
@@ -57248,27 +57367,7 @@
       "type": "text",
       "level": "if-present"
      },
-     "beneficiary_scope": {
-      "group": "CONTENT",
-      "type": "text",
-      "level": "if-present"
-     },
      "stay_extent": {
-      "group": "CONTENT",
-      "type": "text",
-      "level": "if-present"
-     },
-     "conditional_payment": {
-      "group": "CONTENT",
-      "type": "table",
-      "level": "if-present"
-     },
-     "default_revocation": {
-      "group": "CONTENT",
-      "type": "text",
-      "level": "if-present"
-     },
-     "reserved_issues": {
       "group": "CONTENT",
       "type": "text",
       "level": "if-present"
@@ -58077,8 +58176,1906 @@
      "contract_fields": [
       "applicability_tree"
      ]
+    },
+    {
+     "id": "order_date",
+     "label": "Order date",
+     "area": "litigation",
+     "shown_in": "case page",
+     "applies": "orders and judgments: the date the order or judgment is dated or issued (caption \"Date of Order\", \"Dated\", or the closing signing line); never a cited order's date and never the hearing date, except that a state daily order made at the hearing prints one date for both",
+     "contract_fields": [
+      "order_date"
+     ]
+    },
+    {
+     "id": "cerc_website_sno",
+     "label": "CERC website S. No.",
+     "area": "litigation",
+     "shown_in": "case page",
+     "applies": "CERC orders since about 2021: the last-page footer \"CERC Website S. No. 357/2025\", a stable public citation id; never on a record of proceedings",
+     "contract_fields": [
+      "website_serial_no"
+     ]
+    },
+    {
+     "id": "reportable",
+     "label": "Reportable",
+     "area": "litigation",
+     "shown_in": "case page",
+     "applies": "APTEL judgments: the REPORTABLE / NON-REPORTABLE mark (the ticked one); abstain when the tick is not legible",
+     "contract_fields": [
+      "reportable"
+     ],
+     "states": [
+      "reportable",
+      "non_reportable"
+     ]
+    },
+    {
+     "id": "pronounced_on",
+     "label": "Pronounced on",
+     "area": "litigation",
+     "shown_in": "case page",
+     "applies": "APTEL judgments: \"Pronounced in the open court on\" (or \"in the virtual court\"), the closing line before the signatures",
+     "contract_fields": [
+      "pronouncement_date"
+     ]
+    },
+    {
+     "id": "impugned_order",
+     "label": "Impugned order",
+     "area": "litigation",
+     "shown_in": "case page",
+     "applies": "APTEL appeals and review orders: the order under appeal or review (forum, case and order date) as the judgment names it (\"against the order dated 19.04.2017 passed by the Commission in Case (T) No. 02 of 2016\"); never another cited order",
+     "contract_fields": [
+      "challenged_order"
+     ],
+     "parts": [
+      "forum",
+      "case",
+      "order_date"
+     ]
     }
    ]
+  },
+  "type_field_contract": {
+   "schema": "powerlex.taxonomy.type-field-contract.v1",
+   "adopted": "2026-12-02",
+   "about": "Per-type field contract, validated against g12 (14,763 documents; reports/PowerLex document types and fields.md, 01 Dec 2026). required: printed in most documents of the type and gated (a value or abstained counts against recall). optional: printed in some (a value, else not_stated). not_applicable: absent by design, so never extracted, no blank cell and no coverage gap. Field ids are extraction_fields ids or new_fields below; a new field with status proposed has no reader yet and is not measured. Types are document-types ids; label_aliases map a source label to its type id; heading_contract lets the first-page heading pick the contract.",
+   "states": {
+    "required": "value or abstained counts against recall",
+    "optional": "value or not_stated",
+    "not_applicable": "absent_by_design; never extracted"
+   },
+   "label_aliases": {
+    "CERC": {
+     "ROP": "CERC-15",
+     "Final order — adjudication": "CERC-18",
+     "Tariff determination order (s.62)": "CERC-19",
+     "Tariff adoption order (s.63)": "CERC-20",
+     "Licence and licence amendments": "CERC-21",
+     "Interim order / IA order": "CERC-17",
+     "Suo motu / general order": "CERC-13",
+     "Technical Validation": "CERC-16",
+     "Corrigendum": "CERC-29",
+     "Draft Regulation": "CERC-03",
+     "Explanatory Memorandum": "CERC-04",
+     "Statement of Reasons": "CERC-05",
+     "Staff Paper": "CERC-08",
+     "Discussion Paper": "CERC-08",
+     "Public Notice": "CERC-06",
+     "Hearing Notice": "CERC-06",
+     "Gazette": "CERC-09",
+     "Commencement Notice": "CERC-11",
+     "Consolidated Text": "CERC-28",
+     "Procedure": "CERC-12",
+     "Order": "by docket code: TT/GT CERC-19, AT CERC-20, TL/TD CERC-21, MP/RP CERC-18, IA CERC-17, SM CERC-13",
+     "Regulation (Current)": "by heading_type: CERC-01/02, CERC-12 (approved procedure), CERC-13, CERC-05"
+    },
+    "APTEL": {
+     "Judgments/Orders": "AP-01",
+     "Judgment": "AP-01"
+    },
+    "MOP": {
+     "Document Repository: Act and rules": "MoP-01/02/03 by heading_type",
+     "Document Repository: Rules Framed under Electricity Act 2003": "MoP-02/03",
+     "Document Repository: Press Release": "MoP-13",
+     "Document Repository: Rajya Sabha": "MoP-13"
+    },
+    "CTUIL": {
+     "NCT Letter": "CT-07",
+     "Consultation Meetings for ISTS": "CT-07"
+    }
+   },
+   "heading_contract": {
+    "about": "heading_type picks the field contract: for a document whose label resolves to one of applies_to, or to a \"by heading_type\" label alias, the first-page heading Map reads (instrument-grammar heading_types) names the type whose contract applies, within the label's family (the type id prefix: CERC, SERC, MoP, CEA). The source label stays the document's type for display and lists; this is never a type override. No heading, or a heading with no entry for the family, keeps the label's contract.",
+    "applies_to": [
+     "SERC-01",
+     "SERC-02",
+     "SERC-03",
+     "CERC-01",
+     "CERC-02",
+     "MoP-02",
+     "MoP-03",
+     "CEA-01",
+     "CEA-02"
+    ],
+    "kinds": {
+     "notification": {
+      "CERC": "CERC-01/02",
+      "SERC": "SERC-01",
+      "MoP": "MoP-02/03",
+      "CEA": "CEA-01/02"
+     },
+     "instrument_text": {
+      "CERC": "CERC-01/02",
+      "SERC": "SERC-01",
+      "MoP": "MoP-02/03",
+      "CEA": "CEA-01/02"
+     },
+     "draft": {
+      "CERC": "CERC-03",
+      "SERC": "SERC-02"
+     },
+     "escalation_notification": {
+      "CERC": "CERC-NOTIFICATION-ESCALATION"
+     },
+     "commencement_notification": {
+      "CERC": "CERC-11"
+     },
+     "public_notice": {
+      "CERC": "CERC-06",
+      "SERC": "SERC-05"
+     },
+     "explanatory_memorandum": {
+      "CERC": "CERC-04",
+      "SERC": "SERC-02"
+     },
+     "statement_of_reasons": {
+      "CERC": "CERC-05",
+      "SERC": "SERC-02"
+     },
+     "corrigendum": {
+      "CERC": "CERC-29"
+     },
+     "order": {
+      "CERC": "CERC-13"
+     },
+     "procedure": {
+      "CERC": "CERC-12"
+     }
+    }
+   },
+   "new_fields": {
+    "order_date": {
+     "type": "date",
+     "where": {
+      "role": "caption|dates",
+      "page": "p1 (97% of values); state hearing records also print it in the closing signing line"
+     },
+     "definition": "date the order or judgment is dated/issued; never a cited order date",
+     "note": "Map extracts today (date_role.order_date); legally distinct from hearing_date and next_listing",
+     "status": "extraction_field"
+    },
+    "appearances": {
+     "type": "list",
+     "where": {
+      "role": "appearances",
+      "page": "p1, CERC decisions p2-3"
+     },
+     "definition": "counsel and representatives present, per side",
+     "note": "Map extracts 60-99% today; taxonomy SERC-08/CERC-15 already require it",
+     "status": "proposed"
+    },
+    "case_parent": {
+     "type": "text",
+     "where": {
+      "role": "caption",
+      "page": "p1"
+     },
+     "definition": "IA, review or execution number and the main case it is filed in (\"IA 164/2026 in 340/MP/2026\")",
+     "note": "core application_ref + Map case_application; contract field matter_and_IA",
+     "status": "proposed"
+    },
+    "section_invoked": {
+     "type": "list",
+     "where": {
+      "role": "subject",
+      "page": "p1"
+     },
+     "definition": "sections of the Act and regulations the petition is filed under",
+     "note": "Map section.basis; outside the contract today",
+     "status": "proposed"
+    },
+    "procedural_event": {
+     "type": "enum",
+     "values": [
+      "admitted",
+      "notice_issued",
+      "adjourned",
+      "part_heard",
+      "arguments_heard",
+      "reserved",
+      "withdrawn",
+      "disposed",
+      "last_opportunity"
+     ],
+     "where": {
+      "role": "operative|directions",
+      "page": "last page"
+     },
+     "definition": "what happened at the hearing a record of proceedings records",
+     "status": "proposed"
+    },
+    "interim_protection": {
+     "type": "text",
+     "where": {
+      "role": "operative",
+      "page": "last page"
+     },
+     "definition": "interim protection recorded in a hearing record (\"no coercive steps\", \"shall not be re-allocated until further directions\"); state no_interim_relief when none",
+     "note": "extends stays to hearing records",
+     "status": "proposed"
+    },
+    "cerc_website_sno": {
+     "type": "text",
+     "where": {
+      "role": "signature|footer",
+      "page": "last page footer"
+     },
+     "definition": "\"CERC Website S. No. 357/2025\" printed on CERC orders since about 2021: a stable public citation id",
+     "status": "extraction_field"
+    },
+    "reportable": {
+     "type": "enum",
+     "values": [
+      "reportable",
+      "non_reportable"
+     ],
+     "where": {
+      "role": "signature",
+      "page": "last page"
+     },
+     "definition": "APTEL REPORTABLE / NON-REPORTABLE mark (the ticked one); abstain when the tick is not legible",
+     "status": "extraction_field"
+    },
+    "pronounced_on": {
+     "type": "date",
+     "where": {
+      "role": "signature",
+      "page": "last page"
+     },
+     "definition": "APTEL \"Pronounced in the open court on\"",
+     "status": "extraction_field"
+    },
+    "costs": {
+     "type": "text",
+     "where": {
+      "role": "operative",
+      "page": "last page"
+     },
+     "definition": "costs order (\"no order as to costs\", amount)",
+     "status": "proposed"
+    },
+    "impugned_order": {
+     "type": "object",
+     "fields": [
+      "forum",
+      "case",
+      "order_date"
+     ],
+     "where": {
+      "role": "caption|facts",
+      "page": "p1-3"
+     },
+     "definition": "the order under appeal or review",
+     "note": "taxonomy challenged_order; core appeal_from per matter",
+     "status": "extraction_field"
+    },
+    "filing_date": {
+     "type": "date",
+     "where": {
+      "role": "dates",
+      "page": "p1"
+     },
+     "definition": "date instituted / filed / registered (\"Instituted on\" HPERC)",
+     "status": "proposed"
+    },
+    "licence_terms": {
+     "type": "object",
+     "fields": [
+      "licensee",
+      "licence_kind",
+      "category",
+      "stage",
+      "term_years"
+     ],
+     "where": {
+      "role": "operative",
+      "page": "last 2 pages"
+     },
+     "definition": "CERC licence orders: licensee, transmission/trading, trading category, stage (s.15(5) proposal, grant, surrender, revocation), term",
+     "note": "core licence_term holds 99%; stage is new",
+     "status": "proposed"
+    },
+    "adoption_terms": {
+     "type": "table",
+     "columns": [
+      "bidder",
+      "spv",
+      "capacity_mw",
+      "tariff_or_charges",
+      "unit",
+      "bid_date",
+      "bpc",
+      "procurer"
+     ],
+     "where": {
+      "role": "facts|table_region",
+      "page": "mid"
+     },
+     "definition": "s.63 adoption: selected bidder, SPV, levelised tariff or transmission charges",
+     "note": "core adoption_term holds 79%",
+     "status": "proposed"
+    },
+    "tariff_period": {
+     "type": "text",
+     "where": {
+      "role": "caption|subject",
+      "page": "p1"
+     },
+     "definition": "tariff or control period and FY (\"2024-29\", \"true-up FY 2024-25\")",
+     "status": "proposed"
+    },
+    "order_subtype": {
+     "type": "enum",
+     "where": {
+      "role": "subject",
+      "page": "p1"
+     },
+     "definition": "field-contract order_subtypes (arr_myt, apr_true_up, fppas, retail_tariff, open_access_charges, ppa_approval, ...)",
+     "status": "proposed"
+    },
+    "escalation_rates": {
+     "type": "table",
+     "columns": [
+      "item",
+      "value",
+      "unit",
+      "period"
+     ],
+     "where": {
+      "role": "table_region",
+      "page": "p1"
+     },
+     "definition": "CERC monthly/half-yearly escalation rate notifications",
+     "note": "core escalation holds 86 documents",
+     "status": "proposed"
+    },
+    "comment_deadline": {
+     "type": "date",
+     "where": {
+      "role": "closing paragraph",
+      "page": "p1"
+     },
+     "definition": "last date for comments on a draft or notice; keep original and extended apart",
+     "status": "proposed"
+    },
+    "public_hearing": {
+     "type": "object",
+     "fields": [
+      "date",
+      "time",
+      "venue_mode"
+     ],
+     "where": {
+      "role": "body",
+      "page": "p1"
+     },
+     "definition": "public hearing date, time and mode in a hearing notice",
+     "status": "proposed"
+    },
+    "tender_notice": {
+     "type": "object",
+     "fields": [
+      "tender_ref",
+      "event",
+      "event_date",
+      "bid_deadline",
+      "capacity_mw",
+      "bpc"
+     ],
+     "where": {
+      "role": "caption|subject",
+      "page": "p1"
+     },
+     "definition": "SECI/PFCCL/RECPDCL notice: tender reference (RfS/RfP/NIT/GeM), event (issue, pre-bid, corrigendum, qualification, financial opening, result), dates",
+     "status": "proposed"
+    },
+    "bid_result": {
+     "type": "table",
+     "columns": [
+      "rank",
+      "bidder",
+      "quoted_value",
+      "unit"
+     ],
+     "where": {
+      "role": "table_region",
+      "page": "p1"
+     },
+     "definition": "qualified bidders or ranking with quoted charges (L-1, L-2)",
+     "status": "proposed"
+    },
+    "meeting": {
+     "type": "object",
+     "fields": [
+      "meeting_no",
+      "body",
+      "date",
+      "agenda_items",
+      "decisions"
+     ],
+     "where": {
+      "role": "caption|table_region",
+      "page": "p1 + tables"
+     },
+     "definition": "CMETS/NCT meeting: number, date, agenda items, decisions; connectivity grant rows",
+     "status": "proposed"
+    },
+    "approved_procedure": {
+     "type": "object",
+     "fields": [
+      "procedure_title",
+      "regulation",
+      "approval_date"
+     ],
+     "where": {
+      "role": "caption|subject",
+      "page": "p1"
+     },
+     "definition": "CERC orders approving a detailed procedure under a regulation (filed under \"Regulation (Current)\")",
+     "status": "proposed"
+    }
+   },
+   "types": {
+    "SERC-08": {
+     "required": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "status_list"
+     ],
+     "optional": [
+      "order_date",
+      "appearances",
+      "case_parent",
+      "section_invoked",
+      "pleading_deadlines",
+      "operative_direction",
+      "procedural_event",
+      "interim_protection",
+      "outcome",
+      "status_case"
+     ],
+     "not_applicable": [
+      "issues_decided",
+      "time_overrun",
+      "granted_refused_relief",
+      "operative_relief",
+      "annual_fixed_charges",
+      "amounts_rates_units",
+      "heading_type",
+      "regulatory_status",
+      "regulation",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "gazette_ref",
+      "amendment_ordinal",
+      "commencement",
+      "valid_until",
+      "supersedes",
+      "amendment_operations",
+      "applicability_clause",
+      "applicability_tree"
+     ],
+     "note": "next_listing is a typed state (date, reserved, to_be_notified, relative, disposed). operative_relief only when the record disposes the case (then outcome). Drop taxonomy required conditional_payment, default_revocation, beneficiary_scope, reserved_issues: absent in 10/10 sampled."
+    },
+    "SERC-09": {
+     "required": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "order_date",
+      "outcome",
+      "status_case",
+      "status_list"
+     ],
+     "optional": [
+      "last_hearing",
+      "appearances",
+      "case_parent",
+      "section_invoked",
+      "filing_date",
+      "issues_decided",
+      "operative_relief",
+      "operative_direction",
+      "granted_refused_relief",
+      "costs",
+      "impugned_order",
+      "next_listing",
+      "pleading_deadlines"
+     ],
+     "not_applicable": [
+      "time_overrun",
+      "stays",
+      "annual_fixed_charges",
+      "regulatory_status",
+      "regulation",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "gazette_ref",
+      "amendment_ordinal",
+      "commencement",
+      "valid_until",
+      "supersedes",
+      "amendment_operations",
+      "applicability_clause",
+      "applicability_tree"
+     ],
+     "note": "About 3 in 10 sampled \"final orders\" are hearing records (GERC, UPERC reserved/interim): keep next_listing optional until relabelled. interest, appeal_links: appeal_links is corpus-derived (Map corpus stage), not read from the document."
+    },
+    "SERC-03": {
+     "required": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "order_date",
+      "order_subtype",
+      "tariff_period",
+      "status_case"
+     ],
+     "optional": [
+      "last_hearing",
+      "next_listing",
+      "outcome",
+      "appearances",
+      "annual_fixed_charges",
+      "amounts_rates_units",
+      "operative_direction",
+      "issues_decided",
+      "case_parent"
+     ],
+     "not_applicable": [
+      "stays",
+      "time_overrun",
+      "granted_refused_relief",
+      "regulatory_status",
+      "regulation",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "gazette_ref",
+      "amendment_ordinal",
+      "commencement",
+      "valid_until",
+      "supersedes",
+      "amendment_operations",
+      "applicability_clause",
+      "applicability_tree"
+     ],
+     "note": "Mixed: true-up/ARR orders (50-100 pages, tariff tables, stakeholder lists), IA orders, hearing records, misfiled drafts. Read order_subtype first, then the subtype's fields. typed_fields station_table and tariff_history stay if-present."
+    },
+    "CERC-15": {
+     "required": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "status_list"
+     ],
+     "optional": [
+      "appearances",
+      "case_parent",
+      "section_invoked",
+      "pleading_deadlines",
+      "procedural_event",
+      "interim_protection",
+      "operative_direction"
+     ],
+     "not_applicable": [
+      "order_date",
+      "outcome",
+      "issues_decided",
+      "time_overrun",
+      "granted_refused_relief",
+      "operative_relief",
+      "annual_fixed_charges",
+      "cerc_website_sno",
+      "regulatory_status",
+      "regulation",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "gazette_ref",
+      "amendment_ordinal",
+      "commencement",
+      "valid_until",
+      "supersedes",
+      "amendment_operations",
+      "applicability_clause",
+      "applicability_tree"
+     ],
+     "note": "RoP is signed by a staff officer (Joint/Deputy Chief (Law)): never bench. Per-docket next_listing in tagged RoPs. IA disposals inside an RoP give outcome for the IA only."
+    },
+    "CERC-18": {
+     "required": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "order_date",
+      "outcome",
+      "status_case",
+      "status_list",
+      "cerc_website_sno"
+     ],
+     "optional": [
+      "appearances",
+      "case_parent",
+      "section_invoked",
+      "issues_decided",
+      "operative_relief",
+      "operative_direction",
+      "granted_refused_relief",
+      "impugned_order",
+      "amounts_rates_units"
+     ],
+     "not_applicable": [
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "stays",
+      "annual_fixed_charges",
+      "regulatory_status",
+      "regulation",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "gazette_ref",
+      "amendment_ordinal",
+      "commencement",
+      "valid_until",
+      "supersedes",
+      "amendment_operations",
+      "applicability_clause",
+      "applicability_tree"
+     ],
+     "note": "Review petitions (RP) take impugned_order = the order reviewed. time_overrun only for SCOD-extension petitions (optional via amounts). website S. No. on 71% (all since 2021)."
+    },
+    "CERC-19": {
+     "required": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "order_date",
+      "outcome",
+      "status_case",
+      "tariff_period",
+      "annual_fixed_charges",
+      "cerc_website_sno"
+     ],
+     "optional": [
+      "appearances",
+      "time_overrun",
+      "issues_decided",
+      "operative_direction",
+      "amounts_rates_units",
+      "section_invoked"
+     ],
+     "not_applicable": [
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "stays",
+      "granted_refused_relief",
+      "impugned_order",
+      "regulatory_status",
+      "regulation",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "gazette_ref",
+      "amendment_ordinal",
+      "commencement",
+      "valid_until",
+      "supersedes",
+      "amendment_operations",
+      "applicability_clause",
+      "applicability_tree"
+     ],
+     "note": "AFC allowed table on the last pages in 92% (lexical); Map afc.table reads 75%. granted_refused_relief -> not applicable: s.62 orders approve tariff, they do not answer a prayer list item by item."
+    },
+    "CERC-20": {
+     "required": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "order_date",
+      "outcome",
+      "status_case",
+      "adoption_terms",
+      "cerc_website_sno"
+     ],
+     "optional": [
+      "appearances",
+      "section_invoked",
+      "operative_direction"
+     ],
+     "not_applicable": [
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "stays",
+      "time_overrun",
+      "annual_fixed_charges",
+      "issues_decided",
+      "granted_refused_relief",
+      "impugned_order",
+      "regulatory_status",
+      "regulation",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "gazette_ref",
+      "amendment_ordinal",
+      "commencement",
+      "valid_until",
+      "supersedes",
+      "amendment_operations",
+      "applicability_clause",
+      "applicability_tree"
+     ],
+     "note": "Taxonomy required issues/findings/interest/costs/appeal_links are absent in s.63 adoptions (10/10): replace with adoption_terms."
+    },
+    "CERC-21": {
+     "required": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "order_date",
+      "licence_terms",
+      "outcome",
+      "status_case",
+      "cerc_website_sno"
+     ],
+     "optional": [
+      "appearances",
+      "section_invoked",
+      "filing_date",
+      "operative_direction"
+     ],
+     "not_applicable": [
+      "last_hearing",
+      "pleading_deadlines",
+      "stays",
+      "time_overrun",
+      "annual_fixed_charges",
+      "issues_decided",
+      "granted_refused_relief",
+      "impugned_order",
+      "regulatory_status",
+      "regulation",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "gazette_ref",
+      "amendment_ordinal",
+      "commencement",
+      "valid_until",
+      "supersedes",
+      "amendment_operations",
+      "applicability_clause",
+      "applicability_tree"
+     ],
+     "note": "s.15(5) proposal orders (17%) list the matter for hearing: next_listing optional only there (licence_terms.stage = proposal)."
+    },
+    "CERC-17": {
+     "required": [
+      "case_no",
+      "case_parent",
+      "petitioner",
+      "respondent",
+      "bench",
+      "order_date",
+      "outcome"
+     ],
+     "optional": [
+      "stays",
+      "interim_protection",
+      "operative_direction",
+      "next_listing",
+      "appearances"
+     ],
+     "not_applicable": [
+      "time_overrun",
+      "annual_fixed_charges",
+      "issues_decided",
+      "regulatory_status",
+      "regulation",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "gazette_ref",
+      "amendment_ordinal",
+      "commencement",
+      "valid_until",
+      "supersedes",
+      "amendment_operations",
+      "applicability_clause",
+      "applicability_tree"
+     ]
+    },
+    "AP-02": {
+     "required": [
+      "case_no",
+      "case_parent",
+      "petitioner",
+      "respondent",
+      "bench",
+      "order_date",
+      "outcome"
+     ],
+     "optional": [
+      "stays",
+      "costs",
+      "pronounced_on",
+      "reportable",
+      "next_listing",
+      "impugned_order"
+     ],
+     "not_applicable": [
+      "time_overrun",
+      "annual_fixed_charges",
+      "regulatory_status",
+      "regulation",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "gazette_ref",
+      "amendment_ordinal",
+      "commencement",
+      "valid_until",
+      "supersedes",
+      "amendment_operations",
+      "applicability_clause",
+      "applicability_tree"
+     ],
+     "note": "44 of 83 APTEL \"IA orders\" are final judgments: relabel to AP-01."
+    },
+    "AP-01": {
+     "required": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "order_date",
+      "outcome",
+      "status_case",
+      "impugned_order",
+      "pronounced_on",
+      "reportable"
+     ],
+     "optional": [
+      "appearances",
+      "case_parent",
+      "issues_decided",
+      "operative_relief",
+      "granted_refused_relief",
+      "costs",
+      "stays",
+      "time_overrun"
+     ],
+     "not_applicable": [
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "annual_fixed_charges",
+      "regulatory_status",
+      "regulation",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "gazette_ref",
+      "amendment_ordinal",
+      "commencement",
+      "valid_until",
+      "supersedes",
+      "amendment_operations",
+      "applicability_clause",
+      "applicability_tree"
+     ],
+     "note": "later_treatment is corpus-derived. reportable 83%, pronounced 85%, costs 24% (all documents)."
+    },
+    "CERC-13": {
+     "required": [
+      "case_no",
+      "bench",
+      "order_date",
+      "outcome"
+     ],
+     "optional": [
+      "operative_direction",
+      "approved_procedure",
+      "cerc_website_sno",
+      "regulation"
+     ],
+     "not_applicable": [
+      "petitioner",
+      "respondent",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "stays",
+      "time_overrun",
+      "granted_refused_relief",
+      "annual_fixed_charges"
+     ],
+     "note": "Suo motu: no parties (correct blank)."
+    },
+    "CERC-16": {
+     "required": [
+      "case_no",
+      "petitioner",
+      "pleading_deadlines"
+     ],
+     "optional": [
+      "file_no"
+     ],
+     "not_applicable": [
+      "bench",
+      "order_date",
+      "outcome",
+      "next_listing",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "regulatory_status",
+      "regulation",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "gazette_ref",
+      "amendment_ordinal",
+      "commencement",
+      "valid_until",
+      "supersedes",
+      "amendment_operations",
+      "applicability_clause",
+      "applicability_tree"
+     ],
+     "note": "Technical validation letters: defects + cure deadline; Map has a profile (43%)."
+    },
+    "CERC-29": {
+     "required": [
+      "case_no",
+      "order_date"
+     ],
+     "optional": [
+      "bench",
+      "cerc_website_sno"
+     ],
+     "not_applicable": [
+      "petitioner",
+      "respondent",
+      "last_hearing",
+      "next_listing",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "annual_fixed_charges"
+     ],
+     "note": "Corrigenda carry the corrected order reference and the correction pair (Map correction fields)."
+    },
+    "SERC-01": {
+     "required": [
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "regulation",
+      "regulatory_status",
+      "commencement",
+      "heading_type"
+     ],
+     "optional": [
+      "gazette_ref",
+      "file_no",
+      "amendment_ordinal",
+      "amendment_operations",
+      "supersedes",
+      "valid_until",
+      "applicability_clause",
+      "amounts_rates_units",
+      "applicability_tree"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "annual_fixed_charges"
+     ],
+     "note": "Read heading_type first: ~1 in 4 sampled are orders, licences, corrigenda or rules (KERC c85fc3030020, OERC 707dd0c0a7c0, CSERC a6ae7a0d9d9e). 11% have a non-Latin first page; 7% (cid) glyphs: abstain with reason legacy_font. Drop required predicate_tree/actor_class (model-read optional), referenced_annexures, proviso_owner."
+    },
+    "SERC-02": {
+     "required": [
+      "short_title",
+      "regulation",
+      "comment_deadline",
+      "heading_type"
+     ],
+     "optional": [
+      "amendment_ordinal",
+      "amendment_operations",
+      "file_no",
+      "notification_no",
+      "notification_date",
+      "public_hearing",
+      "amounts_rates_units"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "regulatory_status",
+      "commencement",
+      "gazette_ref",
+      "valid_until",
+      "annual_fixed_charges"
+     ],
+     "note": "SoR-only fields (stakeholder_position, commissioner_response, accepted_rejected_modified) apply to SoRs only: split SERC-02 or gate by heading_type. Consultation papers carry generic tariff tables (BERC 46e0ebe7749f)."
+    },
+    "SERC-05": {
+     "required": [
+      "file_no",
+      "notification_date",
+      "regulation"
+     ],
+     "optional": [
+      "comment_deadline",
+      "public_hearing",
+      "case_no"
+     ],
+     "not_applicable": [
+      "bench",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "amendment_operations",
+      "annual_fixed_charges"
+     ],
+     "note": "OERC files petitions/replies under SERC-05 (088b8e7274b4, 130e9c56fd25): relabel as filings."
+    },
+    "CERC-01": {
+     "required": [
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "regulation",
+      "regulatory_status",
+      "commencement",
+      "gazette_ref"
+     ],
+     "optional": [
+      "valid_until",
+      "supersedes",
+      "applicability_clause",
+      "applicability_tree",
+      "amounts_rates_units",
+      "file_no"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "amendment_ordinal",
+      "amendment_operations",
+      "annual_fixed_charges"
+     ]
+    },
+    "CERC-02": {
+     "required": [
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "regulation",
+      "regulatory_status",
+      "commencement",
+      "amendment_ordinal",
+      "amendment_operations",
+      "gazette_ref"
+     ],
+     "optional": [
+      "amounts_rates_units",
+      "file_no",
+      "valid_until"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "applicability_tree",
+      "supersedes",
+      "annual_fixed_charges"
+     ]
+    },
+    "CERC-03": {
+     "required": [
+      "short_title",
+      "regulation",
+      "file_no",
+      "notification_date",
+      "comment_deadline"
+     ],
+     "optional": [
+      "amendment_ordinal",
+      "amendment_operations",
+      "amounts_rates_units",
+      "applicability_clause"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "regulatory_status",
+      "commencement",
+      "gazette_ref",
+      "annual_fixed_charges"
+     ]
+    },
+    "CERC-04": {
+     "required": [
+      "regulation",
+      "short_title"
+     ],
+     "optional": [
+      "amounts_rates_units",
+      "file_no"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "commencement",
+      "gazette_ref",
+      "amendment_operations",
+      "notification_no"
+     ]
+    },
+    "CERC-05": {
+     "required": [
+      "regulation",
+      "short_title"
+     ],
+     "optional": [
+      "file_no",
+      "notification_date"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "commencement",
+      "gazette_ref",
+      "amendment_operations",
+      "amounts_rates_units"
+     ]
+    },
+    "CERC-06": {
+     "required": [
+      "file_no",
+      "notification_date",
+      "regulation"
+     ],
+     "optional": [
+      "comment_deadline",
+      "public_hearing"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "commencement",
+      "gazette_ref",
+      "amendment_operations",
+      "amounts_rates_units",
+      "short_title"
+     ],
+     "note": "Hearing notices print a public_hearing date/time/mode; consultation notices print comment_deadline (original and extended kept apart)."
+    },
+    "CERC-08": {
+     "required": [
+      "short_title",
+      "file_no",
+      "notification_date"
+     ],
+     "optional": [
+      "comment_deadline",
+      "amounts_rates_units"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "commencement",
+      "gazette_ref",
+      "amendment_operations",
+      "regulatory_status"
+     ]
+    },
+    "CERC-09": {
+     "required": [
+      "gazette_ref",
+      "notification_no",
+      "notification_date",
+      "regulation"
+     ],
+     "optional": [
+      "short_title",
+      "commencement",
+      "amendment_operations"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "annual_fixed_charges"
+     ],
+     "note": "Gazette copies duplicate the notified text: link to the instrument, do not re-extract norms twice."
+    },
+    "CERC-11": {
+     "required": [
+      "regulation",
+      "commencement",
+      "notification_no",
+      "notification_date"
+     ],
+     "optional": [
+      "gazette_ref",
+      "file_no"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "amendment_operations",
+      "amounts_rates_units",
+      "short_title"
+     ]
+    },
+    "CERC-12": {
+     "required": [
+      "approved_procedure",
+      "regulation",
+      "order_date"
+     ],
+     "optional": [
+      "file_no",
+      "amounts_rates_units"
+     ],
+     "not_applicable": [
+      "petitioner",
+      "respondent",
+      "last_hearing",
+      "next_listing",
+      "stays",
+      "time_overrun",
+      "granted_refused_relief",
+      "amendment_operations"
+     ],
+     "note": "CERC files these under \"Regulation (Current)\" (1d6e530f5e36, af188b6ed5a6)."
+    },
+    "CERC-NOTIFICATION-ESCALATION": {
+     "proposed_type": "CERC-30",
+     "required": [
+      "escalation_rates",
+      "file_no",
+      "notification_date"
+     ],
+     "optional": [],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "regulation",
+      "commencement",
+      "gazette_ref",
+      "amendment_operations",
+      "short_title"
+     ],
+     "note": "Not a taxonomy type yet: 84 of 90 CERC \"Notification\" documents are escalation notifications (core escalation). Propose CERC-30."
+    },
+    "MoP-02": {
+     "required": [
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "regulation",
+      "regulatory_status",
+      "commencement",
+      "gazette_ref"
+     ],
+     "optional": [
+      "amendment_ordinal",
+      "amendment_operations",
+      "supersedes",
+      "amounts_rates_units"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "annual_fixed_charges"
+     ],
+     "note": "MoP repository labels mix rules, bulletins, Rajya Sabha answers and letters: heading_type first; 42% start in Hindi."
+    },
+    "MoP-03": {
+     "required": [
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "regulation",
+      "regulatory_status",
+      "commencement",
+      "amendment_ordinal",
+      "amendment_operations",
+      "gazette_ref"
+     ],
+     "optional": [],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief"
+     ]
+    },
+    "MoP-06": {
+     "required": [
+      "short_title",
+      "notification_date",
+      "file_no"
+     ],
+     "optional": [
+      "amounts_rates_units",
+      "amendment_ordinal",
+      "commencement"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief"
+     ]
+    },
+    "MoP-11": {
+     "required": [
+      "file_no",
+      "notification_date",
+      "heading_type"
+     ],
+     "optional": [
+      "regulation",
+      "operative_direction"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "commencement",
+      "gazette_ref",
+      "amendment_operations"
+     ]
+    },
+    "MoP-13": {
+     "required": [
+      "notification_date"
+     ],
+     "optional": [],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "short_title",
+      "notification_no",
+      "regulation",
+      "regulatory_status",
+      "commencement",
+      "gazette_ref",
+      "amendment_operations"
+     ],
+     "note": "Bulletins and Parliament answers: date and subject only."
+    },
+    "CEA-01": {
+     "required": [
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "regulation",
+      "regulatory_status",
+      "commencement",
+      "gazette_ref"
+     ],
+     "optional": [
+      "amendment_ordinal",
+      "amendment_operations",
+      "applicability_clause",
+      "amounts_rates_units",
+      "valid_until"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief"
+     ],
+     "note": "12 of 45 \"principal\" are drafts and several are single gazette format pages (165caf4f7a7b, 0e39eb48dbbf): heading_type first."
+    },
+    "CEA-02": {
+     "required": [
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "regulation",
+      "regulatory_status",
+      "commencement",
+      "amendment_ordinal",
+      "amendment_operations",
+      "gazette_ref"
+     ],
+     "optional": [
+      "amounts_rates_units"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief"
+     ]
+    },
+    "CEA-04": {
+     "required": [
+      "short_title",
+      "notification_date",
+      "file_no"
+     ],
+     "optional": [
+      "regulation",
+      "amounts_rates_units",
+      "gazette_ref"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "amendment_operations"
+     ],
+     "note": "Reports, methodologies, catalogues and staff notices dominate the unlabelled CEA set: most fields are not applicable."
+    },
+    "CT-07": {
+     "required": [
+      "meeting"
+     ],
+     "optional": [
+      "file_no",
+      "amounts_rates_units"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "regulation",
+      "regulatory_status",
+      "commencement",
+      "gazette_ref",
+      "amendment_operations"
+     ],
+     "note": "CMETS/NCT agendas and minutes; connectivity tables carry application numbers (core application_ref 35%)."
+    },
+    "CEA-06": {
+     "required": [
+      "meeting"
+     ],
+     "optional": [
+      "file_no"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "regulation",
+      "regulatory_status",
+      "commencement",
+      "gazette_ref",
+      "amendment_operations"
+     ]
+    },
+    "PROC-01": {
+     "required": [
+      "tender_notice"
+     ],
+     "optional": [
+      "bid_result",
+      "amounts_rates_units",
+      "file_no"
+     ],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "regulation",
+      "regulatory_status",
+      "commencement",
+      "gazette_ref",
+      "amendment_operations"
+     ],
+     "note": "Taxonomy defines no fields for PROC-01. 588 SECI documents are untyped; 8 of 10 sampled are PFCCL/SECI notices (pre-bid, qualification, results, hiring); standard PPA/SPA drafts carry blanks: not applicable."
+    },
+    "PROC-05": {
+     "required": [
+      "tender_notice"
+     ],
+     "optional": [],
+     "not_applicable": [
+      "case_no",
+      "petitioner",
+      "respondent",
+      "bench",
+      "last_hearing",
+      "next_listing",
+      "pleading_deadlines",
+      "listing",
+      "status_list",
+      "status_case",
+      "outcome",
+      "issues_decided",
+      "stays",
+      "time_overrun",
+      "operative_relief",
+      "granted_refused_relief",
+      "short_title",
+      "notification_no",
+      "notification_date",
+      "regulation",
+      "regulatory_status",
+      "commencement",
+      "gazette_ref",
+      "amendment_operations",
+      "amounts_rates_units"
+     ],
+     "note": "Hiring, furniture and survey tenders: identity only; keep out of Matrix fields."
+    }
+   }
   }
  },
  "instrument_grammar": {
@@ -91696,6 +93693,6 @@
    "withdrawn_reason": "Text checked in the desktop index: the document is a Gazette of India Extraordinary, Part II Section 3(ii), S.O. notification by the Ministry of Power (TBCB schemes on NCT recommendation, BPC appointment), so Map's stored MoP-08 is right. Issuer MOP stands. See corrections/2026-11-13-nct-decision.md"
   }
  ],
- "version": "0.2.94",
- "sha256": "9036a8c5d2d09e4df5e25e76a261688c80026212087c9dc2da83caf85efd7216"
+ "version": "0.2.96",
+ "sha256": "4cdeeb0a8bf5806af85b9785fc32f200db463553c5c7573406362745b47c8981"
 }
