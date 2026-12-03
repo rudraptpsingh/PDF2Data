@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Cross-page table links: a running footer above the page number no longer counts as body text between a table's two
+  pieces; headers that differ only in a number ("Asset-9", "Asset-10") are no longer taken as a repeated header (they
+  were joined before); and a table with no total yet, finished overleaf with the same value columns and a total, is
+  linked when split rules give the two grids different columns (`matching_value_columns`).
+
 ## 0.2.0rc25.post12
 
 - Explain leftover rendered ink only from the page's own objects (`source_paint.py`, policy `source_paint_policy.json`): thin dark stroked rules and rectangle edges, thin filled bars, grey or coloured (never near-black) shading, and reviewed publisher logos matched by perceptual hash (registry via `logo_registry` or `PDF2DATA_LOGO_REGISTRY`). Curves are never rules; a near-black box (a possible redaction) stays unresolved. The main quality policy is unchanged; pages using an explanation record the paint policy and registry SHA-256. `source_paint=False` is the kill switch.
