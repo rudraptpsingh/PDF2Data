@@ -3,7 +3,7 @@
 Geometry and lexical cues establish candidates for inspection, never verified
 table identity, legal dependency or equivalent accounting periods.
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
 from copy import deepcopy
 from difflib import SequenceMatcher
 from itertools import zip_longest
@@ -23,6 +23,84 @@ MARKER = re.compile(r'\(\s*(?:continued|contd\.?|cont\.|जारी)[^)]{0,30}\
                     r'|\b(?:continued|contd)\b[\s.:…]*(?:(?:on|from|to|in|overleaf)\b.{0,30})?$', re.I)
 HEADER_SIMILARITY = .9
 TOTAL = re.compile(r'^\s*(?:grand\s+total|sub\s*total|total|कुल|योग)\b', re.I)
+
+
+_VALUE = re.compile(r'\(?[-−]?\s*\d[\d,]*(?:\.\d+)?\s*%?\)?|[-–—]')
+_TOTAL_LABEL = re.compile(r'(?:grand\s+|sub\s*)?total\b|कुल|योग', re.I)
+VALUE_COLUMN_TOLERANCE = .04
+
+
+def _line_key(line):
+    return re.sub(r'\d+', '#', ' '.join(line.split())).casefold()
+
+
+def _running_lines(pages):
+    """Lines printed at the foot of at least half the pages, and three: a running footer, whatever block it became.
+    A line with two or more decimal figures is a table row, not a footer."""
+    seen = Counter()
+    for page in pages.values():
+        lines = [line for line in page.get('text', '').split('\n') if line.strip()]
+        seen.update({_line_key(line) for line in lines[-3:] if len(re.findall(r'\d\.\d', line)) < 2})
+    return {line for line, count in seen.items() if count >= max(3, len(pages) // 2)}
+
+
+def _cell(value):
+    return ' '.join(str(value or '').split())
+
+
+def _data_start(table):
+    """The first row that prints a worded label and a figure; the rows above it are the header."""
+    for index, row in enumerate(table.get('cells', [])):
+        values = [_cell(v) for v in row]
+        labels = [v for v in values if v and not _VALUE.fullmatch(v)]
+        if any(re.search(r'[^\W\d_]{3}', v) for v in labels) and any(v and _VALUE.fullmatch(v) for v in values):
+            return index
+    return None
+
+
+def _figure_row(table):
+    """Whether the first row is already figures (a fragment that repeats no header)."""
+    return _data_start(table) == 0
+
+
+def _header_words(table, end):
+    return {word for row in table.get('cells', [])[:end] for v in row for word in re.findall(r'[\w-]+', _cell(v).casefold())}
+
+
+def _value_columns(table, width):
+    """Horizontal centres of the columns that carry figures, from the data rows' own cell boxes."""
+    start = _data_start(table)
+    if start is None or not width:
+        return None
+    centres = sorted((c['bbox'][0] + c['bbox'][2]) / 2 / width for c in table.get('cell_spans', [])
+                     if c.get('bbox') and c.get('row', 0) >= start and _VALUE.fullmatch(_cell(c.get('text'))) and c.get('column', 0) > 0)
+    columns = []
+    for x in centres:
+        if columns and x - columns[-1][-1] <= VALUE_COLUMN_TOLERANCE:
+            columns[-1].append(x)
+        else:
+            columns.append([x])
+    return [sum(group) / len(group) for group in columns] or None
+
+
+def _has_total(table):
+    return any(_TOTAL_LABEL.match(_cell(v)) for row in table.get('cells', []) for v in row[:3])
+
+
+def _unfinished_total(a, b, root, widths):
+    """A table that has no total yet, finished below by one with the same value columns and a total: split rules can
+    give the two grids different raw columns. Returns b's first data row, or None when they are not one table."""
+    if _has_total(a) or not _has_total(b):
+        return None
+    x, y = _value_columns(a, widths[0]), _value_columns(b, widths[1])
+    if not x or not y or len(x) != len(y) or max(abs(i - j) for i, j in zip(x, y)) > VALUE_COLUMN_TOLERANCE:
+        return None
+    start, origin = _data_start(b), _data_start(root)
+    if start is None or origin is None:
+        return None
+    if start and _header_words(b, start) != _header_words(root, origin):
+        return None  # b prints a header of its own: only the same words repeat the earlier one
+    return start
 
 
 def _text(block):
@@ -50,6 +128,8 @@ def _header_similarity(origin, later):
         return re.sub(r'[\W_]+', '', MARKER.sub('', str(value or '')).casefold())
     if origin is None or later is None or len(origin) != len(later):
         return None
+    if any(re.findall(r'\d+', MARKER.sub('', str(x or ''))) != re.findall(r'\d+', MARKER.sub('', str(y or ''))) for x, y in zip(origin, later)):
+        return 0.0  # "Asset-9" and "Asset-10", or another year: a different header however alike the letters
     scores = [SequenceMatcher(None, norm(x), norm(y), autojunk=False).ratio() for x, y in zip(origin, later)]
     # One changed column is a different header even when the others agree.
     return round(sum(scores)/len(scores), 4) if scores and min(scores) >= .75 else 0.0
@@ -121,6 +201,12 @@ def build_continuations(data):
         if block['kind'] not in FURNITURE:
             for number in {s['page'] for s in block['spans']}:
                 by_page[number].append(block)
+    running = _running_lines(pages)
+
+    def running_only(block):
+        lines = [line for line in _text(block).split('\n') if line.strip()]
+        return bool(lines) and all(_line_key(line) in running for line in lines)
+
     tables = defaultdict(list)
     for table in data.get('tables', []):
         tables[table['page']].append(table)
@@ -155,7 +241,7 @@ def build_continuations(data):
                      and block.get('bbox') and bb and block['bbox'][3] <= bb[1]]
             below = [block for block in by_page[number]
                      if len({s['page'] for s in block['spans']})==1
-                     and block.get('bbox') and ab and block['bbox'][1] >= ab[3]]
+                     and block.get('bbox') and ab and block['bbox'][1] >= ab[3] and not running_only(block)]
             marker_blocks = [block for block in above+below if _is_marker(_text(block))]
             first_row = b['cells'][0] if b.get('cells') else []
             marker_cells = [i for i, v in enumerate(first_row) if not _blank(v) and MARKER.search(str(v).strip())]
@@ -181,14 +267,22 @@ def build_continuations(data):
                 reason = 'header_origin_not_established'
             if reason is None and later_header is not None and not (repeated or section):
                 reason = 'new_or_conflicting_header'
+            by_values = None
+            if reason in ('column_count_differs', 'column_geometry_differs', 'new_or_conflicting_header', 'header_origin_not_established') \
+                    and boundary and all(block in marker_blocks for block in above+below):
+                by_values = _unfinished_total(a, b, root, (left.get('width'), right.get('width')))
+                if by_values is not None:
+                    reason = None
+                    repeated = by_values > 0
             if reason:
                 unresolved.append(dict(kind='table_boundary',from_id=a['id'],to_id=b['id'],
                                        from_page=number,to_page=following,reason=reason))
             else:
                 roots[b['id']] = root
-                split = _row_split(a, b, repeated or section)
-                signals = ['same_column_count']
-                if geometry: signals.append('matching_column_boundaries')
+                first_data = by_values if by_values is not None else 1 if repeated or section else 0
+                split = None if by_values is not None else _row_split(a, b, repeated or section)  # compared by raw column
+                signals = ['matching_value_columns', 'total_only_on_later_page'] if by_values is not None else ['same_column_count']
+                if geometry and by_values is None: signals.append('matching_column_boundaries')
                 if repeated: signals.append('repeated_header')
                 if section: signals.append('full_width_section_before_formula_table_values')
                 if boundary: signals.append('page_foot_to_page_head')
@@ -209,7 +303,7 @@ def build_continuations(data):
                      continues_table_id=a['id'],origin_table_id=root['id'],
                      case='row_split' if split else 'header_repeated' if repeated else 'no_header',
                      signals=signals,header_similarity=similarity,
-                     first_data_row=1 if repeated or section else 0,row_split=split,
+                     first_data_row=first_data,row_split=split,
                      continuation_markers=[dict(location='source_block',block_id=block['id'],
                                                 page=block['spans'][0]['page'],text=_text(block))
                                            for block in marker_blocks]+

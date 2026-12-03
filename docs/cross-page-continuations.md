@@ -61,9 +61,9 @@ Each `table_continuation_candidate` link also carries:
 | `continues_table_id` | The fragment on the previous page (same as `from_id`). |
 | `origin_table_id` | First fragment of the chain; its row 0 is the header. |
 | `case` | `header_repeated`, `no_header` or `row_split`. |
-| `signals` | Evidence that held, from `same_column_count`, `matching_column_boundaries`, `repeated_header`, `page_foot_to_page_head`, `continuation_marker`, `no_intervening_body_content`. |
+| `signals` | Evidence that held, from `same_column_count`, `matching_column_boundaries`, `repeated_header`, `page_foot_to_page_head`, `continuation_marker`, `no_intervening_body_content`, `matching_value_columns`, `total_only_on_later_page`. |
 | `header_similarity` | 0–1 against the origin header, `null` when the later fragment has no header row. |
-| `first_data_row` | 1 when the later fragment repeats the header, else 0. |
+| `first_data_row` | Rows of repeated header to skip in the later fragment (0 when it repeats none). |
 | `row_split` | `null`, or `{from_table_id, from_row, to_table_id, to_row, basis, association}` naming the two halves of one row. |
 | `continuation_markers` | The "(continued)" blocks or first-row cells that were read as markers. |
 
@@ -74,6 +74,21 @@ bottom 30% of its page and the later starts in the top 25%; a short
 continuation marker between them or in the later fragment's first row. Body
 text between the fragments, a terminal total row, a different header, differing
 column boundaries or missing table boxes still prevent a link.
+
+A line printed at the foot of at least half the pages (and at least three) is a
+running footer, not body text, even when block building keeps it as a paragraph
+("Order in Petition No. …" above the page number). Header cells whose numbers
+differ are different headers, however alike the letters.
+
+Split rules can give the two pieces of one table different raw columns. Such a
+pair is linked (`matching_value_columns`) only when the earlier piece has no
+total row, the later one has, both sit at the page boundary with nothing between
+them, their figure cells sit in the same horizontal places, and a header the
+later piece prints repeats the same words.
+Because the raw column numbers differ, such a link hands no header cells down by
+column number (`table-contexts.jsonl` keeps the later piece's own) and reports no
+`row_split`. A data.json stored before a rule change no longer revalidates: its
+links are recomputed and compared.
 
 An open-top continuation row can be recovered when its printed vertical
 rulings align with the preceding page's grid, each cell has a single text line,

@@ -174,3 +174,113 @@ def test_numbered_clause_continuation_can_start_with_a_capitalized_party_role():
     assert links[0]['kind']=='paragraph_continuation_candidate'
     md,html=render_blocks(data)
     assert 'source.pdf#page=1' in md and 'source.pdf#page=2' in md
+
+
+def footed_fixture(footer='Order in Petition No. 9/TT/2021', pages=4):
+    """A table cut at a page foot, with a running line above the page number that block building keeps as a paragraph."""
+    data=table_fixture()
+    for n in range(3,pages+1):
+        extra=deepcopy(data['pages'][1]);extra.update(id=f'd:p{n}',page=n);data['pages'].append(extra)
+        data['layout'].append(dict(page=n,width=600,height=1000,glyphs=[]))
+    for page in data['pages']:
+        page['text']=f"{page['text']}\n{footer}\nPage {page['page']} of {pages}";page['text_sha256']=sha256(page['text'].encode()).hexdigest()
+    first=data['pages'][0];at=first['text'].index(footer)
+    data['document_blocks']['blocks'].insert(1,dict(id='foot',kind='paragraph',order=1,spans=[span(first,at,at+len(footer))],
+                                                   parent_unit_ids=['u'],bbox=[50,985,350,992],semantic_state='candidate'))
+    return data
+
+
+def test_a_running_line_above_the_page_number_does_not_end_a_table():
+    data=footed_fixture()
+    link=build_continuations(data)['links'][0]
+    assert (link['from_id'],link['to_id'])==('t1','t2')
+
+
+@pytest.mark.parametrize('case',['once','prose'])
+def test_a_line_printed_once_at_a_page_foot_still_ends_a_table(case):
+    data=footed_fixture()
+    if case=='once':
+        for page in data['pages'][1:]:page['text']=page['text'].replace('Order in Petition No. 9/TT/2021','Closing words')
+    else:
+        block=data['document_blocks']['blocks'][1];page=data['pages'][0]
+        block['spans']=[span(page,0,len('Entity Amount'))]
+    result=build_continuations(data)
+    assert not [l for l in result['links'] if l['kind']=='table_continuation_candidate']
+    assert result['unresolved_boundaries'][0]['reason']=='intervening_body_content_or_new_section'
+
+
+def split_cells_fixture():
+    """Page one's grid has extra empty columns from split rules; page two repeats the header over a clean grid."""
+    data=table_fixture()
+    clean_head=[['Particulars','Asset-1',''],['','2017-18','2018-19']]
+    rows=[(['Particulars','','Asset-1','','',''],['','','2017-18','','2018-19',''],['Depreciation','','24.81','','46.49','']),
+          (None,None,['Total','168.83','266.94'])]
+    a,b=data['tables']
+    a['cells']=list(rows[0]);b['cells']=clean_head+[['O&M Expenses','86.42','116.81'],rows[1][2]]
+    def spans(table,places):
+        return [dict(id=f"{table['id']}:r{r}:c{c}",row=r,column=c,row_span=1,column_span=1,text=value,
+                     bbox=[places[c][0],table['bbox'][1],places[c][1],table['bbox'][3]],role_candidate='unresolved')
+                for r,row in enumerate(table['cells']) for c,value in enumerate(row) if value]
+    # As printed: the filled cells sit in the same places on both pages; only the raw column numbers differ.
+    a['cell_spans']=spans(a,{0:(50,150),2:(150,250),4:(250,350)});b['cell_spans']=spans(b,{0:(50,150),1:(150,250),2:(250,350)})
+    return data
+
+
+def test_extra_empty_columns_do_not_hide_a_continuation_with_the_same_value_columns():
+    data=split_cells_fixture();original=deepcopy(data)
+    link=[l for l in build_continuations(data)['links'] if l['kind']=='table_continuation_candidate'][0]
+    assert (link['from_id'],link['to_id'])==('t1','t2')
+    assert 'matching_value_columns' in link['signals']
+    assert link['case']=='header_repeated' and link['first_data_row']==2
+    assert data==original
+
+
+@pytest.mark.parametrize('case',['words','places','count'])
+def test_a_different_table_below_is_not_joined_through_value_columns(case):
+    data=split_cells_fixture();b=data['tables'][1]
+    if case=='words':b['cells'][0]=['Particulars','Asset-2','']
+    elif case=='places':
+        for cell in b['cell_spans']:
+            if cell['column']==2:cell['bbox'][0]+=60;cell['bbox'][2]+=60
+    else:
+        b['cells']=[row+['1.00'] for row in b['cells']]
+        b['cell_spans'].append(dict(id='t2:extra',row=2,column=3,row_span=1,column_span=1,text='1.00',bbox=[350,20,420,200],role_candidate='unresolved'))
+    assert not [l for l in build_continuations(data)['links'] if l['kind']=='table_continuation_candidate']
+
+
+def titled_fixture(first, second):
+    """Two four-column tables, each opening with a one-cell title row; the blank cells agree."""
+    data=table_fixture()
+    for table,title in zip(data['tables'],(first,second)):
+        table['cells']=[[title,'','',''],['Add: discharge','0.00','0.53','5.82']]
+        table['cell_spans']=[dict(id=f"{table['id']}:r{r}:c{c}",row=r,column=c,row_span=1,column_span=1,text=value,
+                                  bbox=[50+c*75,table['bbox'][1],125+c*75,table['bbox'][3]],role_candidate='unresolved')
+                             for r,row in enumerate(table['cells']) for c,value in enumerate(row)]
+    return data
+
+
+def test_a_title_that_differs_only_by_its_number_is_not_a_repeated_header():
+    # A real pair: the Asset-9 table ended at a page foot and the Asset-10 table began overleaf under the same layout.
+    result=build_continuations(titled_fixture('Asset-9','Asset-10'))
+    assert not [l for l in result['links'] if l['kind']=='table_continuation_candidate']
+    assert result['unresolved_boundaries'][0]['reason']=='new_or_conflicting_header'
+    assert build_continuations(titled_fixture('Asset-9','Asset-9'))['links'][0]['repeated_header_candidate']
+    assert build_continuations(titled_fixture('Asset-9','Asset-9 (contd.)'))['links'][0]['repeated_header_candidate']
+
+
+def test_a_value_column_link_does_not_hand_headers_down_by_raw_column_number():
+    # Review of PR 67: the two grids differ, so the earlier header's column numbers would label the wrong figures.
+    from local_vector_batch.table_contexts import iter_table_contexts
+    data=split_cells_fixture()
+    for cell in data['tables'][0]['cell_spans']:
+        if cell['row']<2:cell['role_candidate']='header'
+    for page,table in zip(data['pages'],data['tables']):
+        page['text']='\n'.join(' '.join(v for v in row if v) for row in table['cells']);page['text_sha256']=sha256(page['text'].encode()).hexdigest()
+    link=[l for l in build_continuations(data)['links'] if l['kind']=='table_continuation_candidate'][0]
+    assert 'matching_value_columns' in link['signals'] and link['row_split'] is None
+    data['document_model']={'continuations':{'links':[link]}}
+    later=list(iter_table_contexts(data))[1]
+    assert later['continuation']['continues_table_id']=='t1'
+    assert later['header_source_table_id']=='t2'
+    used={h['table_id'] for cell in later['cells'] for h in cell['column_header_candidates']}
+    assert used<={'t2'}
