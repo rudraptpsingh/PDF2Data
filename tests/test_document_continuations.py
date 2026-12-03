@@ -266,3 +266,21 @@ def test_a_title_that_differs_only_by_its_number_is_not_a_repeated_header():
     assert result['unresolved_boundaries'][0]['reason']=='new_or_conflicting_header'
     assert build_continuations(titled_fixture('Asset-9','Asset-9'))['links'][0]['repeated_header_candidate']
     assert build_continuations(titled_fixture('Asset-9','Asset-9 (contd.)'))['links'][0]['repeated_header_candidate']
+
+
+def test_a_value_column_link_does_not_hand_headers_down_by_raw_column_number():
+    # Review of PR 67: the two grids differ, so the earlier header's column numbers would label the wrong figures.
+    from local_vector_batch.table_contexts import iter_table_contexts
+    data=split_cells_fixture()
+    for cell in data['tables'][0]['cell_spans']:
+        if cell['row']<2:cell['role_candidate']='header'
+    for page,table in zip(data['pages'],data['tables']):
+        page['text']='\n'.join(' '.join(v for v in row if v) for row in table['cells']);page['text_sha256']=sha256(page['text'].encode()).hexdigest()
+    link=[l for l in build_continuations(data)['links'] if l['kind']=='table_continuation_candidate'][0]
+    assert 'matching_value_columns' in link['signals'] and link['row_split'] is None
+    data['document_model']={'continuations':{'links':[link]}}
+    later=list(iter_table_contexts(data))[1]
+    assert later['continuation']['continues_table_id']=='t1'
+    assert later['header_source_table_id']=='t2'
+    used={h['table_id'] for cell in later['cells'] for h in cell['column_header_candidates']}
+    assert used<={'t2'}

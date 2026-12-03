@@ -280,7 +280,7 @@ def build_continuations(data):
             else:
                 roots[b['id']] = root
                 first_data = by_values if by_values is not None else 1 if repeated or section else 0
-                split = _row_split(a, b, repeated or section)
+                split = None if by_values is not None else _row_split(a, b, repeated or section)  # compared by raw column
                 signals = ['matching_value_columns', 'total_only_on_later_page'] if by_values is not None else ['same_column_count']
                 if geometry and by_values is None: signals.append('matching_column_boundaries')
                 if repeated: signals.append('repeated_header')

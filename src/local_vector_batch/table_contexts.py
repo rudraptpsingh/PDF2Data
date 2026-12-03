@@ -88,7 +88,8 @@ def iter_table_contexts(data):
                                       **text_evidence(value,page['text'])))
         origin = table
         continuation = inherited.get(table['id'])
-        if continuation:
+        # A value-column link joins two grids whose raw column numbers differ, so headers are not handed down by number.
+        if continuation and 'matching_value_columns' not in continuation.get('signals', []):
             origin = tables[continuation['header_context']['table_id']]
         header_row = table_header_candidate(origin)
         unit_rows = secondary_unit_header_rows(origin)

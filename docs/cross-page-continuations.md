@@ -85,6 +85,10 @@ pair is linked (`matching_value_columns`) only when the earlier piece has no
 total row, the later one has, both sit at the page boundary with nothing between
 them, their figure cells sit in the same horizontal places, and a header the
 later piece prints repeats the same words.
+Because the raw column numbers differ, such a link hands no header cells down by
+column number (`table-contexts.jsonl` keeps the later piece's own) and reports no
+`row_split`. A data.json stored before a rule change no longer revalidates: its
+links are recomputed and compared.
 
 An open-top continuation row can be recovered when its printed vertical
 rulings align with the preceding page's grid, each cell has a single text line,
