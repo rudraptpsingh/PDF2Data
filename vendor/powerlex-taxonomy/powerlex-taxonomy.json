@@ -58052,6 +58052,101 @@
      ]
     },
     {
+     "id": "instrument_type",
+     "label": "Instrument type",
+     "area": "regulatory",
+     "shown_in": "matrix",
+     "applies": "every regulatory document; a rules-only reading kept beside the source-label type, never replacing it",
+     "contract_fields": [
+      "subtype"
+     ],
+     "states": [
+      "act",
+      "bill",
+      "ordinance",
+      "rules",
+      "regulations",
+      "code",
+      "guidelines",
+      "bidding_document",
+      "procedure",
+      "policy",
+      "scheme",
+      "order",
+      "statement_of_reasons",
+      "explanatory_memorandum",
+      "corrigendum",
+      "public_notice",
+      "notification"
+     ]
+    },
+    {
+     "id": "instrument_amendment",
+     "label": "Amendment mark",
+     "area": "regulatory",
+     "shown_in": "matrix",
+     "applies": "instruments, drafts and papers whose own title or enacting words say they amend; absent when not marked",
+     "contract_fields": [
+      "amendment_number"
+     ],
+     "states": [
+      "amendment"
+     ]
+    },
+    {
+     "id": "instrument_draft",
+     "label": "Draft mark",
+     "area": "regulatory",
+     "shown_in": "matrix",
+     "applies": "instruments and papers about a draft; \"may be called\" appears in drafts too, so it never decides this; absent when not marked",
+     "contract_fields": [
+      "instrument_version"
+     ],
+     "states": [
+      "draft"
+     ]
+    },
+    {
+     "id": "issued_as",
+     "label": "Issued as",
+     "area": "regulatory",
+     "shown_in": "matrix",
+     "applies": "regulatory documents with a first-page heading",
+     "contract_fields": [
+      "subtype"
+     ],
+     "states": [
+      "notification",
+      "resolution",
+      "order",
+      "none"
+     ]
+    },
+    {
+     "id": "gazette_part",
+     "label": "Gazette Part and Section",
+     "area": "regulatory",
+     "shown_in": "matrix",
+     "applies": "gazette copies and documents printing their own publication line",
+     "contract_fields": [
+      "gazette_reference"
+     ]
+    },
+    {
+     "id": "gazette_issue",
+     "label": "Gazette issue kind",
+     "area": "regulatory",
+     "shown_in": "matrix",
+     "applies": "gazette copies and documents printing their own publication line",
+     "contract_fields": [
+      "gazette_reference"
+     ],
+     "states": [
+      "extraordinary",
+      "weekly"
+     ]
+    },
+    {
      "id": "file_no",
      "label": "File no.",
      "area": "regulatory",
@@ -60528,6 +60623,210 @@
     "para"
    ],
    "note": "\"shall stay in force up to FY 2021-22\" ends on 31 March of the later year; \"subject to the provision of Regulation 4.1\" is kept beside the date as the proviso; \"These Regulations shall come into force ... and shall stay in force up to ...\" is the instrument's own sunset."
+  },
+  "instrument_types": {
+   "about": "instrument_type: what a regulatory document is, read from its own heading, title and enacting words. A reading kept beside the source-label type, never replacing it. title_words are the nouns a title ends with; starts open a title line; headings stand alone on a line. heading_types names the first-page heading types that settle the type by themselves.",
+   "types": {
+    "act": {
+     "label": "Act",
+     "title_words": [
+      "act"
+     ]
+    },
+    "bill": {
+     "label": "Bill",
+     "title_words": [
+      "bill"
+     ]
+    },
+    "ordinance": {
+     "label": "Ordinance",
+     "title_words": [
+      "ordinance"
+     ]
+    },
+    "rules": {
+     "label": "Rules",
+     "title_words": [
+      "rules"
+     ]
+    },
+    "regulations": {
+     "label": "Regulations",
+     "title_words": [
+      "regulations",
+      "regulation"
+     ]
+    },
+    "code": {
+     "label": "Code",
+     "title_words": [
+      "code",
+      "grid code",
+      "supply code"
+     ]
+    },
+    "guidelines": {
+     "label": "Guidelines",
+     "title_words": [
+      "guidelines"
+     ],
+     "starts": [
+      "guidelines for",
+      "guidelines on",
+      "revised guidelines",
+      "amendment to the guidelines",
+      "amendments to the guidelines"
+     ]
+    },
+    "bidding_document": {
+     "label": "Bidding document",
+     "title_words": [
+      "bidding document",
+      "bidding documents"
+     ],
+     "starts": [
+      "standard bidding document",
+      "standard bidding documents",
+      "request for proposal",
+      "request for qualification",
+      "request for selection",
+      "model power purchase agreement",
+      "model transmission service agreement"
+     ]
+    },
+    "procedure": {
+     "label": "Procedure",
+     "title_words": [
+      "procedure"
+     ],
+     "starts": [
+      "procedure for",
+      "detailed procedure",
+      "operating procedure"
+     ],
+     "heading_types": [
+      "procedure"
+     ]
+    },
+    "policy": {
+     "label": "Policy",
+     "title_words": [
+      "policy"
+     ],
+     "starts": [
+      "national electricity policy",
+      "national tariff policy",
+      "tariff policy"
+     ]
+    },
+    "scheme": {
+     "label": "Scheme",
+     "title_words": [
+      "scheme"
+     ],
+     "starts": [
+      "scheme for"
+     ]
+    },
+    "order": {
+     "label": "Order",
+     "title_words": [
+      "order"
+     ],
+     "heading_types": [
+      "order"
+     ]
+    },
+    "statement_of_reasons": {
+     "label": "Statement of reasons",
+     "heading_types": [
+      "statement_of_reasons"
+     ]
+    },
+    "explanatory_memorandum": {
+     "label": "Explanatory memorandum",
+     "heading_types": [
+      "explanatory_memorandum"
+     ]
+    },
+    "corrigendum": {
+     "label": "Corrigendum",
+     "heading_types": [
+      "corrigendum"
+     ]
+    },
+    "public_notice": {
+     "label": "Public notice",
+     "heading_types": [
+      "public_notice"
+     ]
+    },
+    "notification": {
+     "label": "Notification appointing a date or notifying rates",
+     "heading_types": [
+      "commencement_notification",
+      "escalation_notification"
+     ]
+    }
+   },
+   "marks": {
+    "amendment": [
+     "amendment",
+     "amendments",
+     "to amend",
+     "to further amend"
+    ],
+    "draft": [
+     "draft"
+    ]
+   }
+  },
+  "issued_as": {
+   "about": "issued_as: the form the instrument was issued in, from the heading line it prints. A resolution is its own value, never folded into notification. none: the page heads itself something else (a statement of reasons, procedure, public notice) and prints no such line; a page with no heading line at all is left unread.",
+   "headings": {
+    "notification": [
+     "notification",
+     "अधिसूचना"
+    ],
+    "resolution": [
+     "resolution",
+     "संकल्प"
+    ],
+    "order": [
+     "order",
+     "office order",
+     "suo motu order",
+     "आदेश"
+    ]
+   },
+   "none_heading_types": [
+    "statement_of_reasons",
+    "explanatory_memorandum",
+    "corrigendum",
+    "public_notice",
+    "procedure"
+   ]
+  },
+  "gazette_parts": {
+   "about": "gazette_part: the Part and Section (and sub-section) of the Gazette the document itself was published in, from its masthead or its own \"to be published in\" line, never from a citation; written \"II s.3(i)\". doubtful: pairs a misread Roman III produces (PDF text reads it as II or I): the reader abstains. gazette_issue: extraordinary or weekly, from the same lines.",
+   "doubtful": [
+    "I s.3",
+    "I s.4",
+    "II s.4"
+   ],
+   "issue_kinds": {
+    "extraordinary": [
+     "extraordinary",
+     "extra ordinary",
+     "असाधारण"
+    ],
+    "weekly": [
+     "weekly",
+     "weekly gazette",
+     "साप्ताहिक"
+    ]
+   }
   }
  },
  "cause_lists": {
@@ -93693,6 +93992,6 @@
    "withdrawn_reason": "Text checked in the desktop index: the document is a Gazette of India Extraordinary, Part II Section 3(ii), S.O. notification by the Ministry of Power (TBCB schemes on NCT recommendation, BPC appointment), so Map's stored MoP-08 is right. Issuer MOP stands. See corrections/2026-11-13-nct-decision.md"
   }
  ],
- "version": "0.2.96",
- "sha256": "4cdeeb0a8bf5806af85b9785fc32f200db463553c5c7573406362745b47c8981"
+ "version": "0.2.97",
+ "sha256": "6af9026b74789637a2ed346c7ee6aa150ba7d5ca86226fdd6a750f4ffed7fb6f"
 }
