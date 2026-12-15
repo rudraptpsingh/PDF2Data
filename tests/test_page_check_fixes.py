@@ -148,7 +148,7 @@ def test_dispute_neither_reader_confirms_holds_the_page():
 def _order_case(selected, independent, tokens, **overrides):
     geometry = {"reason": "independent_order_or_numbers_disagree", "unaccounted_ink_pixels": 0,
                 "unresolved_visual_regions": [], "rendered_image_sha256": "a" * 64}
-    proof = {"kind": "native_ruled_table_grid", "tables": [{"token_counts": dict(Counter(tokens))}]}
+    proof = {"kind": "native_ruled_table_grid", "tables": [{"line_order_text": tokens}]}
     components = {"layout": {"state": "pass", "basis": "native_tables_bounded_by_drawn_rules_and_native_words"},
                   "ordered_operators": {"state": "pass"},
                   "source_render": {"state": "fail", "reason": "independent_order_or_numbers_disagree"}}
@@ -159,12 +159,12 @@ def _order_case(selected, independent, tokens, **overrides):
 
 SEL = "Sl Applicant\n1 Zenataris 66 MW\nRenewable\n2 Ayana 171.6 MW\nEnergy"
 IND = "Sl Applicant\n1 Zenataris Renewable 66 MW\n2 Ayana Energy 171.6 MW"
-CELLS = [t.casefold() for t in "1 zenataris renewable 66 mw 2 ayana energy 171.6 mw".split()]
+CELLS = "1 Zenataris 66 MW\nRenewable\n2 Ayana 171.6 MW\nEnergy"
 
 
 def test_order_only_inside_proven_table_cells_passes():
     disputed = _order_case(SEL, IND, CELLS)
-    pieces = {p for c in CELLS for p in qg.WORD.findall(qg._normalized(c))}
+    pieces = set(qg.WORD.findall(qg._normalized(CELLS)))
     assert disputed and "renewable" in disputed and set(disputed) <= pieces
 
 
@@ -179,7 +179,7 @@ def _disputed(a, b):
 
 
 def test_order_only_needs_the_tokens_inside_proven_cells():
-    assert _order_case(SEL, IND, [t for t in CELLS if t != "renewable"]) is None
+    assert _order_case(SEL, IND, CELLS.replace("Renewable", "Wind")) is None
 
 
 def test_order_only_needs_identical_words():
@@ -200,7 +200,14 @@ def test_token_both_readers_hold_but_selected_dropped_is_held():
 
 def test_swapped_prose_values_that_also_occur_in_a_table_are_held():
     sel, ind = "Rs 10 penalty and Rs 20 fee", "Rs 20 penalty and Rs 10 fee"
-    assert _order_case(sel, ind, ["10", "20"]) is None
+    assert _order_case(sel, ind, "10 20") is None
+    # the reviewer's cases: a prose copy of the table's own words, and values interleaved with table words
+    prose = "Rs 10 penalty and Rs 20 fee. T: Rs 10 penalty and Rs 20"
+    assert _order_case(prose, prose.replace("Rs 10 penalty and Rs 20 fee", "Rs 20 penalty and Rs 10 fee"),
+                       "Rs 10 penalty and Rs 20") is None
+    # the page holds the table's own words too, so a prose copy is outnumbered and cannot claim the table
+    assert _order_case("pay 10 within 20 days. 10 within 20", "pay 20 within 10 days. 10 within 20",
+                       "10 within 20") is None
 
 
 def test_receipt_provenance_failure_is_never_overridden():

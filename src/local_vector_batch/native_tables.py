@@ -171,10 +171,11 @@ def horizontal_bar(obj: dict) -> bool:
 def white_fill_beneath_text(page) -> bool:
     """No white fill is painted after (over) a glyph it covers, walking the page's content stream in paint order.
 
-    pdfplumber's layout keeps characters and paths in the order the page paints them. A white rectangle drawn on top
-    of text hides that text while the text layer still reads it, so such a page never counts as plain shading.
+    pdfplumber's layout (opened without laparams, as the gate does) keeps characters and paths in the order the page
+    paints them. Any white fill drawn on top of text hides that text while the text layer still reads it, so such a
+    page never counts as plain shading.
     """
-    from pdfminer.layout import LTChar, LTRect, LTContainer
+    from pdfminer.layout import LTChar, LTCurve, LTContainer
     painted = []
 
     def walk(obj):
@@ -182,7 +183,7 @@ def white_fill_beneath_text(page) -> bool:
             if isinstance(child, LTChar):
                 if child.get_text().strip():
                     painted.append((child.x0, child.y0, child.x1, child.y1))
-            elif isinstance(child, LTRect):
+            elif isinstance(child, LTCurve):  # rectangles, lines and any other filled path
                 if child.fill and not child.stroke and white_paint(child.non_stroking_color):
                     if any(min(child.x1, x1) - max(child.x0, x0) > .5 and min(child.y1, y1) - max(child.y0, y0) > .5
                            for x0, y0, x1, y1 in painted):

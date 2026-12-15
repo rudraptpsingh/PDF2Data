@@ -74,6 +74,7 @@ def prove_table(table, words, h, v, settings=SETTINGS):
                 _covered(v, x0, y0, y1, tol, need) and _covered(v, x1, y0, y1, tol, need)):
             return False, f"cell r{c['row']}c{c['column']} edge not drawn"
     inside = defaultdict(list)
+    in_table = []
     for x0, y0, x1, y1, text in words:
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         if not (tx0 - slack <= cx <= tx1 + slack and ty0 - slack <= cy <= ty1 + slack):
@@ -83,6 +84,7 @@ def prove_table(table, words, h, v, settings=SETTINGS):
         if len(homes) != 1:
             return False, "a word is not inside exactly one cell"
         inside[homes[0]].append(text)
+        in_table.append((y0, x0, text))
     tokens = 0
     for i, c in enumerate(cells):
         native = " ".join(inside[i])
@@ -93,7 +95,18 @@ def prove_table(table, words, h, v, settings=SETTINGS):
     return True, {"table_id": table.get("id"), "table_geometry_sha256": table.get("table_geometry_sha256"),
                   "rows": table.get("row_count"), "columns": table.get("column_count"), "cells": len(cells),
                   "tokens_checked": tokens,
-                  "token_counts": dict(sum((_tokens(" ".join(inside[i])) for i in range(len(cells))), Counter()))}
+                  "line_order_text": _line_order(in_table)}
+
+
+def _line_order(words, tolerance=3.0):
+    """The table's native words as a page reader reads them: physical lines top to bottom, left to right."""
+    lines = []
+    for top, x0, text in sorted(words):
+        if lines and top - lines[-1][0] <= tolerance:
+            lines[-1][1].append((x0, text))
+        else:
+            lines.append([top, [(x0, text)]])
+    return "\n".join(" ".join(t for _, t in sorted(line)) for _, line in lines)
 
 
 def native_table_grid_proof(page: dict, tables: list, source_page, source_pdf_sha256: str):

@@ -786,11 +786,12 @@ def _order_only_inside_proven_tables(text, independent_text, source_geometry, la
             and components["ordered_operators"]["state"] == "pass"):
         return None
     from difflib import SequenceMatcher
-    cells = Counter()
-    for table in layout_proof.get("tables") or []:
-        for token, count in (table.get("token_counts") or {}).items():
-            for piece in WORD.findall(_normalized(token)) + NUMBER.findall(_normalized(token)):
-                cells[piece] += count
+    tables = [_normalized(t.get("line_order_text") or "") for t in layout_proof.get("tables") or []]
+
+    def occurrences(seq, window):
+        n = len(window)
+        return sum(seq[i:i + n] == window for i in range(len(seq) - n + 1))
+
     a, b = _normalized(text), _normalized(independent_text)
     disputed = set()
     for split in (WORD.findall, NUMBER.findall):
@@ -800,15 +801,17 @@ def _order_only_inside_proven_tables(text, independent_text, source_geometry, la
         edits = [op for op in SequenceMatcher(a=x, b=y, autojunk=False).get_opcodes() if op[0] != "equal"]
         if not edits:
             continue
-        # One contiguous stretch holds every disagreement, both readers hold the same tokens in it, and the
-        # whole stretch (not just the moved tokens) is table cell content, counted with multiplicity: prose
-        # between two disputes, or a swap of values that also occur in a table, does not fit.
+        # One contiguous stretch holds every disagreement and both readers hold the same tokens in it. The stretch
+        # must be the table's own words: it reads contiguously in a proven table's native line order, and it occurs
+        # in the selected page no more often than in the tables, so a prose copy of the same words cannot claim it.
         i1, i2 = edits[0][1], edits[-1][2]
         j1, j2 = edits[0][3], edits[-1][4]
         window = x[i1:i2]
         if Counter(window) != Counter(y[j1:j2]):
             return None
-        if Counter(window) - cells:
+        table_seqs = [split(t) for t in tables]
+        in_tables = sum(occurrences(seq, window) for seq in table_seqs)
+        if not in_tables or occurrences(x, window) > in_tables:
             return None
         disputed.update(window)
     if not disputed:
