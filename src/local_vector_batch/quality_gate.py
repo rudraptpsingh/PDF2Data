@@ -738,11 +738,20 @@ def assess_page(page: dict, *, source_pdf_sha256: str | None,
     else:
         components["layout"] = _component("fail", "table_cells_or_numeric_values_unproven", tables=table_count)
 
+    order_only = _order_only_inside_proven_tables(text, independent_text, source_geometry, layout_proof,
+                                                  components)
+    if order_only:
+        for name in ("source_render", "words_and_order", "ordered_numbers"):
+            if components[name]["state"] == "fail":
+                components[name] = _component("pass", basis="order_only_disagreement_inside_proven_native_tables",
+                                              disputed_tokens=order_only)
+
     required = ("text_content", "language", "source_render", "words_and_order",
                 "ordered_numbers", "ordered_operators", "layout")
     missing = [name for name in required if components[name]["state"] == "unknown"]
     failed = [name for name in required if components[name]["state"] == "fail"]
-    page_complete = bool(source_geometry and source_geometry.get("page_complete", True))
+    # Order-only pages have every source ink pixel accounted for (checked above); only the reader order differed.
+    page_complete = bool(order_only) or bool(source_geometry and source_geometry.get("page_complete", True))
     if not page_complete:
         missing.append("complete_page_visual_accounting")
     return {"source_pdf_sha256": package_pdf_sha256, "page": page["page"],
@@ -754,6 +763,65 @@ def assess_page(page: dict, *, source_pdf_sha256: str | None,
             "outcome": "repair_required" if missing or failed else "auto_accepted",
             "components": components, "missing_evidence": missing, "failed_components": failed,
             "acceptance_scope": "machine_verified_extraction" if not (missing or failed) else "none"}
+
+
+def _order_only_inside_proven_tables(text, independent_text, source_geometry, layout_proof, components):
+    """Disputed tokens when the readers differ only in order, and only inside tables proven from drawn rules.
+
+    Wrapped table cells are read row-band by row-band by one reader and cell by cell by another. When every source
+    ink pixel is accounted for, the page's tables are proven (every cell bounded by drawn rules and equal to the
+    native words inside it), both readers hold exactly the same words and numbers, and every token whose position
+    differs belongs to a proven table cell, the disagreement is reading order inside proven cells. Returns the sorted
+    disputed tokens, or None.
+    """
+    if not (independent_text and source_geometry and layout_proof
+            and components["source_render"].get("reason") == "independent_order_or_numbers_disagree"
+            and source_geometry.get("reason") == "independent_order_or_numbers_disagree"
+            and re.fullmatch(r"[0-9a-f]{64}", source_geometry.get("rendered_image_sha256") or "")
+            and source_geometry.get("unaccounted_ink_pixels") == 0
+            and source_geometry.get("unresolved_visual_regions") == []
+            and layout_proof.get("kind") == "native_ruled_table_grid"
+            and components["layout"]["state"] == "pass"
+            and components["layout"].get("basis") == "native_tables_bounded_by_drawn_rules_and_native_words"
+            and components["ordered_operators"]["state"] == "pass"):
+        return None
+    from difflib import SequenceMatcher
+    tables = [_normalized(t.get("line_order_text") or "") for t in layout_proof.get("tables") or []]
+
+    def occurrences(seq, window):
+        n = len(window)
+        return sum(seq[i:i + n] == window for i in range(len(seq) - n + 1))
+
+    a, b = _normalized(text), _normalized(independent_text)
+    disputed = set()
+    for split in (WORD.findall, NUMBER.findall):
+        x, y = split(a), split(b)
+        if Counter(x) != Counter(y):
+            return None
+        edits = [op for op in SequenceMatcher(a=x, b=y, autojunk=False).get_opcodes() if op[0] != "equal"]
+        if not edits:
+            continue
+        # One contiguous stretch holds every disagreement and both readers hold the same tokens in it. The stretch
+        # must be the table's own words: it reads contiguously in a proven table's native line order, and it occurs
+        # in the selected page no more often than in the tables, so a prose copy of the same words cannot claim it.
+        i1, i2 = edits[0][1], edits[-1][2]
+        j1, j2 = edits[0][3], edits[-1][4]
+        window = x[i1:i2]
+        if Counter(window) != Counter(y[j1:j2]):
+            return None
+        table_seqs = [split(t) for t in tables]
+        in_tables = sum(occurrences(seq, window) for seq in table_seqs)
+        if not in_tables or occurrences(x, window) > in_tables:
+            return None
+        # Token by token too: no moved word or number appears on the page more often than in the proven tables,
+        # so none of them can come from prose (a prose copy would be read as the table's line order).
+        moved = {t for op in edits for t in x[op[1]:op[2]] + y[op[3]:op[4]]}
+        if Counter(t for t in x if t in moved) - sum((Counter(seq) for seq in table_seqs), Counter()):
+            return None
+        disputed.update(window)
+    if not disputed:
+        return None
+    return sorted(disputed)
 
 
 def assess_package(package: Path, source_pdf: Path, *, pages: list[int] | None = None,
@@ -793,6 +861,36 @@ def assess_package(package: Path, source_pdf: Path, *, pages: list[int] | None =
     if selected - {page["page"] for page in raw_pages}:
         raise ValueError("requested physical page is absent")
     tables = json.loads((package / "tables.json").read_text(encoding="utf-8"))
+    # Raw candidates that the original page draws only as invisible white shading are prose, not
+    # tables: re-checked from the source objects here, recorded per page, and left out of the layout table count.
+    invisible_by_page = {}
+    candidates = [t for t in tables if t.get("page") in selected
+                  and t.get("detection_method") == "unresolved_raw_candidate_no_filtered_ruling_match"]
+    if candidates:
+        import pdfplumber
+        from .native_tables import invisible_fill_candidate
+        from .native_tables import white_fill_beneath_text
+        unhidden = {}
+
+        try:
+            with pdfplumber.open(source_pdf) as native_pdf:
+                for table in candidates:
+                    native_page = native_pdf.pages[table["page"] - 1]
+                    try:
+                        record = invisible_fill_candidate(native_page, table)
+                    except Exception:
+                        record = None  # an unreadable page keeps the candidate as a table
+                    if record and table["page"] not in unhidden:
+                        try:
+                            unhidden[table["page"]] = white_fill_beneath_text(native_page)
+                        except Exception:
+                            unhidden[table["page"]] = False
+                    if record and unhidden[table["page"]]:
+                        invisible_by_page.setdefault(table["page"], []).append(record)
+        except Exception:
+            invisible_by_page = {}  # an unreadable source keeps every candidate as a table
+    invisible_ids = {r["table_id"] for records in invisible_by_page.values() for r in records}
+    tables = [t for t in tables if t.get("id") not in invisible_ids]
     table_counts = Counter(table["page"] for table in tables)
     independent_by_page = dict(independent_by_page or {})
     independent_metadata_by_page = dict(independent_metadata_by_page or {})
@@ -973,6 +1071,8 @@ def assess_package(package: Path, source_pdf: Path, *, pages: list[int] | None =
         result["independent_text_sha256"] = (hashlib.sha256(independent_by_page[page["page"]].encode()).hexdigest()
                                               if page["page"] in independent_by_page else None)
         result['independent_reader_basis']=independent_metadata_by_page.get(page['page'],{}).get('basis','caller_supplied_or_plain_native_fallback')
+        if page["page"] in invisible_by_page:
+            result["invisible_fill_candidates_not_tables"] = invisible_by_page[page["page"]]
         results.append(result)
     outcomes = Counter(row["outcome"] for row in results)
     return {"schema_version": 1, "package_outcome": "assessed",

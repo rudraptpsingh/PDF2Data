@@ -116,6 +116,86 @@ def candidate_source_diagnostic(page, found):
             'source_quality_clearance':False,'semantic_table_proven':False}
 
 
+def white_paint(color) -> bool:
+    """Exact white in grey, RGB or CMYK: paint that is invisible on a white page."""
+    if isinstance(color,(int,float)):return color==1
+    if isinstance(color,(tuple,list)):
+        return (len(color)in(1,3) and all(c==1 for c in color))or(len(color)==4 and all(c==0 for c in color))
+    return False
+
+
+def invisible_rectangle(obj: dict) -> bool:
+    """A filled, unstroked, exactly white rectangle: Word's paragraph shading, never a visible table border."""
+    return obj.get('object_type','rect')=='rect' and bool(obj.get('fill')) and not obj.get('stroke') and white_paint(
+        obj.get('non_stroking_color'))
+
+
+def invisible_fill_candidate(page, table: dict):
+    """Fresh source check that a retained single-column raw candidate is paragraph shading, not a table.
+
+    The detector keeps raw candidates that real rulings do not explain, so a faint true grid is never lost. In a
+    candidate drawn only by invisible rectangles, or a single-column candidate whose rectangles are all either invisible (white fill, no stroke: Word's
+    per-paragraph shading, which spans several text lines) or thin horizontal bars (heading underlines, the footer
+    rule), and which holds no line or curve, nothing draws a column: it is prose read top to bottom. Any vertical
+    rule, visible box, line or curve keeps it a table. Cached labels grant nothing; the original page objects decide.
+    Returns the record or None.
+    """
+    if table.get('detection_method')!='unresolved_raw_candidate_no_filtered_ruling_match' or not table.get('bbox'):
+        return None
+    x0,y0,x1,y1=table['bbox']
+    def inside(obj):
+        return min(x1,obj['x1'])+.5>=max(x0,obj['x0']) and min(y1,obj['bottom'])+.5>=max(y0,obj['top'])
+    rects=[r for r in page.rects if inside(r)]
+    white=[r for r in rects if invisible_rectangle(r)]
+    bars=[r for r in rects if not invisible_rectangle(r) and horizontal_bar(r)]
+    if not white or len(white)+len(bars)!=len(rects):return None
+    if bars and table.get('column_count')!=1:return None  # a bar beside columns could be a real table's rule
+    if table.get('column_count')!=1 and any(
+            min(r['bottom'],q['bottom'])-max(r['top'],q['top'])>1 for i,r in enumerate(white) for q in white[i+1:]):
+        return None  # fills side by side in one row band shade cells of a borderless table, not paragraphs
+    if any(inside(o) for o in [*page.lines,*page.curves]):return None
+    return {'table_id':table.get('id'),'bbox':[float(v)for v in table['bbox']],'white_rectangles':len(white),
+            'horizontal_bars':[[round(float(r[k]),2)for k in('x0','top','x1','bottom')]for r in bars],
+            'basis':'single_column_paragraph_shading_without_vertical_rules'}
+
+
+HORIZONTAL_BAR_MAX_HEIGHT_PT=4.0
+
+
+def horizontal_bar(obj: dict) -> bool:
+    """A thin, wide, unstroked bar (underline or footer rule): it separates rows, never columns."""
+    height,width=float(obj['bottom'])-float(obj['top']),float(obj['x1'])-float(obj['x0'])
+    return not obj.get('stroke') and bool(obj.get('fill')) and height<=HORIZONTAL_BAR_MAX_HEIGHT_PT and width>=10*max(height,.1)
+
+
+def white_fill_beneath_text(page) -> bool:
+    """No white fill is painted after (over) a glyph it covers, walking the page's content stream in paint order.
+
+    pdfplumber's layout (opened without laparams, as the gate does) keeps characters and paths in the order the page
+    paints them. Any white fill drawn on top of text hides that text while the text layer still reads it, so such a
+    page never counts as plain shading.
+    """
+    from pdfminer.layout import LTChar, LTCurve, LTContainer
+    painted = []
+
+    def walk(obj):
+        for child in obj:
+            if isinstance(child, LTChar):
+                if child.get_text().strip():
+                    painted.append((child.x0, child.y0, child.x1, child.y1))
+            elif isinstance(child, LTCurve):  # rectangles, lines and any other filled path
+                if child.fill and not child.stroke and white_paint(child.non_stroking_color):
+                    if any(min(child.x1, x1) - max(child.x0, x0) > .5 and min(child.y1, y1) - max(child.y0, y0) > .5
+                           for x0, y0, x1, y1 in painted):
+                        return False
+            elif isinstance(child, LTContainer):
+                if walk(child) is False:
+                    return False
+        return True
+
+    return walk(page.layout)
+
+
 def white_fill_single_column_proof(page, found):
     """Classify an invisible fill grid, retaining its complete raw evidence.
 
@@ -130,12 +210,7 @@ def white_fill_single_column_proof(page, found):
     rects=diagnostic['intersecting_rectangles']
     if (len(rects)!=len(boxes) or diagnostic['retained_ruling_rectangles'] or
             diagnostic['intersecting_lines'] or diagnostic['intersecting_curves']):return None
-    def white(color):
-        if isinstance(color,(int,float)):return color==1
-        if isinstance(color,(tuple,list)):
-            return (len(color)in(1,3) and all(c==1 for c in color))or(len(color)==4 and all(c==0 for c in color))
-        return False
-    if any(not r['fill']or r['stroke']or not white(r['non_stroking_color'])for r in rects):return None
+    if any(not r['fill']or r['stroke']or not white_paint(r['non_stroking_color'])for r in rects):return None
     matching=[];used=set();glyph_counts=[]
     for box in boxes:
         matches=[i for i,r in enumerate(rects)if max(abs(a-b)for a,b in zip(box,r['bbox']))<=.5]
