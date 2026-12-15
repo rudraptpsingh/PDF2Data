@@ -28,9 +28,18 @@ def _tokens(text):
 
 
 def ruling_edges(source_page):
-    """([(y, x0, x1)], [(x, y0, y1)]) from pdfplumber line and rectangle edges, top-left points; no curve edges."""
+    """([(y, x0, x1)], [(x, y0, y1)]) from pdfplumber line and rectangle edges, top-left points; no curve edges.
+
+    Invisible rectangles (white fill, no stroke: paragraph shading) draw nothing, so their edges are never rules.
+    """
+    from .native_tables import invisible_rectangle
+    if hasattr(source_page, "filter"):
+        visible = source_page.filter(lambda obj: not (obj.get("object_type") == "rect" and invisible_rectangle(obj)))
+        edges = [e for e in visible.edges if e.get("object_type") in ("line", "rect_edge")]
+    else:
+        edges = (getattr(source_page, "line_edges", None) or []) + (getattr(source_page, "rect_edges", None) or [])
     h, v = [], []
-    for edge in (getattr(source_page, "line_edges", None) or []) + (getattr(source_page, "rect_edges", None) or []):
+    for edge in edges:
         if edge.get("orientation") == "h":
             h.append(((edge["top"] + edge["bottom"]) / 2, edge["x0"], edge["x1"]))
         elif edge.get("orientation") == "v":
@@ -83,7 +92,8 @@ def prove_table(table, words, h, v, settings=SETTINGS):
         tokens += sum(_tokens(native).values())
     return True, {"table_id": table.get("id"), "table_geometry_sha256": table.get("table_geometry_sha256"),
                   "rows": table.get("row_count"), "columns": table.get("column_count"), "cells": len(cells),
-                  "tokens_checked": tokens}
+                  "tokens_checked": tokens,
+                  "tokens": sorted({t for i in range(len(cells)) for t in _tokens(" ".join(inside[i]))})}
 
 
 def native_table_grid_proof(page: dict, tables: list, source_page, source_pdf_sha256: str):

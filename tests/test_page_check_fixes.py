@@ -1,0 +1,191 @@
+"""Page-check fixes from CERC day 1 (20 Nov 2026): invisible paragraph shading, reader disputes, order in tables."""
+from collections import Counter
+
+import pytest
+
+fitz = pytest.importorskip("fitz")
+pdfplumber = pytest.importorskip("pdfplumber")
+
+from local_vector_batch.native_consensus import per_dispute_consensus
+from local_vector_batch.native_table_grid import ruling_edges
+from local_vector_batch.native_tables import invisible_fill_candidate
+from local_vector_batch import quality_gate as qg
+
+RAW = "unresolved_raw_candidate_no_filtered_ruling_match"
+
+
+class _Ops:
+    """Raw PDF drawing operators, as Word writes them (``re f`` with no closepath), top-left coordinates."""
+    H = 842
+
+    def __init__(self, page):
+        self.page, self.ops = page, []
+
+    def rect(self, x0, y0, x1, y1, fill=None, stroke=None, width=0.7):
+        y = self.H - y1
+        paint = []
+        if fill is not None:
+            paint.append("%g %g %g rg" % fill)
+        if stroke is not None:
+            paint.append("%g %g %g RG %g w" % (*stroke, width))
+        op = "B" if fill is not None and stroke is not None else ("f" if fill is not None else "S")
+        self.ops.append(f"q {' '.join(paint)} {x0} {y} {x1 - x0} {y1 - y0} re {op} Q")
+
+    def line(self, x0, y0, x1, y1, width=0.7):
+        self.ops.append(f"q 0 0 0 RG {width} w {x0} {self.H - y0} m {x1} {self.H - y1} l S Q")
+
+    def text(self, x, y, value):
+        self.page.insert_text((x, y), value)
+
+
+def _pdf(tmp_path, draw):
+    doc = fitz.open()
+    page = doc.new_page(width=595, height=842)
+    ops = _Ops(page)
+    draw(ops)
+    xref = page.get_contents()[-1] if page.get_contents() else None
+    stream = ("\n".join(ops.ops) + "\n").encode()
+    if xref:
+        doc.update_stream(xref, stream + doc.xref_stream(xref))  # shapes first, text on top
+    else:
+        page.insert_text((0, -10), " ")
+        xref = page.get_contents()[-1]
+        doc.update_stream(xref, stream + doc.xref_stream(xref))
+    path = tmp_path / "page.pdf"
+    doc.save(path)
+    return path
+
+
+def _shaded_paragraphs(page, bar=False, short_last=False):
+    """Word's per-paragraph white fill behind multi-line paragraphs; optional heading underline bar."""
+    for i, y in enumerate((100, 160, 220)):
+        width = 120 if short_last and i == 2 else 400
+        page.rect(72, y, 72 + width, y + 50, fill=(1, 1, 1))
+        page.text(76, y + 15, f"{i + 1}. The Petitioner has filed the amended memo of parties.")
+        page.text(76, y + 35, "The Commission directed the respondent to reply.")
+    if bar:
+        page.rect(72, 95, 300, 96, fill=(0, 0, 0))
+
+
+def test_white_paragraph_shading_is_prose_not_a_table(tmp_path):
+    path = _pdf(tmp_path, _shaded_paragraphs)
+    with pdfplumber.open(path) as pdf:
+        page = pdf.pages[0]
+        rec = invisible_fill_candidate(page, {"id": "t1", "bbox": [70, 98, 474, 272], "detection_method": RAW,
+                                              "column_count": 1})
+    assert rec and rec["white_rectangles"] == 3 and rec["horizontal_bars"] == []
+
+
+def test_invisible_only_candidate_with_any_column_count_is_prose(tmp_path):
+    path = _pdf(tmp_path, lambda p: _shaded_paragraphs(p, short_last=True))
+    with pdfplumber.open(path) as pdf:
+        rec = invisible_fill_candidate(pdf.pages[0], {"id": "t1", "bbox": [70, 98, 474, 272],
+                                                      "detection_method": RAW, "column_count": 2})
+    assert rec is not None
+
+
+def test_underline_bar_allowed_only_for_single_column(tmp_path):
+    path = _pdf(tmp_path, lambda p: _shaded_paragraphs(p, bar=True))
+    box = [70, 94, 474, 272]
+    with pdfplumber.open(path) as pdf:
+        page = pdf.pages[0]
+        assert invisible_fill_candidate(page, {"id": "t", "bbox": box, "detection_method": RAW, "column_count": 1})
+        assert invisible_fill_candidate(page, {"id": "t", "bbox": box, "detection_method": RAW,
+                                               "column_count": 2}) is None
+
+
+def test_visible_ruled_table_is_never_treated_as_shading(tmp_path):
+    def draw(page):
+        _shaded_paragraphs(page)
+        page.rect(72, 100, 472, 270, stroke=(0, 0, 0))  # a drawn border
+        page.line(272, 100, 272, 270)
+    path = _pdf(tmp_path, draw)
+    with pdfplumber.open(path) as pdf:
+        page = pdf.pages[0]
+        for cols in (1, 2):
+            assert invisible_fill_candidate(page, {"id": "t", "bbox": [70, 98, 474, 272], "detection_method": RAW,
+                                                   "column_count": cols}) is None
+
+
+def test_ruled_detection_is_left_alone(tmp_path):
+    path = _pdf(tmp_path, _shaded_paragraphs)
+    with pdfplumber.open(path) as pdf:
+        assert invisible_fill_candidate(pdf.pages[0], {"id": "t", "bbox": [70, 98, 474, 272],
+                                                       "detection_method": "source_rulings", "column_count": 1}) is None
+
+
+def test_white_rectangle_edges_are_not_rules(tmp_path):
+    def draw(page):
+        _shaded_paragraphs(page)
+        page.line(72, 300, 472, 300)
+    path = _pdf(tmp_path, draw)
+    with pdfplumber.open(path) as pdf:
+        h, v = ruling_edges(pdf.pages[0])
+    assert len(h) == 1 and abs(h[0][0] - 300) < 1 and v == []
+
+
+def test_two_of_three_readers_settle_each_dispute():
+    selected = "The amended memo dated 30.06.2025 was filed on the 1st day; the 2nd hearing follows."
+    pypdf = "The ame nded memo dated 30.06 2025 was filed on the 1st day; the 2nd hearing follows."
+    pdfium = "The amended memo dated 30.06.2025 was filed on the 1 st day; the 2 nd hearing follows."
+    assert per_dispute_consensus(selected, pypdf, pdfium)
+
+
+def test_dispute_both_readers_reject_holds_the_page():
+    selected = "The amended memo dated 30.06.2025 was filed."
+    pypdf = "The amended memo dated 30.06.2026 was filed."
+    pdfium = "The amended memo dated 30.06.2026 was filed."
+    assert not per_dispute_consensus(selected, pypdf, pdfium)
+
+
+def test_dispute_neither_reader_confirms_holds_the_page():
+    selected = "The amended memo dated 30.06.2025 was filed on the 1st day."
+    pypdf = "The ame nded memo dated 30.06.2025 was filed on the 1st day."
+    pdfium = "The amen ded memo dated 30.06.2025 was filed on the 1st day."
+    assert not per_dispute_consensus(selected, pypdf, pdfium)
+
+
+def _order_case(selected, independent, tokens, **overrides):
+    geometry = {"reason": "independent_order_or_numbers_disagree", "unaccounted_ink_pixels": 0,
+                "unresolved_visual_regions": []}
+    proof = {"kind": "native_ruled_table_grid", "tables": [{"tokens": sorted(tokens)}]}
+    components = {"layout": {"state": "pass", "basis": "native_tables_bounded_by_drawn_rules_and_native_words"},
+                  "ordered_operators": {"state": "pass"}}
+    geometry.update(overrides.pop("geometry", {}))
+    components.update(overrides.pop("components", {}))
+    return qg._order_only_inside_proven_tables(selected, independent, geometry, proof, components)
+
+
+SEL = "Sl Applicant\n1 Zenataris 66 MW\nRenewable\n2 Ayana 171.6 MW\nEnergy"
+IND = "Sl Applicant\n1 Zenataris Renewable 66 MW\n2 Ayana Energy 171.6 MW"
+CELLS = {t.casefold() for t in "1 zenataris renewable 66 mw 2 ayana energy 171.6".split()}
+
+
+def test_order_only_inside_proven_table_cells_passes():
+    disputed = _order_case(SEL, IND, CELLS)
+    assert disputed and "renewable" in disputed and set(disputed) <= set(_disputed(SEL, IND)) | {"66", "171.6"}
+
+
+def _disputed(a, b):
+    from difflib import SequenceMatcher
+    x, y = qg.WORD.findall(qg._normalized(a)), qg.WORD.findall(qg._normalized(b))
+    out = []
+    for tag, i1, i2, j1, j2 in SequenceMatcher(a=x, b=y, autojunk=False).get_opcodes():
+        if tag != "equal":
+            out += x[i1:i2] + y[j1:j2]
+    return out
+
+
+def test_order_only_needs_the_tokens_inside_proven_cells():
+    assert _order_case(SEL, IND, CELLS - {"renewable"}) is None
+
+
+def test_order_only_needs_identical_words():
+    assert _order_case(SEL, IND.replace("Renewable", "Renewables"), CELLS) is None
+
+
+def test_order_only_needs_all_ink_accounted_and_a_grid_proof():
+    assert _order_case(SEL, IND, CELLS, geometry={"unaccounted_ink_pixels": 40}) is None
+    assert _order_case(SEL, IND, CELLS, components={"layout": {"state": "unknown"}}) is None
+    assert _order_case(SEL, IND, CELLS, geometry={"reason": "source_ink_outside_native_glyphs"}) is None
+    assert Counter(qg.WORD.findall(SEL)) == Counter(qg.WORD.findall(IND))

@@ -81,7 +81,45 @@ def choose_witness(selected: str, layout_text: str | None, source_lines: dict) -
     other=source_lines.get('text')
     if source_lines.get('status')=='captured' and source_lines.get('glyph_coverage') is True and isinstance(other,str) and agrees(selected,other,exact_characters=True):
         return other,'pdfium_source_lines_exact_native_consensus'
+    if (layout_text is not None and source_lines.get('status')=='captured' and source_lines.get('glyph_coverage') is True
+            and isinstance(other,str) and per_dispute_consensus(selected,layout_text,other)):
+        return selected,'pypdf_pdfium_per_dispute_consensus'
     return layout_text,'pypdf_layout_disagreement_requires_repair'
+
+
+def _confirmed(selected:list,reader:list,other:list)->bool:
+    """Every place where ``reader`` differs from ``selected`` is read exactly as selected by ``other``.
+
+    Alignment, not context windows: the disputed selected tokens must sit inside a block that ``other`` reads
+    identically, and where ``reader`` adds tokens, ``other`` must add none there (two readers adding the same thing
+    outvote the selected text).
+    """
+    from difflib import SequenceMatcher
+    agreed=[False]*len(selected);inserts=set()
+    for tag,i1,i2,_j1,_j2 in SequenceMatcher(a=selected,b=other,autojunk=False).get_opcodes():
+        if tag=='equal':agreed[i1:i2]=[True]*(i2-i1)
+        elif tag=='insert':inserts.add(i1)
+    for tag,i1,i2,_j1,_j2 in SequenceMatcher(a=selected,b=reader,autojunk=False).get_opcodes():
+        if tag=='equal':continue
+        if i2>i1 and not (all(agreed[i1:i2]) and not any(i1<b<i2 for b in inserts)):return False
+        if i2==i1 and i1 in inserts:return False
+    return True
+
+
+def per_dispute_consensus(selected:str,pypdf_text:str,pdfium_text:str)->bool:
+    """Two of three native readers agree at every disputed place.
+
+    pypdf and PDFium make different, independent mistakes (pypdf splits words at kerning gaps and drops characters;
+    PDFium separates raised ordinals). The selected text stands only if each disagreement with one reader is read
+    exactly as selected, in context, by the other one: words, ordered numbers and operators alike. A token both
+    readers dispute, or a disagreement neither confirms, holds the page.
+    """
+    from .quality_gate import WORD,NUMBER,_normalized,_operators,load_policy
+    policy=load_policy();a,b,c=_normalized(selected),_normalized(pypdf_text),_normalized(pdfium_text)
+    for split in (WORD.findall,NUMBER.findall,lambda t:list(_operators(t,policy))):
+        s,p,f=split(a),split(b),split(c)
+        if not (_confirmed(s,p,f) and _confirmed(s,f,p)):return False
+    return True
 
 
 def repair_source_lines(original: Path, source_page, physical_page: int, selected: str, layout_text: str) -> tuple[str,list[dict]]:
