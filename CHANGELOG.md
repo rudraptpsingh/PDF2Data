@@ -2,8 +2,8 @@
 
 ## 0.2.0rc25.post13
 
-Bundled in PowerLex Extract 0.2.1 (not published separately). CERC orders of 20 Nov 2026, 49 native pages: 34 → 48
-auto-accepted; the one page still held is a flowchart.
+Bundled in PowerLex Extract 0.2.1 (not published separately). CERC orders of 20 Nov 2026, 49 native pages: 34 → 47
+auto-accepted. Still held: a flowchart, and one table page whose reordered word "No" also sits in a header box.
 
 - Word's per-paragraph white shading is prose, not a table: a raw candidate drawn only by white, unstroked fill (plus
   thin underline bars when single-column) is re-checked from the source page, left out of the layout table count and
@@ -13,8 +13,10 @@ auto-accepted; the one page still held is a flowchart.
 - Reader disputes, two of three: when pypdf disagrees with the selected text, each disagreement stands only if PDFium
   reads the selected tokens at that aligned place (and the reverse), with word, number and operator counts agreeing
   (`per_dispute_consensus`, basis `pypdf_pdfium_per_dispute_consensus`).
-- Order only inside proven tables: same words and numbers in both readers, every disagreement in one stretch made of
-  proven table cell content and all source ink accounted for → `order_only_disagreement_inside_proven_native_tables`.
+- Order only inside proven tables: same words and numbers in both readers; every disagreement in one stretch that
+  reads contiguously in a proven table's native line order (recorded as `line_order_text`) and occurs on the page no
+  more often than in the tables; no moved token appears on the page more often than in the tables; all source ink
+  accounted for → `order_only_disagreement_inside_proven_native_tables`.
 
 - Cross-page table links: a running footer above the page number no longer counts as body text between a table's two
   pieces; headers that differ only in a number ("Asset-9", "Asset-10") are no longer taken as a repeated header (they

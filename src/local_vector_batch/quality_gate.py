@@ -813,6 +813,11 @@ def _order_only_inside_proven_tables(text, independent_text, source_geometry, la
         in_tables = sum(occurrences(seq, window) for seq in table_seqs)
         if not in_tables or occurrences(x, window) > in_tables:
             return None
+        # Token by token too: no moved word or number appears on the page more often than in the proven tables,
+        # so none of them can come from prose (a prose copy would be read as the table's line order).
+        moved = {t for op in edits for t in x[op[1]:op[2]] + y[op[3]:op[4]]}
+        if Counter(t for t in x if t in moved) - sum((Counter(seq) for seq in table_seqs), Counter()):
+            return None
         disputed.update(window)
     if not disputed:
         return None

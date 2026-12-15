@@ -225,3 +225,9 @@ def test_side_by_side_white_cells_stay_a_table(tmp_path):
     with pdfplumber.open(path) as pdf:
         assert invisible_fill_candidate(pdf.pages[0], {"id": "t", "bbox": [70, 98, 474, 182],
                                                        "detection_method": RAW, "column_count": 2}) is None
+
+
+def test_prose_copy_of_a_table_line_read_in_cell_order_is_held():
+    table = "Payer\nbuyer pays seller"
+    assert _order_case("Here the buyer pays seller. Payer seller buyer pays",
+                       "Here the seller pays buyer. Payer seller buyer pays", table) is None
