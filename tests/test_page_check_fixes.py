@@ -147,10 +147,11 @@ def test_dispute_neither_reader_confirms_holds_the_page():
 
 def _order_case(selected, independent, tokens, **overrides):
     geometry = {"reason": "independent_order_or_numbers_disagree", "unaccounted_ink_pixels": 0,
-                "unresolved_visual_regions": []}
-    proof = {"kind": "native_ruled_table_grid", "tables": [{"tokens": sorted(tokens)}]}
+                "unresolved_visual_regions": [], "rendered_image_sha256": "a" * 64}
+    proof = {"kind": "native_ruled_table_grid", "tables": [{"token_counts": dict(Counter(tokens))}]}
     components = {"layout": {"state": "pass", "basis": "native_tables_bounded_by_drawn_rules_and_native_words"},
-                  "ordered_operators": {"state": "pass"}}
+                  "ordered_operators": {"state": "pass"},
+                  "source_render": {"state": "fail", "reason": "independent_order_or_numbers_disagree"}}
     geometry.update(overrides.pop("geometry", {}))
     components.update(overrides.pop("components", {}))
     return qg._order_only_inside_proven_tables(selected, independent, geometry, proof, components)
@@ -158,12 +159,13 @@ def _order_case(selected, independent, tokens, **overrides):
 
 SEL = "Sl Applicant\n1 Zenataris 66 MW\nRenewable\n2 Ayana 171.6 MW\nEnergy"
 IND = "Sl Applicant\n1 Zenataris Renewable 66 MW\n2 Ayana Energy 171.6 MW"
-CELLS = {t.casefold() for t in "1 zenataris renewable 66 mw 2 ayana energy 171.6".split()}
+CELLS = [t.casefold() for t in "1 zenataris renewable 66 mw 2 ayana energy 171.6 mw".split()]
 
 
 def test_order_only_inside_proven_table_cells_passes():
     disputed = _order_case(SEL, IND, CELLS)
-    assert disputed and "renewable" in disputed and set(disputed) <= set(_disputed(SEL, IND)) | {"66", "171.6"}
+    pieces = {p for c in CELLS for p in qg.WORD.findall(qg._normalized(c))}
+    assert disputed and "renewable" in disputed and set(disputed) <= pieces
 
 
 def _disputed(a, b):
@@ -177,7 +179,7 @@ def _disputed(a, b):
 
 
 def test_order_only_needs_the_tokens_inside_proven_cells():
-    assert _order_case(SEL, IND, CELLS - {"renewable"}) is None
+    assert _order_case(SEL, IND, [t for t in CELLS if t != "renewable"]) is None
 
 
 def test_order_only_needs_identical_words():
@@ -189,3 +191,30 @@ def test_order_only_needs_all_ink_accounted_and_a_grid_proof():
     assert _order_case(SEL, IND, CELLS, components={"layout": {"state": "unknown"}}) is None
     assert _order_case(SEL, IND, CELLS, geometry={"reason": "source_ink_outside_native_glyphs"}) is None
     assert Counter(qg.WORD.findall(SEL)) == Counter(qg.WORD.findall(IND))
+
+
+def test_token_both_readers_hold_but_selected_dropped_is_held():
+    assert not per_dispute_consensus("a 5 b", "a 5 b 7", "7 a 5 b")
+    assert not per_dispute_consensus("a b c", "a Y b c", "a Y c")
+
+
+def test_swapped_prose_values_that_also_occur_in_a_table_are_held():
+    sel, ind = "Rs 10 penalty and Rs 20 fee", "Rs 20 penalty and Rs 10 fee"
+    assert _order_case(sel, ind, ["10", "20"]) is None
+
+
+def test_receipt_provenance_failure_is_never_overridden():
+    assert _order_case(SEL, IND, CELLS, components={
+        "source_render": {"state": "fail", "reason": "source_geometry_receipt_provenance_mismatch"}}) is None
+
+
+def test_side_by_side_white_cells_stay_a_table(tmp_path):
+    def draw(page):
+        for y in (100, 140):
+            for x in (72, 272):
+                page.rect(x, y, x + 200, y + 40, fill=(1, 1, 1))
+                page.text(x + 4, y + 20, "Cell value 42")
+    path = _pdf(tmp_path, draw)
+    with pdfplumber.open(path) as pdf:
+        assert invisible_fill_candidate(pdf.pages[0], {"id": "t", "bbox": [70, 98, 474, 182],
+                                                       "detection_method": RAW, "column_count": 2}) is None

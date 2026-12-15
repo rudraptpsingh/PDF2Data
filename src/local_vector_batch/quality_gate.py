@@ -775,7 +775,9 @@ def _order_only_inside_proven_tables(text, independent_text, source_geometry, la
     disputed tokens, or None.
     """
     if not (independent_text and source_geometry and layout_proof
+            and components["source_render"].get("reason") == "independent_order_or_numbers_disagree"
             and source_geometry.get("reason") == "independent_order_or_numbers_disagree"
+            and re.fullmatch(r"[0-9a-f]{64}", source_geometry.get("rendered_image_sha256") or "")
             and source_geometry.get("unaccounted_ink_pixels") == 0
             and source_geometry.get("unresolved_visual_regions") == []
             and layout_proof.get("kind") == "native_ruled_table_grid"
@@ -784,19 +786,32 @@ def _order_only_inside_proven_tables(text, independent_text, source_geometry, la
             and components["ordered_operators"]["state"] == "pass"):
         return None
     from difflib import SequenceMatcher
-    from .native_table_grid import _tokens as cell_tokens
-    proven = {t for table in layout_proof.get("tables") or [] for t in table.get("tokens") or []}
+    cells = Counter()
+    for table in layout_proof.get("tables") or []:
+        for token, count in (table.get("token_counts") or {}).items():
+            for piece in WORD.findall(_normalized(token)) + NUMBER.findall(_normalized(token)):
+                cells[piece] += count
     a, b = _normalized(text), _normalized(independent_text)
     disputed = set()
     for split in (WORD.findall, NUMBER.findall):
         x, y = split(a), split(b)
         if Counter(x) != Counter(y):
             return None
-        for tag, i1, i2, j1, j2 in SequenceMatcher(a=x, b=y, autojunk=False).get_opcodes():
-            if tag != "equal":
-                disputed.update(x[i1:i2] + y[j1:j2])
-    pieces = {piece for token in disputed for piece in cell_tokens(token)}
-    if not disputed or not pieces or not pieces <= proven:
+        edits = [op for op in SequenceMatcher(a=x, b=y, autojunk=False).get_opcodes() if op[0] != "equal"]
+        if not edits:
+            continue
+        # One contiguous stretch holds every disagreement, both readers hold the same tokens in it, and the
+        # whole stretch (not just the moved tokens) is table cell content, counted with multiplicity: prose
+        # between two disputes, or a swap of values that also occur in a table, does not fit.
+        i1, i2 = edits[0][1], edits[-1][2]
+        j1, j2 = edits[0][3], edits[-1][4]
+        window = x[i1:i2]
+        if Counter(window) != Counter(y[j1:j2]):
+            return None
+        if Counter(window) - cells:
+            return None
+        disputed.update(window)
+    if not disputed:
         return None
     return sorted(disputed)
 
@@ -846,15 +861,26 @@ def assess_package(package: Path, source_pdf: Path, *, pages: list[int] | None =
     if candidates:
         import pdfplumber
         from .native_tables import invisible_fill_candidate
-        with pdfplumber.open(source_pdf) as native_pdf:
-            for table in candidates:
-                native_page = native_pdf.pages[table["page"] - 1]
-                try:
-                    record = invisible_fill_candidate(native_page, table)
-                except Exception:
-                    record = None  # an unreadable page keeps the candidate as a table
-                if record:
-                    invisible_by_page.setdefault(table["page"], []).append(record)
+        from .native_tables import white_fill_beneath_text
+        unhidden = {}
+
+        try:
+            with pdfplumber.open(source_pdf) as native_pdf:
+                for table in candidates:
+                    native_page = native_pdf.pages[table["page"] - 1]
+                    try:
+                        record = invisible_fill_candidate(native_page, table)
+                    except Exception:
+                        record = None  # an unreadable page keeps the candidate as a table
+                    if record and table["page"] not in unhidden:
+                        try:
+                            unhidden[table["page"]] = white_fill_beneath_text(native_page)
+                        except Exception:
+                            unhidden[table["page"]] = False
+                    if record and unhidden[table["page"]]:
+                        invisible_by_page.setdefault(table["page"], []).append(record)
+        except Exception:
+            invisible_by_page = {}  # an unreadable source keeps every candidate as a table
     invisible_ids = {r["table_id"] for records in invisible_by_page.values() for r in records}
     tables = [t for t in tables if t.get("id") not in invisible_ids]
     table_counts = Counter(table["page"] for table in tables)

@@ -118,6 +118,10 @@ def per_dispute_consensus(selected:str,pypdf_text:str,pdfium_text:str)->bool:
     policy=load_policy();a,b,c=_normalized(selected),_normalized(pypdf_text),_normalized(pdfium_text)
     for split in (WORD.findall,NUMBER.findall,lambda t:list(_operators(t,policy))):
         s,p,f=split(a),split(b),split(c)
+        # Counts first: a token both readers hold more often than the selected text (wherever they place it) was
+        # dropped from it, and one neither reader holds was invented.
+        S,P,F=Counter(s),Counter(p),Counter(f)
+        if (P&F)-S or S-(P|F):return False
         if not (_confirmed(s,p,f) and _confirmed(s,f,p)):return False
     return True
 

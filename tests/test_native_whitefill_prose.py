@@ -26,11 +26,23 @@ def source_pdf(path,*,stroke=False,color=1.0,columns=1,occluded=False,one_backgr
 
 
 def parent(tmp_path,**options):
+    """A parent package as built before the gate recognised invisible shading itself (the packages this reproof serves)."""
+    from unittest import mock
     from local_vector_batch.legal_l1 import extract_document
     path=tmp_path/'source.pdf';source_pdf(path,**options);folder=tmp_path/'parent'
-    extract_document({'id':'synthetic-background-only','path':str(path),'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
-                      'family':'draft','url':'https://example.org/synthetic.pdf','expected_pages':1},folder)
+    with mock.patch('local_vector_batch.native_tables.invisible_fill_candidate',lambda *a,**k:None):
+        extract_document({'id':'synthetic-background-only','path':str(path),'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
+                          'family':'draft','url':'https://example.org/synthetic.pdf','expected_pages':1},folder)
     return folder
+
+
+def test_current_gate_accepts_plain_shading_and_holds_overpainted_text(tmp_path):
+    from local_vector_batch.legal_l1 import extract_document
+    for name,options,outcome in (('plain',{},'auto_accepted'),('hidden',{'occluded':True},'repair_required')):
+        path=tmp_path/f'{name}.pdf';source_pdf(path,**options);folder=tmp_path/name
+        extract_document({'id':name,'path':str(path),'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
+                          'family':'draft','url':'https://example.org/s.pdf','expected_pages':1},folder)
+        assert json.loads((folder/'quality.json').read_text())['results'][0]['outcome']==outcome
 
 
 def test_white_backgrounds_reclassify_actual_prose_and_preserve_every_raw_value(tmp_path):

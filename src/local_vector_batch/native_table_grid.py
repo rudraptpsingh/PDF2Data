@@ -93,7 +93,7 @@ def prove_table(table, words, h, v, settings=SETTINGS):
     return True, {"table_id": table.get("id"), "table_geometry_sha256": table.get("table_geometry_sha256"),
                   "rows": table.get("row_count"), "columns": table.get("column_count"), "cells": len(cells),
                   "tokens_checked": tokens,
-                  "tokens": sorted({t for i in range(len(cells)) for t in _tokens(" ".join(inside[i]))})}
+                  "token_counts": dict(sum((_tokens(" ".join(inside[i])) for i in range(len(cells))), Counter()))}
 
 
 def native_table_grid_proof(page: dict, tables: list, source_page, source_pdf_sha256: str):

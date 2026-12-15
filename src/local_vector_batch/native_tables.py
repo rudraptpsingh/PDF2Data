@@ -150,6 +150,9 @@ def invisible_fill_candidate(page, table: dict):
     bars=[r for r in rects if not invisible_rectangle(r) and horizontal_bar(r)]
     if not white or len(white)+len(bars)!=len(rects):return None
     if bars and table.get('column_count')!=1:return None  # a bar beside columns could be a real table's rule
+    if table.get('column_count')!=1 and any(
+            min(r['bottom'],q['bottom'])-max(r['top'],q['top'])>1 for i,r in enumerate(white) for q in white[i+1:]):
+        return None  # fills side by side in one row band shade cells of a borderless table, not paragraphs
     if any(inside(o) for o in [*page.lines,*page.curves]):return None
     return {'table_id':table.get('id'),'bbox':[float(v)for v in table['bbox']],'white_rectangles':len(white),
             'horizontal_bars':[[round(float(r[k]),2)for k in('x0','top','x1','bottom')]for r in bars],
@@ -163,6 +166,33 @@ def horizontal_bar(obj: dict) -> bool:
     """A thin, wide, unstroked bar (underline or footer rule): it separates rows, never columns."""
     height,width=float(obj['bottom'])-float(obj['top']),float(obj['x1'])-float(obj['x0'])
     return not obj.get('stroke') and bool(obj.get('fill')) and height<=HORIZONTAL_BAR_MAX_HEIGHT_PT and width>=10*max(height,.1)
+
+
+def white_fill_beneath_text(page) -> bool:
+    """No white fill is painted after (over) a glyph it covers, walking the page's content stream in paint order.
+
+    pdfplumber's layout keeps characters and paths in the order the page paints them. A white rectangle drawn on top
+    of text hides that text while the text layer still reads it, so such a page never counts as plain shading.
+    """
+    from pdfminer.layout import LTChar, LTRect, LTContainer
+    painted = []
+
+    def walk(obj):
+        for child in obj:
+            if isinstance(child, LTChar):
+                if child.get_text().strip():
+                    painted.append((child.x0, child.y0, child.x1, child.y1))
+            elif isinstance(child, LTRect):
+                if child.fill and not child.stroke and white_paint(child.non_stroking_color):
+                    if any(min(child.x1, x1) - max(child.x0, x0) > .5 and min(child.y1, y1) - max(child.y0, y0) > .5
+                           for x0, y0, x1, y1 in painted):
+                        return False
+            elif isinstance(child, LTContainer):
+                if walk(child) is False:
+                    return False
+        return True
+
+    return walk(page.layout)
 
 
 def white_fill_single_column_proof(page, found):
